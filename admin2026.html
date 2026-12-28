@@ -247,12 +247,84 @@
       const { data } = await supabase.from('books').select('*').order('sort_weight', { ascending: true });
       allBooks = data || []; renderBooksTable();
     }
-    window.renderBooksTable = () => {
-      const q = document.getElementById('filter-q').value.trim().toLowerCase(), st = document.getElementById('filter-status').value;
-      const list = allBooks.filter(b => (!st || b.visibility_status === st) && (!q || b.title.toLowerCase().includes(q) || b.slug.includes(q)));
-      document.getElementById('books-count').textContent = list.length;
-      document.getElementById('books-table').innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-[#F2EBE1]"><tr><th class="p-3 w-8"></th><th class="p-3">slug</th><th class="p-3">標題</th><th class="p-3">分類</th><th class="p-3">狀態</th><th class="p-3">售價</th><th class="p-3">封面</th><th class="p-3">操作</th></tr></thead><tbody class="divide-y divide-[#E3D2BE]">${list.map(b=>`<tr><td class="p-3"><input type="checkbox" class="book-chk" value="${b.id}" onchange="updateBooksSelCount()"/></td><td class="p-3 font-mono">${esc(b.slug)}</td><td class="p-3 font-bold">${esc(b.title)}</td><td class="p-3">${esc(b.category)}</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-[#EFE3D3]">${esc(b.visibility_status)}</span></td><td class="p-3">${b.is_free?'免費':`NT$${b.price}`}</td><td class="p-3">${b.cover_url?'有':'<span class="text-red-700 font-bold">缺</span>'}</td><td class="p-3"><button onclick="openEdit('${b.id}')" class="px-3 py-1 rounded-full bg-[#3B2A20] text-white font-bold">編輯</button></td></tr>`).join('')}</tbody></table>`;
-    };
+   window.renderBooksTable = () => {
+  const q = document.getElementById('filter-q').value.trim().toLowerCase();
+  const st = document.getElementById('filter-status').value;
+  const list = allBooks.filter(b => (!st || b.visibility_status === st) && (!q || b.title.toLowerCase().includes(q) || b.slug.includes(q)));
+  document.getElementById('books-count').textContent = list.length;
+
+  document.getElementById('books-table').innerHTML = `
+    <table class="w-full text-left text-xs">
+      <thead class="bg-[#F2EBE1]">
+        <tr>
+          <th class="p-3 w-8"></th>
+          <th class="p-3 w-28">排序 (數字/上下)</th>
+          <th class="p-3">slug</th>
+          <th class="p-3">標題</th>
+          <th class="p-3">分類</th>
+          <th class="p-3">狀態</th>
+          <th class="p-3">售價</th>
+          <th class="p-3">封面</th>
+          <th class="p-3">操作</th>
+        </tr>
+      </thead>
+      <tbody class="divide-y divide-[#E3D2BE]">
+        ${list.map((b, idx) => `
+          <tr>
+            <td class="p-3"><input type="checkbox" class="book-chk" value="${b.id}" onchange="updateBooksSelCount()" /></td>
+            <td class="p-3">
+              <div class="flex items-center gap-1">
+                <input type="number" value="${b.sort_weight ?? 100}"
+                  onchange="updateBookSort('${b.id}', this.value)"
+                  class="w-14 px-2 py-1 rounded-lg border border-[#D2BFAA] text-center bg-white" />
+                <button type="button" onclick="moveBookSort('${b.id}', -1)" ${idx === 0 ? 'disabled' : ''}
+                  class="px-1.5 py-1 rounded bg-[#EFE3D3] hover:bg-[#D9B380] disabled:opacity-30 font-bold" title="往上移">↑</button>
+                <button type="button" onclick="moveBookSort('${b.id}', 1)" ${idx === list.length - 1 ? 'disabled' : ''}
+                  class="px-1.5 py-1 rounded bg-[#EFE3D3] hover:bg-[#D9B380] disabled:opacity-30 font-bold" title="往下移">↓</button>
+              </div>
+            </td>
+            <td class="p-3 font-mono">${esc(b.slug)}</td>
+            <td class="p-3 font-bold">${esc(b.title)}</td>
+            <td class="p-3">${esc(b.category)}</td>
+            <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-[#EFE3D3]">${esc(b.visibility_status)}</span></td>
+            <td class="p-3">${b.is_free ? '免費' : `NT$${b.price}`}</td>
+            <td class="p-3">${b.cover_url ? '有' : '<span class="text-red-700 font-bold">缺</span>'}</td>
+            <td class="p-3"><button onclick="openEdit('${b.id}')" class="px-3 py-1 rounded-full bg-[#3B2A20] text-white font-bold">編輯</button></td>
+          </tr>
+        `).join('')}
+      </tbody>
+    </table>`;
+};
+
+// 直接改數字排序
+window.updateBookSort = async (id, val) => {
+  const w = parseInt(val || '100', 10);
+  const { error } = await supabase.from('books').update({ sort_weight: w }).eq('id', id);
+  if (error) return uiToast('排序更新失敗：' + error.message, 'error');
+  loadBooks();
+};
+
+// 按 ↑ / ↓ 交換相鄰兩本的順序
+window.moveBookSort = async (id, dir) => {
+  const q = document.getElementById('filter-q').value.trim().toLowerCase();
+  const st = document.getElementById('filter-status').value;
+  const list = allBooks.filter(b => (!st || b.visibility_status === st) && (!q || b.title.toLowerCase().includes(q) || b.slug.includes(q)));
+  const idx = list.findIndex(b => b.id === id);
+  const targetIdx = idx + dir;
+  if (idx < 0 || targetIdx < 0 || targetIdx >= list.length) return;
+
+  const cur = list[idx];
+  const target = list[targetIdx];
+  let curW = cur.sort_weight ?? (idx + 1);
+  let targetW = target.sort_weight ?? (targetIdx + 1);
+  if (curW === targetW) {
+    targetW = curW + dir;
+  }
+
+  await supabase.from('books').update({ sort_weight: targetW }).eq('id', cur.id);
+  await supabase.from('books').update({ sort_weight: curW }).eq('id', target.id);
+  loadBooks();
+};
     window.toggleAllBooks = (c) => { document.querySelectorAll('.book-chk').forEach(x => x.checked = c); updateBooksSelCount(); };
     window.updateBooksSelCount = () => { document.getElementById('books-sel-count').textContent = document.querySelectorAll('.book-chk:checked').length; };
     window.applyBatchBookUpdate = async () => {
