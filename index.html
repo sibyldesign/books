@@ -6,83 +6,69 @@
   <title>Sibyl Design｜Sibyl x Muse 工具書，貼上就能用</title>
   <meta name="description" content="一人店系統＋貼上就能用的工具書。我把試錯完的方法打包成文字，你貼給自己的 Muse，它就照我的方法幫你工作。" />
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root {
-      --bg: #F5EFE6;
-      --bg-2: #EFE6D8;
-      --surface: #FFFBF5;
-      --surface2: #EFE3D3;
-      --ink: #3D2E1E;
-      --ink-2: #5A4632;
-      --muted: #8A7461;
-      --line: rgba(139,111,71,.18);
-      --accent: #8B5E3C;
-      --accent2: #C49A6C;
-      --gold: #D9B380;
-      --radius: 24px;
-      --radius-s: 16px;
+      --bg: #F5EFE6; --bg-2: #EFE6D8; --surface: #FFFBF5; --surface2: #EFE3D3;
+      --ink: #3D2E1E; --ink-2: #5A4632; --muted: #8A7461; --line: rgba(139,111,71,.18);
+      --accent: #8B5E3C; --accent2: #C49A6C; --gold: #D9B380;
+      --radius: 24px; --radius-s: 16px;
       --shadow: 0 10px 30px rgba(91,62,38,.12), 0 2px 8px rgba(91,62,38,.06);
       --shadow-lg: 0 18px 44px rgba(91,62,38,.18);
       --shadow-press: 0 4px 14px rgba(91,62,38,.18);
+      --err: #9B3B2E;
     }
-
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
     html { scroll-behavior: smooth; }
     body {
-      margin: 0; padding: 0;
-      background: var(--bg); color: var(--ink);
+      margin: 0; padding: 0; background: var(--bg); color: var(--ink);
       font-family: -apple-system, BlinkMacSystemFont, "PingFang TC", "Noto Sans TC", "Microsoft JhengHei", sans-serif;
       font-size: 16px; line-height: 1.75; overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
-
     .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
     .hidden { display: none !important; }
 
-    /* ========== 頁首 Topbar ========== */
+    /* ========== 固定毛玻璃頁首 ========== */
     .topbar {
       position: sticky; top: 0; z-index: 50;
       background: rgba(255,251,245,.92); backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid var(--line);
+      -webkit-backdrop-filter: blur(12px); border-bottom: 1px solid var(--line);
     }
     .topbar-inner {
       max-width: 720px; margin: 0 auto; padding: 10px 20px;
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
     }
-    .brand-link { display: flex; align-items: center; gap: 10px; text-align: left; }
+    .brand-link { display: flex; align-items: center; gap: 9px; text-align: left; }
     .brand-icon {
       width: 34px; height: 34px; border-radius: 11px;
       background: linear-gradient(135deg, var(--accent), var(--ink));
-      color: var(--surface); display: flex; align-items: center; justify-content: center;
-      font-size: 14px; box-shadow: var(--shadow-press);
+      color: var(--surface); display: flex; align-items: center; justify-content: center; font-size: 14px;
+      box-shadow: var(--shadow-press);
     }
-    .brand-name { font-weight: 800; font-size: 15px; letter-spacing: .04em; color: var(--ink); display: block; line-height: 1.2; }
-    .brand-sub { font-size: 9.5px; color: var(--muted); letter-spacing: .12em; text-transform: uppercase; display: block; }
-    .nav-actions { display: flex; align-items: center; gap: 12px; font-size: 13.5px; font-weight: 700; color: var(--ink-2); }
+    .brand-name { font-weight: 800; font-size: 15px; display: block; line-height: 1.2; }
+    .brand-sub { font-size: 9.5px; color: var(--muted); letter-spacing: .1em; display: block; }
+    .nav-actions { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
     .nav-cart {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 7px 14px; border-radius: 999px;
-      background: linear-gradient(135deg, var(--accent), var(--ink));
-      color: #FFFDF8; font-size: 13px; font-weight: 700;
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px;
+      background: linear-gradient(135deg, var(--accent), var(--ink)); color: #FFFDF8; font-size: 12.5px;
       box-shadow: var(--shadow-press); transition: transform .2s ease;
     }
-    .nav-cart:active { transform: scale(.96); }
+    .nav-cart:active { transform: scale(.95); }
     .cart-badge {
       display: inline-flex; align-items: center; justify-content: center;
-      min-width: 18px; height: 18px; padding: 0 5px;
-      border-radius: 999px; background: var(--gold); color: var(--ink);
-      font-size: 11px; font-weight: 800;
+      min-width: 18px; height: 18px; padding: 0 5px; border-radius: 999px;
+      background: var(--gold); color: var(--ink); font-size: 11px; font-weight: 800;
     }
     .badge-pop { animation: pop .35s ease; }
     @keyframes pop { 0%{transform:scale(1)} 50%{transform:scale(1.4)} 100%{transform:scale(1)} }
 
-    /* ========== Hero 主視覺 ========== */
+    /* ========== Hero 主視覺（光暈＋網格＋浮動貼紙） ========== */
     .hero {
-      padding: 44px 20px 52px; text-align: center;
+      padding: 40px 20px 50px; text-align: center;
       position: relative; overflow: hidden; isolation: isolate;
       background: linear-gradient(180deg, var(--bg-2) 0%, var(--bg) 100%);
       border-bottom: 1px solid var(--line);
@@ -92,8 +78,8 @@
     .blob-1 { width: 260px; height: 260px; background: radial-gradient(circle, var(--accent2) 0%, transparent 70%); top: -90px; left: -60px; }
     .blob-2 { width: 220px; height: 220px; background: radial-gradient(circle, var(--gold) 0%, transparent 70%); bottom: -70px; right: -50px; animation-delay: -8s; }
     @keyframes blobFloat {
-      0%,100%{ transform: translate(0,0) scale(1); }
-      50%{ transform: translate(18px,-16px) scale(1.06); }
+      0%,100% { transform: translate(0,0) scale(1); }
+      50% { transform: translate(18px,-16px) scale(1.06); }
     }
     .hero-grid {
       position: absolute; inset: 0; pointer-events: none;
@@ -104,58 +90,50 @@
       -webkit-mask-image: radial-gradient(ellipse at center, black 25%, transparent 78%);
     }
     .sticker {
-      display: none; position: absolute; z-index: 2;
+      display: inline-flex; align-items: center; gap: 6px;
       background: var(--surface); border: 1px solid var(--line);
       border-radius: 14px; padding: 6px 12px;
       font-size: 11px; font-weight: 700; color: var(--ink);
-      box-shadow: 0 8px 20px rgba(93,70,50,.12);
-      align-items: center; gap: 6px;
-      animation: stickerFloat 5.5s ease-in-out infinite;
+      box-shadow: 0 6px 16px rgba(93,70,50,.10);
+      white-space: nowrap; flex: 0 0 auto; transition: transform .2s ease;
     }
     .sticker .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--accent2); }
-    @media (min-width: 600px) {
-      .sticker { display: inline-flex; }
-      .sticker-1 { top: 44px; left: 28px; --r:-6deg; }
-      .sticker-2 { top: 68px; right: 28px; --r:6deg; animation-delay: -1.8s; }
-      .sticker-3 { bottom: 56px; left: 36px; --r:-4deg; animation-delay: -3.2s; }
-      .sticker-4 { bottom: 48px; right: 34px; --r:5deg; animation-delay: -2.4s; }
+    .sticker:active { transform: scale(.95); }
+    .mobile-stickers {
+      display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
+      justify-content: center; margin: 0 auto 20px; padding: 4px 0;
+    }
+    .mobile-stickers::-webkit-scrollbar { display: none; }
+    .desktop-stickers { display: none; }
+    @media (min-width: 640px) {
+      .mobile-stickers { display: none; }
+      .desktop-stickers { display: block; }
+      .sticker-pos { position: absolute; z-index: 2; animation: stickerFloat 5.5s ease-in-out infinite; }
+      .sticker-1 { top: 38px; left: 26px; --r:-6deg; }
+      .sticker-2 { top: 62px; right: 26px; --r:6deg; animation-delay: -1.8s; }
+      .sticker-3 { bottom: 48px; left: 32px; --r:-4deg; animation-delay: -3.2s; }
+      .sticker-4 { bottom: 40px; right: 30px; --r:5deg; animation-delay: -2.4s; }
     }
     @keyframes stickerFloat {
-      0%,100%{ transform: translateY(0) rotate(var(--r, 0deg)); }
-      50%{ transform: translateY(-7px) rotate(var(--r, 0deg)); }
+      0%,100% { transform: translateY(0) rotate(var(--r, 0deg)); }
+      50% { transform: translateY(-7px) rotate(var(--r, 0deg)); }
     }
-
     .status-chip {
-      display: inline-flex; align-items: center; gap: 7px;
-      padding: 6px 16px; border-radius: 999px;
-      background: rgba(255,251,245,.85); border: 1px solid var(--line);
-      font-size: 11.5px; color: var(--accent); font-weight: 700; letter-spacing: .06em;
-      box-shadow: 0 2px 10px rgba(93,70,50,.08); margin-bottom: 18px;
+      display: inline-flex; align-items: center; gap: 7px; padding: 6px 16px; border-radius: 999px;
+      background: rgba(255,251,245,.88); border: 1px solid var(--line);
+      font-size: 11.5px; color: var(--accent); font-weight: 700; margin-bottom: 18px;
+      box-shadow: 0 2px 10px rgba(93,70,50,.08);
     }
-    .status-chip .dot-live {
-      width: 7px; height: 7px; border-radius: 50%; background: var(--accent);
-      box-shadow: 0 0 0 4px rgba(139,94,60,.18);
-    }
-    h1.hero-title {
-      font-size: 28px; font-weight: 800; line-height: 1.35;
-      margin: 0 auto 14px; max-width: 560px; color: var(--ink);
-    }
+    h1.hero-title { font-size: 27px; font-weight: 800; line-height: 1.35; margin: 0 auto 14px; max-width: 560px; }
     @media (min-width: 540px) { h1.hero-title { font-size: 32px; } }
     .accent-mark {
       background: linear-gradient(transparent 62%, rgba(217,179,128,.55) 62%, rgba(217,179,128,.55) 95%, transparent 95%);
       padding: 0 4px;
     }
-    .hero-sub {
-      font-size: 15.5px; line-height: 1.85; color: var(--ink-2);
-      max-width: 520px; margin: 0 auto 24px;
-    }
-    .stat-strip {
-      display: flex; justify-content: center; gap: 8px; flex-wrap: wrap;
-      margin: 0 auto 28px; max-width: 480px;
-    }
+    .hero-sub { font-size: 15.5px; line-height: 1.85; color: var(--ink-2); max-width: 520px; margin: 0 auto 22px; }
+    .stat-strip { display: flex; justify-content: center; gap: 8px; flex-wrap: wrap; margin: 0 auto 26px; max-width: 480px; }
     .stat-chip {
-      display: inline-flex; align-items: center; gap: 6px;
-      padding: 6px 12px; border-radius: 12px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 6px 12px; border-radius: 12px;
       background: var(--surface); border: 1px solid var(--line);
       font-size: 12px; font-weight: 700; color: var(--ink);
       box-shadow: 0 2px 6px rgba(93,70,50,.06);
@@ -165,88 +143,70 @@
     /* ========== 按鈕系統 ========== */
     .btn-row { display: flex; flex-direction: column; gap: 10px; max-width: 420px; margin: 0 auto; }
     @media (min-width: 480px) { .btn-row { flex-direction: row; } }
-    .btn-primary {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; padding: 14px 22px; border-radius: 999px;
-      font-size: 15px; font-weight: 700;
-      background: linear-gradient(135deg, var(--accent), var(--ink));
-      color: #FFFDF8; box-shadow: var(--shadow-press);
-      transition: transform .25s ease, box-shadow .25s ease;
+    .btn-primary, .btn-gold, .btn-soft {
+      display: inline-flex; align-items: center; justify-content: center; gap: 7px;
+      width: 100%; padding: 13px 18px; border-radius: 999px; font-size: 14.5px; font-weight: 700;
+      transition: transform .2s ease, box-shadow .2s ease;
     }
-    .btn-primary:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-    .btn-primary:active { transform: scale(.98); }
-
-    .btn-gold {
-      display: inline-flex; align-items: center; justify-content: center; gap: 8px;
-      width: 100%; padding: 14px 22px; border-radius: 999px;
-      font-size: 15px; font-weight: 800;
-      background: linear-gradient(135deg, var(--gold), var(--accent2));
-      color: var(--ink); box-shadow: var(--shadow-press);
-      transition: transform .25s ease, box-shadow .25s ease;
-    }
-    .btn-gold:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
-    .btn-gold:active { transform: scale(.98); }
-
-    .btn-soft {
-      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
-      width: 100%; padding: 12px 18px; border-radius: 999px;
-      font-size: 14px; font-weight: 700;
-      background: var(--surface2); color: var(--ink); border: 1px solid var(--line);
-      transition: transform .25s ease;
-    }
-    .btn-soft:active { transform: scale(.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent), var(--ink)); color: #FFFDF8; box-shadow: var(--shadow-press); }
+    .btn-gold { background: linear-gradient(135deg, var(--gold), var(--accent2)); color: var(--ink); box-shadow: var(--shadow-press); }
+    .btn-soft { background: var(--surface2); color: var(--ink); border: 1px solid var(--line); }
+    .btn-primary:hover, .btn-gold:hover { transform: translateY(-2px); box-shadow: var(--shadow-lg); }
+    .btn-primary:active, .btn-gold:active, .btn-soft:active { transform: scale(.98); }
+    .btn-primary:disabled, .btn-gold:disabled { opacity: .55; cursor: not-allowed; transform: none; }
 
     /* ========== 區塊與卡片 ========== */
-    .section { padding: 44px 0; }
-    .section-head { text-align: center; margin-bottom: 24px; }
-    .section-head h2 { font-size: 22px; font-weight: 800; margin: 0 0 6px; color: var(--ink); }
+    .section { padding: 38px 0; }
+    .section-head { text-align: center; margin-bottom: 22px; }
+    .section-head h2 { font-size: 22px; font-weight: 800; margin: 0 0 6px; }
     .section-head p { font-size: 14px; color: var(--muted); margin: 0; }
+
+    .card {
+      background: var(--surface); border-radius: var(--radius);
+      border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden;
+      transition: transform .25s ease, box-shadow .25s ease;
+    }
+    .card:hover { transform: translateY(-3px); box-shadow: var(--shadow-lg); }
+    .card-highlight { outline: 2.5px solid var(--accent); outline-offset: 4px; }
 
     .pain-grid { display: grid; grid-template-columns: 1fr; gap: 14px; }
     @media (min-width: 560px) { .pain-grid { grid-template-columns: 1fr 1fr; } }
-    .card {
-      background: var(--surface); border-radius: var(--radius);
-      border: 1px solid var(--line); box-shadow: var(--shadow);
-      overflow: hidden; transition: transform .25s ease, box-shadow .25s ease;
-    }
-    .card:hover { transform: translateY(-4px); box-shadow: var(--shadow-lg); }
-    .card:active { transform: scale(.98); }
-    .pain-card { padding: 20px; }
-    .pain-num { font-size: 11px; font-weight: 800; color: var(--accent2); letter-spacing: .16em; margin-bottom: 6px; }
-    .pain-card h3 { font-size: 16px; font-weight: 800; margin: 0 0 6px; color: var(--ink); }
-    .pain-card p { font-size: 13.5px; color: var(--ink-2); margin: 0; line-height: 1.65; }
 
+    /* ========== 「工具書是什麼？」三步互動卡片 ========== */
     .solution-box {
       background: var(--surface); border-radius: var(--radius);
-      border: 1px solid var(--line); box-shadow: var(--shadow);
-      padding: 28px 22px;
+      border: 1px solid var(--line); box-shadow: var(--shadow); padding: 28px 20px;
     }
     .steps-grid { display: grid; grid-template-columns: 1fr; gap: 12px; margin: 18px 0; }
     @media (min-width: 560px) { .steps-grid { grid-template-columns: repeat(3, 1fr); } }
     .step-item {
       background: var(--bg-2); border-radius: var(--radius-s);
-      padding: 16px; text-align: center; border: 1px solid var(--line);
+      padding: 18px 16px; text-align: center; border: 1px solid var(--line);
+      transition: transform .2s ease, box-shadow .2s ease; cursor: pointer;
     }
+    .step-item:hover { transform: translateY(-2px); box-shadow: var(--shadow); }
+    .step-item:active { transform: scale(.97); }
     .step-item .num {
-      display: inline-flex; width: 28px; height: 28px; border-radius: 50%;
+      display: inline-flex; width: 30px; height: 30px; border-radius: 50%;
       background: var(--ink); color: var(--surface); font-size: 13px; font-weight: 800;
       align-items: center; justify-content: center; margin-bottom: 8px;
     }
+    .diff-box {
+      background: var(--bg); padding: 16px 18px; border-radius: 14px;
+      font-size: 14px; color: var(--ink-2); border: 1px solid var(--line); line-height: 1.75;
+    }
 
-    /* ========== 目錄篩選列與商品卡 ========== */
+    /* ========== 目錄篩選與商品卡 ========== */
     .filter-bar {
       position: sticky; top: 55px; z-index: 40;
       background: rgba(245,239,230,.95); backdrop-filter: blur(8px);
-      padding: 12px 20px; margin: 0 -20px;
-      border-bottom: 1px solid var(--line);
+      padding: 12px 20px; margin: 0 -20px; border-bottom: 1px solid var(--line);
       display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
     }
     .filter-bar::-webkit-scrollbar { display: none; }
     .filter-chip {
-      flex: 0 0 auto; padding: 8px 16px; border-radius: 999px;
-      font-size: 13.5px; font-weight: 700;
-      background: var(--surface); color: var(--ink); border: 1px solid var(--line);
-      transition: all .2s ease;
+      flex: 0 0 auto; padding: 8px 16px; border-radius: 999px; font-size: 13.5px; font-weight: 700;
+      background: var(--surface); color: var(--ink); border: 1px solid var(--line); transition: all .2s;
     }
     .filter-chip.active { background: var(--ink); color: #FFFDF8; border-color: var(--ink); }
 
@@ -255,95 +215,71 @@
     .book-cover {
       position: relative; aspect-ratio: 4/3; background: var(--surface2);
       border-radius: var(--radius-s); margin: 12px 12px 0; overflow: hidden;
-      display: flex; align-items: center; justify-content: center;
+      display: flex; align-items: center; justify-content: center; cursor: pointer;
     }
     .book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .book-badges { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
-    .pill { display: inline-flex; align-items: center; padding: 4px 12px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
+    .pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
     .pill-gold { background: var(--gold); color: var(--ink); }
     .pill-dark { background: var(--ink); color: #FFFDF8; }
     .book-body { padding: 16px; display: flex; flex-direction: column; flex: 1; gap: 8px; }
-    .book-title { font-size: 17px; font-weight: 800; margin: 0; color: var(--ink); }
-    .price-row { display: flex; align-items: baseline; gap: 8px; margin-top: 4px; }
-    .price-now { font-size: 22px; font-weight: 800; color: var(--ink); }
+    .book-title { font-size: 17px; font-weight: 800; margin: 0; }
+    .price-row { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+    .price-now { font-size: 22px; font-weight: 800; }
     .price-old { font-size: 13px; color: var(--muted); text-decoration: line-through; }
+    .countdown-tag { font-size: 12px; font-weight: 700; color: var(--accent); background: var(--surface2); padding: 2px 10px; border-radius: 999px; }
 
-    /* ========== Markdown 渲染 ========== */
-    .md-content { font-size: 16px; line-height: 1.8; color: var(--ink); }
-    .md-content h2 {
-      font-size: 22px; font-weight: 800; margin: 24px 0 10px;
-      padding-left: 12px; border-left: 4px solid var(--gold); line-height: 1.4;
+    .skeleton {
+      height: 330px; border-radius: var(--radius);
+      background: linear-gradient(90deg, var(--surface2) 25%, #f7efe3 50%, var(--surface2) 75%);
+      background-size: 200% 100%; animation: shimmer 1.3s infinite;
     }
-    .md-content strong {
-      font-weight: 800; color: var(--ink);
-      background: var(--surface2); padding: 1px 6px; border-radius: 6px;
-    }
-    .md-content blockquote {
-      margin: 14px 0; padding: 14px 18px; background: var(--surface2);
-      border-radius: var(--radius-s); font-style: italic; border: 1px solid var(--line);
-    }
-    .md-content ul { list-style: none; padding-left: 0; margin: 12px 0; }
+    @keyframes shimmer { 0%{background-position:200% 0} 100%{background-position:-200% 0} }
+
+    .md-content { font-size: 16px; line-height: 1.8; }
+    .md-content h2 { font-size: 22px; font-weight: 800; margin: 22px 0 10px; padding-left: 12px; border-left: 4px solid var(--gold); }
+    .md-content strong { font-weight: 800; background: var(--surface2); padding: 1px 6px; border-radius: 6px; }
+    .md-content blockquote { margin: 14px 0; padding: 14px 18px; background: var(--surface2); border-radius: var(--radius-s); font-style: italic; border: 1px solid var(--line); }
+    .md-content ul { list-style: none; padding-left: 0; margin: 10px 0; }
     .md-content ul li { position: relative; padding-left: 20px; margin-bottom: 10px; }
-    .md-content ul li::before {
-      content: ""; position: absolute; left: 4px; top: 11px;
-      width: 7px; height: 7px; border-radius: 50%; background: var(--accent2);
-    }
+    .md-content ul li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); }
 
-    /* ========== FAQ 手風琴 ========== */
-    .faq-list {
-      background: var(--surface); border-radius: var(--radius);
-      border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden;
+    .input {
+      width: 100%; padding: 12px 15px; border-radius: var(--radius-s);
+      border: 1.5px solid var(--line); background: var(--surface);
+      font-size: 15px; color: var(--ink); outline: none;
     }
+    .input:focus { border-color: var(--gold); }
+    .err-msg { color: var(--err); font-size: 13px; margin: 6px 0 0; }
+
+    .faq-list { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
     .faq-list details { border-bottom: 1px solid var(--line); }
     .faq-list details:last-child { border-bottom: none; }
-    .faq-list summary {
-      padding: 16px 20px; font-weight: 700; font-size: 15px; cursor: pointer;
-      display: flex; justify-content: space-between; align-items: center; list-style: none;
-    }
-    .faq-list summary::-webkit-details-marker { display: none; }
-    .faq-list summary::after { content: "+"; font-size: 20px; color: var(--accent); transition: transform .2s; }
-    .faq-list details[open] summary::after { transform: rotate(45deg); }
-    .faq-body { padding: 0 20px 18px; font-size: 14px; color: var(--ink-2); line-height: 1.75; }
+    .faq-list summary { padding: 15px 18px; font-weight: 700; font-size: 15px; cursor: pointer; display: flex; justify-content: space-between; list-style: none; }
+    .faq-list summary::after { content: "+"; font-size: 20px; color: var(--accent); }
+    .faq-list details[open] summary::after { content: "−"; }
+    .faq-body { padding: 0 18px 16px; font-size: 14px; color: var(--ink-2); }
 
-    /* ========== 黏性購買列（單本頁） ========== */
     .sticky-buy {
       position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
       background: rgba(255,251,245,.96); backdrop-filter: blur(12px);
       border-top: 1px solid var(--line);
       padding: 10px 20px calc(10px + env(safe-area-inset-bottom));
-      box-shadow: 0 -8px 24px rgba(91,62,38,.08);
     }
-    .sticky-buy-inner {
-      max-width: 720px; margin: 0 auto; min-height: 52px;
-      display: flex; align-items: center; justify-content: space-between; gap: 14px;
-    }
+    .sticky-buy-inner { max-width: 720px; margin: 0 auto; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
 
-    /* ========== 官方深棕質感頁尾 ========== */
-    footer {
-      background: var(--ink); color: var(--bg);
-      padding: 40px 20px 32px; text-align: center;
-      margin-top: 48px;
-    }
-    footer .brand-line { font-size: 13px; opacity: .85; margin-bottom: 10px; letter-spacing: .05em; }
-    footer .brand-title { font-size: 16px; font-weight: 800; letter-spacing: .08em; margin-bottom: 14px; }
-    footer .footer-links {
-      display: flex; flex-wrap: wrap; justify-content: center; gap: 18px;
-      font-size: 12.5px; margin-bottom: 14px; opacity: .85;
-    }
+    footer { background: var(--ink); color: var(--bg); padding: 40px 20px 32px; text-align: center; margin-top: 48px; }
+    footer .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; font-size: 12.5px; margin: 12px 0; opacity: .88; }
     footer .footer-links a { border-bottom: 1px solid rgba(245,239,230,.3); padding-bottom: 2px; }
-    footer .footer-meta { font-size: 12px; opacity: .68; line-height: 1.8; }
-    footer .footer-copy { font-size: 11px; opacity: .5; margin-top: 14px; letter-spacing: .06em; }
+    footer .footer-meta { font-size: 12px; opacity: .7; line-height: 1.8; }
 
     .fade-up { animation: fadeUp .4s ease both; }
     @keyframes fadeUp { from{opacity:0;transform:translateY(12px)} to{opacity:1;transform:translateY(0)} }
-    @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; }
-    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
   </style>
 </head>
 <body>
 
-  <!-- ==================== 質感固定頁首 ==================== -->
   <header class="topbar">
     <div class="topbar-inner">
       <button class="brand-link" onclick="navigate('home')">
@@ -356,6 +292,7 @@
       <nav class="nav-actions">
         <button onclick="navigate('home')">介紹</button>
         <button onclick="navigate('catalog')">目錄</button>
+        <button onclick="navigate('showcase')">分享牆</button>
         <button class="nav-cart" onclick="navigate('cart')">
           <i class="fa-solid fa-bag-shopping"></i>
           <span id="cart-count" class="cart-badge">0</span>
@@ -365,7 +302,7 @@
   </header>
 
   <main>
-    <!-- ==================== 1. 主介紹頁 ==================== -->
+    <!-- 1. 主介紹頁 -->
     <section id="page-home">
       <div class="hero">
         <div class="hero-bg">
@@ -373,71 +310,55 @@
           <div class="blob blob-2"></div>
           <div class="hero-grid"></div>
         </div>
-        <div class="sticker sticker-1"><span class="dot"></span>貼上就能用</div>
-        <div class="sticker sticker-2"><span class="dot"></span>不用安裝</div>
-        <div class="sticker sticker-3"><span class="dot"></span>不連帳號</div>
-        <div class="sticker sticker-4"><span class="dot"></span>附步驟教學</div>
+        <div class="desktop-stickers">
+          <div class="sticker sticker-pos sticker-1"><span class="dot"></span>貼上就能用</div>
+          <div class="sticker sticker-pos sticker-2"><span class="dot"></span>不用安裝</div>
+          <div class="sticker sticker-pos sticker-3"><span class="dot"></span>不連帳號</div>
+          <div class="sticker sticker-pos sticker-4"><span class="dot"></span>附步驟教學</div>
+        </div>
 
         <div class="wrap" style="position:relative;z-index:2;">
           <div class="status-chip">
-            <span class="dot-live"></span>
+            <span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;"></span>
             <span>Sibyl x Muse 工具書，貼上就能用</span>
           </div>
           <h1 class="hero-title">
             不是你不會用 AI，<br />
             是沒人把方法整理成你<span class="accent-mark">照著做就好</span>的懶人包
           </h1>
-          <p class="hero-sub">
-            我把試錯完的方法打包成文字，你貼給自己的 Muse，它就照我的方法幫你工作。不是程式、不用安裝、不會讀個資、不會連你的帳號，附步驟教學。
-          </p>
+          <p class="hero-sub">我把試錯完的方法打包成文字，你貼給自己的 Muse，它就照我的方法幫你工作。不是程式、不用安裝、不會讀個資、不會連你的帳號，附步驟教學。</p>
+
+          <div class="mobile-stickers">
+            <div class="sticker"><span class="dot"></span>貼上就能用</div>
+            <div class="sticker"><span class="dot"></span>不用安裝</div>
+            <div class="sticker"><span class="dot"></span>不連帳號</div>
+            <div class="sticker"><span class="dot"></span>附步驟教學</div>
+          </div>
+
           <div class="stat-strip">
             <span class="stat-chip"><i class="fa-solid fa-check"></i>純文字懶人包</span>
             <span class="stat-chip"><i class="fa-solid fa-shield-halved"></i>不讀個資</span>
             <span class="stat-chip"><i class="fa-solid fa-bolt"></i>自己操作發布</span>
           </div>
+
           <div class="btn-row">
-            <button class="btn-primary" onclick="navigate('catalog')">
-              逛逛工具書目錄 <i class="fa-solid fa-arrow-right"></i>
-            </button>
-            <button class="btn-gold" onclick="openCatalogFilter('FREE')">
-              <i class="fa-solid fa-gift"></i> 先拿免費資源
-            </button>
+            <button class="btn-primary" onclick="navigate('catalog')">逛逛工具書目錄 <i class="fa-solid fa-arrow-right"></i></button>
+            <button class="btn-gold" onclick="openCatalogFilter('FREE')"><i class="fa-solid fa-gift"></i> 先拿免費資源</button>
           </div>
         </div>
       </div>
 
       <div class="wrap">
-        <!-- 痛點情境卡 4 張 -->
         <div class="section">
-          <div class="section-head">
-            <h2>你是不是也卡在這裡？</h2>
-            <p>最花時間的不是努力，而是一直在原地試錯</p>
-          </div>
+          <div class="section-head"><h2>你是不是也卡在這裡？</h2><p>最花時間的不是努力，而是一直在原地試錯</p></div>
           <div class="pain-grid">
-            <div class="card pain-card">
-              <div class="pain-num">01</div>
-              <h3>素材拍一堆，剪一支兩小時</h3>
-              <p>手機裡躺滿影片跟照片，每次打開剪輯軟體就頭痛，不知道從哪一段開始。</p>
-            </div>
-            <div class="card pain-card">
-              <div class="pain-num">02</div>
-              <h3>想拍短影音，不敢露臉不知道拍什麼</h3>
-              <p>想靠短影音增加曝光或帶貨，卻卡在不想上鏡，每天都在想要拍什麼題材。</p>
-            </div>
-            <div class="card pain-card">
-              <div class="pain-num">03</div>
-              <h3>每天想發文想半天，沒人看</h3>
-              <p>滑別人文章覺得寫得好簡單，換自己打字半小時，發出去只有幾個讚。</p>
-            </div>
-            <div class="card pain-card">
-              <div class="pain-num">04</div>
-              <h3>問 AI 每次答案不一樣，調半天不能用</h3>
-              <p>問完還是覺得很機械、不像自己說的話，改到最後不如自己寫。</p>
-            </div>
+            <div class="card" style="padding:20px;"><h3>素材拍一堆，剪一支兩小時</h3><p style="font-size:13.5px;color:var(--ink-2);margin:0;">手機裡躺滿影片跟照片，但每次打開剪輯軟體就頭痛。</p></div>
+            <div class="card" style="padding:20px;"><h3>想拍短影音，不敢露臉不知道拍什麼</h3><p style="font-size:13.5px;color:var(--ink-2);margin:0;">想增加曝光或帶貨，但每天都在想要拍什麼題材。</p></div>
+            <div class="card" style="padding:20px;"><h3>每天想發文想半天，沒人看</h3><p style="font-size:13.5px;color:var(--ink-2);margin:0;">打字半小時，發出去只有幾個讚。</p></div>
+            <div class="card" style="padding:20px;"><h3>問 AI 每次答案不一樣，調半天不能用</h3><p style="font-size:13.5px;color:var(--ink-2);margin:0;">語氣機械、不像自己說的話，改到不如自己寫。</p></div>
           </div>
         </div>
 
-        <!-- 解法段 -->
         <div class="section" style="padding-top:0;">
           <div class="solution-box">
             <div class="section-head" style="margin-bottom:14px;">
@@ -445,58 +366,95 @@
               <p>我實際跑過、試錯完的「點子 ＋ 教學 ＋ 懶人包」</p>
             </div>
             <div class="steps-grid">
-              <div class="step-item"><span class="num">1</span><div style="font-weight:800;">貼上</div><div style="font-size:13px;color:var(--muted);">貼給自己的 Muse</div></div>
-              <div class="step-item"><span class="num">2</span><div style="font-weight:800;">選題</div><div style="font-size:13px;color:var(--muted);">照引導選今天要做的</div></div>
-              <div class="step-item"><span class="num">3</span><div style="font-weight:800;">確認發布</div><div style="font-size:13px;color:var(--muted);">自己檢查、自己按發布</div></div>
+              <div class="step-item" onclick="navigate('catalog')">
+                <span class="num">1</span>
+                <div style="font-weight:800;font-size:16px;margin-bottom:4px;">貼上</div>
+                <div style="font-size:13px;color:var(--muted);">貼給自己的 Muse</div>
+              </div>
+              <div class="step-item" onclick="navigate('catalog')">
+                <span class="num">2</span>
+                <div style="font-weight:800;font-size:16px;margin-bottom:4px;">選題</div>
+                <div style="font-size:13px;color:var(--muted);">照引導選今天要做的</div>
+              </div>
+              <div class="step-item" onclick="navigate('catalog')">
+                <span class="num">3</span>
+                <div style="font-weight:800;font-size:16px;margin-bottom:4px;">確認發布</div>
+                <div style="font-size:13px;color:var(--muted);">自己檢查、自己按發布</div>
+              </div>
             </div>
-            <div style="background:var(--bg);padding:14px 16px;border-radius:14px;font-size:14px;color:var(--ink-2);border:1px solid var(--line);">
+            <div class="diff-box">
               <strong style="color:var(--ink);">跟自己問 AI 的差別：</strong>
               自己問通常只會拿到泛泛的建議；工具書先把我踩過的坑、版面邏輯、檢查順序都寫清楚在裡面，省下你反覆調整的時間。
             </div>
           </div>
         </div>
 
-        <!-- 常見問題 -->
         <div class="section" style="padding-top:0;">
-          <div class="section-head">
-            <h2>常見問題</h2>
-          </div>
+          <div class="section-head"><h2>常見問題</h2></div>
           <div class="faq-list">
-            <details>
-              <summary>買了之後怎麼拿到工具書？</summary>
-              <div class="faq-body">付款完成（或免費版信箱驗證）後，系統會自動把專屬下載連結寄到你填寫的信箱。有更新會由系統發信提醒。</div>
-            </details>
-            <details>
-              <summary>這是程式嗎？會讀我的個資嗎？</summary>
-              <div class="faq-body">不是程式、不用安裝、不會讀個資、不會連你的帳號。你買到的是整理好的文字懶人包，自己操作、自己發布。</div>
-            </details>
-            <details>
-              <summary>保證會有流量或收入嗎？</summary>
-              <div class="faq-body">不保證流量或收入，但實實在在幫你省下摸索與試錯的時間。</div>
-            </details>
+            <details><summary>買了之後怎麼拿到工具書？</summary><div class="faq-body">付款完成（或免費版信箱驗證）後，系統會自動把專屬下載連結寄到你填寫的信箱。有更新會由系統發信提醒。</div></details>
+            <details><summary>這是程式嗎？會讀我的個資嗎？</summary><div class="faq-body">不是程式、不用安裝、不會讀個資、不會連你的帳號。</div></details>
+            <details><summary>保證會有流量或收入嗎？</summary><div class="faq-body">不保證流量或收入，但實實在在幫你省下摸索時間。</div></details>
           </div>
         </div>
       </div>
     </section>
 
-    <!-- ==================== 2. 目錄頁 ==================== -->
+    <!-- 2. 目錄頁 -->
     <section id="page-catalog" class="hidden wrap fade-up">
-      <div style="text-align:center;padding:30px 0 12px;">
+      <div style="text-align:center;padding:28px 0 12px;">
         <h2 style="font-size:24px;font-weight:800;margin:0 0 4px;">Sibyl Design</h2>
         <p style="font-size:14px;color:var(--ink-2);margin:0;">一人店系統＋貼上就能用的工具書</p>
         <p style="font-size:12px;color:var(--muted);margin:4px 0 0;">Sibyl x Muse 工具書，貼上就能用</p>
       </div>
       <div id="filter-bar" class="filter-bar"></div>
-      <div id="book-grid" class="book-grid"></div>
+      <div id="catalog-error" class="hidden" style="text-align:center;padding:28px 0;">
+        <p class="err-msg">目錄載入失敗，請確認網路連線。</p>
+        <button class="btn-soft" style="width:auto;margin-top:10px;" onclick="loadBooks()">重新載入</button>
+      </div>
+      <div id="book-grid" class="book-grid">
+        <div class="skeleton"></div><div class="skeleton"></div>
+      </div>
     </section>
 
-    <!-- ==================== 3. 單本介紹頁 ==================== -->
+    <!-- 3. 單本介紹頁 -->
     <section id="page-detail" class="hidden wrap fade-up" style="padding-top:24px;padding-bottom:110px;">
       <button onclick="navigate('catalog')" style="font-size:14px;font-weight:700;color:var(--muted);margin-bottom:14px;">← 回工具書目錄</button>
       <div id="detail-body"></div>
     </section>
 
-    <!-- ==================== 4. 購物車 ==================== -->
+    <!-- 4. 找不到這本工具書 -->
+    <section id="page-notfound" class="hidden wrap" style="padding:70px 20px;text-align:center;">
+      <h2 style="font-size:22px;font-weight:800;">找不到這本工具書</h2>
+      <p style="font-size:14px;color:var(--muted);margin-bottom:20px;">這個項目可能尚未開放或已調整，你可以先看看目前架上的工具書。</p>
+      <button class="btn-primary" style="max-width:220px;" onclick="navigate('catalog')">回工具書目錄</button>
+    </section>
+
+    <!-- 5. 成品分享牆 -->
+    <section id="page-showcase" class="hidden wrap fade-up" style="padding:30px 20px;">
+      <div class="section-head">
+        <h2>成品分享牆</h2>
+        <p>分享你的 Reels / YT 成品，先私訊 IG @sibyl.design 告知，審核並轉發曝光後寄出專屬 NT$100 折扣碼</p>
+      </div>
+      <form id="showcase-form" class="card" style="padding:22px;display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">購買時的信箱 *</label>
+          <input id="sc-email" type="email" class="input" placeholder="your@email.com" required />
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">使用哪一本工具書（僅列已上架） *</label>
+          <select id="sc-book" class="input" required></select>
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">IG Reels 或 YouTube 連結 *</label>
+          <input id="sc-url" type="url" class="input" placeholder="https://www.instagram.com/reel/..." required />
+        </div>
+        <button id="sc-btn" type="submit" class="btn-primary">送出投稿（待審核）</button>
+        <p id="sc-msg" style="font-size:13px;margin:0;text-align:center;"></p>
+      </form>
+    </section>
+
+    <!-- 6. 購物車與結帳（串接 PAYUNi 跳轉） -->
     <section id="page-cart" class="hidden wrap fade-up" style="padding:30px 20px;">
       <h2 style="font-size:24px;font-weight:800;margin:0 0 16px;">購物車</h2>
       <div id="cart-body"></div>
@@ -505,30 +463,38 @@
 
   <div id="sticky-buy" class="sticky-buy hidden"></div>
 
-  <!-- ==================== 官方深棕質感頁尾 ==================== -->
   <footer>
-    <div class="brand-line">Sibyl x Muse 工具書，貼上就能用</div>
-    <div class="brand-title">Sibyl Design</div>
+    <div style="font-size:13px;opacity:.85;margin-bottom:8px;">Sibyl x Muse 工具書，貼上就能用</div>
+    <div style="font-size:16px;font-weight:800;letter-spacing:.08em;">Sibyl Design</div>
     <div class="footer-links">
       <a href="https://www.heysibyl.com/" target="_blank" rel="noopener">官方網站</a>
       <a href="https://tools.heysibyl.com/" target="_blank" rel="noopener">微工具專區</a>
       <a href="https://salon.heysibyl.com/" target="_blank" rel="noopener">美業預約系統</a>
       <a href="https://line.me/R/ti/p/@480kqjoj" target="_blank" rel="noopener">官方 LINE @480kqjoj</a>
     </div>
-    <div class="footer-meta">
-      希貝兒設計所 ｜ 統一編號 61347275<br />
-      數位商品合法開立電子發票
-    </div>
-    <div class="footer-copy">© 2026 SIBYL.DESIGN All Rights Reserved.</div>
+    <div class="footer-meta">希貝兒設計所 ｜ 統一編號 61347275<br />數位商品合法開立電子發票</div>
+    <div style="font-size:11px;opacity:.5;margin-top:12px;">© 2026 SIBYL.DESIGN All Rights Reserved.</div>
   </footer>
 
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+    // ↓↓↓ 填入你部署好的 SibylBooksGAS Web App /exec 網址 ↓↓↓
+    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyGuro-q3PmbRwiBSl4vbnS_7BiuYecaH3Ej3Z01J0AXvIDWIuvxsjHwDBNbqRgpYOBmw/exec';
     const SUPABASE_URL = 'https://tzqpfnrpnfzzubofoqlt.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cXBmbnJwbmZ6enVib2ZvcWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODQ5ODYsImV4cCI6MjEwODE2MDk4Nn0.B-ub7DCpzF3b2gjpTrM9jdW0SLOqRPillZTmoXPuNgk';
-    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    const LINE_DM_URL = 'https://line.me/R/ti/p/@480kqjoj';
 
+    const PUBLIC_COLS = [
+      'id','slug','code','title','category','series','price','compare_price',
+      'is_free','trial_price_flag','visibility_status','subtitle_spec','cover_url',
+      'pain_point','fit_for','not_fit_for','deliverables','sample_desc','faq_text',
+      'related_slugs','bundle_rule','discount_rule','addon_relation','keywords',
+      'sort_weight','seo_title','seo_description','ig_threads_url','is_sponsored',
+      'version','is_limited_free_active','limited_free_ends_at','effective_price','updated_at'
+    ].join(',');
+
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
     const CATS = [
       { k: 'ALL', l: '全部' }, { k: 'SYSTEM', l: 'Sibyl 系統' },
       { k: 'FREE', l: '免費先拿' }, { k: 'REVENUE', l: '賺錢流量' },
@@ -537,16 +503,37 @@
 
     let books = [];
     let activeCat = 'ALL';
-    let cart = JSON.parse(localStorage.getItem('sibyl_books_cart') || '[]');
+    let cartSlugs = JSON.parse(localStorage.getItem('sibyl_books_cart_slugs') || '[]');
+    let countdownTimer = null;
 
-    const md = (text) => text ? marked.parse(String(text)) : '';
+    const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    const safeHttps = (u) => { const s = String(u || '').trim(); return /^https:\/\//i.test(s) ? s : ''; };
+    const md = (text) => text ? DOMPurify.sanitize(marked.parse(String(text))) : '';
+    const isSystemBook = (b) => String(b.category || '').toUpperCase().includes('SYSTEM');
 
-    async function init() {
-      const { data } = await supabase.from('books_public').select('*').order('sort_weight', { ascending: true });
+    window.loadBooks = async () => {
+      document.getElementById('catalog-error').classList.add('hidden');
+      const grid = document.getElementById('book-grid');
+      grid.innerHTML = '<div class="skeleton"></div><div class="skeleton"></div>';
+      const { data, error } = await supabase.from('books_public').select(PUBLIC_COLS).order('sort_weight', { ascending: true });
+      if (error) {
+        grid.innerHTML = '';
+        document.getElementById('catalog-error').classList.remove('hidden');
+        return;
+      }
       books = data || [];
       renderFilters();
       renderCatalog();
-      updateCartBadge(false);
+      fillShowcaseDropdown();
+      updateCartUI(false);
+      startCountdowns();
+      handleHashAnchor();
+    };
+
+    function fillShowcaseDropdown() {
+      const sel = document.getElementById('sc-book');
+      const pub = books.filter(b => b.visibility_status === 'published' && !isSystemBook(b));
+      sel.innerHTML = pub.map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('');
     }
 
     function renderFilters() {
@@ -558,11 +545,30 @@
     window.setCat = (k) => { activeCat = k; renderFilters(); renderCatalog(); };
     window.openCatalogFilter = (k) => { activeCat = k; renderFilters(); navigate('catalog'); renderCatalog(); };
 
+    function formatRemain(endIso) {
+      const diff = new Date(endIso).getTime() - Date.now();
+      if (diff <= 0) return '已結束';
+      const h = Math.floor(diff / 3600000);
+      const m = Math.floor((diff % 3600000) / 60000);
+      const s = Math.floor((diff % 60000) / 1000);
+      return `${String(h).padStart(2,'0')}:${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    }
+
+    function startCountdowns() {
+      if (countdownTimer) clearInterval(countdownTimer);
+      countdownTimer = setInterval(() => {
+        document.querySelectorAll('[data-ends-at]').forEach(el => {
+          const txt = formatRemain(el.getAttribute('data-ends-at'));
+          el.textContent = txt === '已結束' ? '限免已結束' : `倒數 ${txt}`;
+        });
+      }, 1000);
+    }
+
     function renderCatalog() {
       const grid = document.getElementById('book-grid');
       let list = [...books];
       if (activeCat === 'FREE') list = list.filter(b => b.is_free || b.is_limited_free_active);
-      else if (activeCat !== 'ALL') list = list.filter(b => (b.category || '').toUpperCase().includes(activeCat));
+      else if (activeCat !== 'ALL') list = list.filter(b => String(b.category || '').toUpperCase().includes(activeCat));
 
       list.sort((a, b) => {
         const af = (a.is_free || a.is_limited_free_active) ? 0 : 1;
@@ -576,48 +582,83 @@
       }
 
       grid.innerHTML = list.map(b => {
+        const sys = isSystemBook(b);
         const isFree = b.is_free || b.is_limited_free_active;
+        const cover = safeHttps(b.cover_url);
         const badge = b.is_free ? `<span class="pill pill-gold">免費</span>`
           : b.is_limited_free_active ? `<span class="pill pill-gold">限時免費</span>`
           : b.trial_price_flag ? `<span class="pill pill-dark">試賣價</span>` : '';
 
+        let priceHtml = '';
+        if (sys) {
+          priceHtml = `<span class="price-now" style="font-size:16px;">價格詢問制</span>`;
+        } else if (isFree) {
+          const strike = b.is_limited_free_active ? b.price : (b.compare_price > 0 ? b.compare_price : 0);
+          priceHtml = `<span class="price-now">NT$0</span>` +
+            (strike ? `<span class="price-old">NT$${strike}</span>` : '') +
+            (b.is_limited_free_active && b.limited_free_ends_at ? `<span class="countdown-tag" data-ends-at="${esc(b.limited_free_ends_at)}">計算中</span>` : '');
+        } else {
+          priceHtml = `<span class="price-now">NT$${b.effective_price ?? b.price}</span>` +
+            (b.compare_price > b.price ? `<span class="price-old">NT$${b.compare_price}</span>` : '');
+        }
+
+        let btns = '';
+        if (sys) {
+          btns = `
+            <a href="${LINE_DM_URL}" target="_blank" rel="noopener" class="btn-primary" style="grid-column:1/-1;">留言「預約」私訊</a>
+            <button class="btn-soft" style="grid-column:1/-1;" onclick="copyDm('${esc(b.title)}','${esc(b.subtitle_spec || '')}')">複製資料私訊</button>`;
+        } else if (isFree) {
+          btns = `<button class="btn-gold" style="grid-column:1/-1;" onclick="openDetail('${esc(b.slug)}')">免費領取</button>`;
+        } else {
+          btns = `
+            <button class="btn-primary" onclick="addCart('${esc(b.slug)}')">加入購物車</button>
+            <button class="btn-soft" onclick="openDetail('${esc(b.slug)}')">看詳細</button>`;
+        }
+
         return `
-          <article id="${b.slug}" class="card fade-up">
-            <div class="book-cover" onclick="openDetail('${b.slug}')">
-              ${b.cover_url ? `<img loading="lazy" src="${b.cover_url}" alt="${b.title}" />` : `<span style="font-size:12px;color:var(--muted);">Sibyl x Muse 工具書</span>`}
+          <article id="${esc(b.slug)}" class="card">
+            <div class="book-cover" onclick="openDetail('${esc(b.slug)}')">
+              ${cover ? `<img loading="lazy" src="${esc(cover)}" alt="${esc(b.title)}" />` : `<span style="font-size:12px;color:var(--muted);">Sibyl x Muse 工具書</span>`}
               <div class="book-badges">${badge}</div>
             </div>
             <div class="book-body">
               <div style="font-size:11px;color:var(--muted);">Sibyl x Muse 工具書，貼上就能用</div>
-              <h3 class="book-title">${b.title}</h3>
-              <div style="font-size:13px;color:var(--ink-2);flex:1;">${b.subtitle_spec || ''}</div>
-              <div class="price-row">
-                <span class="price-now">${isFree ? 'NT$0' : `NT$${b.effective_price ?? b.price}`}</span>
-                ${(!isFree && b.compare_price > b.price) ? `<span class="price-old">NT$${b.compare_price}</span>` : ''}
-              </div>
-              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">
-                ${isFree
-                  ? `<button class="btn-gold" style="grid-column:1/-1;" onclick="openDetail('${b.slug}')">免費領取</button>`
-                  : `<button class="btn-primary" onclick="addCart('${b.slug}')">加入購物車</button>
-                     <button class="btn-soft" onclick="openDetail('${b.slug}')">看詳細</button>`
-                }
-              </div>
+              <h3 class="book-title">${esc(b.title)}</h3>
+              <div style="font-size:13px;color:var(--ink-2);flex:1;">${esc(b.subtitle_spec || '')}</div>
+              ${sys ? `<div style="font-size:12px;color:var(--muted);">方案順序：買斷制優先評估，亦有 NT$680 全配體驗方案。</div>` : ''}
+              <div class="price-row">${priceHtml}</div>
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;">${btns}</div>
             </div>
           </article>
         `;
       }).join('');
     }
 
+    window.copyDm = (title, spec) => {
+      navigator.clipboard.writeText(`${title}｜${spec}`);
+      alert(`已複製：「${title}｜${spec}」，請貼到私訊詢問。`);
+    };
+
     window.openDetail = (slug) => {
       const b = books.find(x => x.slug === slug);
-      if (!b) return;
+      if (!b) { navigate('notfound'); return; }
+      const sys = isSystemBook(b);
       const isFree = b.is_free || b.is_limited_free_active;
+      const cover = safeHttps(b.cover_url);
+      const relList = Array.isArray(b.related_slugs) ? b.related_slugs.map(s => books.find(x => x.slug === s)).filter(Boolean) : [];
+      const faqParts = String(b.faq_text || '').split(/\n(?=Q:|問：|### )/i).filter(s => s.trim());
+      const faqHtml = faqParts.map(p => {
+        const lines = p.trim().split('\n');
+        const q = lines[0].replace(/^(Q:|問：|### )/i, '').trim();
+        const a = lines.slice(1).join('\n').trim();
+        return `<details><summary>${esc(q)}</summary><div class="faq-body md-content">${md(a)}</div></details>`;
+      }).join('');
 
       document.getElementById('detail-body').innerHTML = `
         <div style="display:flex;flex-direction:column;gap:16px;">
           <div style="font-size:12px;color:var(--muted);">Sibyl x Muse 工具書，貼上就能用</div>
-          <h1 style="font-size:28px;font-weight:800;margin:0;line-height:1.3;">${b.title}</h1>
-          ${b.cover_url ? `<img src="${b.cover_url}" alt="${b.title}" style="width:100%;border-radius:var(--radius);border:1px solid var(--line);" />` : ''}
+          <h1 style="font-size:28px;font-weight:800;margin:0;line-height:1.3;">${esc(b.title)}</h1>
+          ${cover ? `<img src="${esc(cover)}" alt="${esc(b.title)}" style="width:100%;border-radius:var(--radius);border:1px solid var(--line);" />` : ''}
           <div class="card" style="padding:22px;">
             <div class="md-content">${md(b.pain_point)}</div>
             <div class="md-content">${md(b.deliverables)}</div>
@@ -625,27 +666,74 @@
             <div class="md-content">${md(b.not_fit_for)}</div>
             <div class="md-content">${md(b.sample_desc)}</div>
           </div>
-          ${b.faq_text ? `
-            <div class="faq-list">
-              <details open>
-                <summary>這本工具書的常見問題</summary>
-                <div class="faq-body md-content">${md(b.faq_text)}</div>
-              </details>
-            </div>` : ''}
+
+          ${isFree ? `
+          <form id="free-claim-form" class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px;">
+            <h3 style="margin:0;font-size:17px;">免費領取這本工具書</h3>
+            <input id="fc-email" type="email" class="input" placeholder="輸入你的常用信箱（不接受拋棄式信箱）" required />
+            <label style="font-size:13px;display:flex;gap:8px;align-items:flex-start;">
+              <input id="fc-consent" type="checkbox" required style="margin-top:4px;" />
+              <span>同意寄送下載連結與版本更新通知（必勾）</span>
+            </label>
+            <label style="font-size:13px;display:flex;gap:8px;align-items:flex-start;color:var(--muted);">
+              <input id="fc-marketing" type="checkbox" style="margin-top:4px;" />
+              <span>同意接收新工具書與活動消息（選填，預設不勾）</span>
+            </label>
+            <button id="fc-btn" type="submit" class="btn-gold">寄送免費驗證信</button>
+            <p id="fc-msg" style="font-size:13px;margin:0;text-align:center;"></p>
+          </form>` : ''}
+
+          ${faqHtml ? `<div class="faq-list">${faqHtml}</div>` : ''}
+
+          ${relList.length ? `
+          <div style="margin-top:12px;">
+            <h3 style="font-size:18px;font-weight:800;margin:0 0 12px;">相關推薦</h3>
+            <div class="pain-grid">
+              ${relList.map(r => `
+                <div class="card" style="padding:14px;cursor:pointer;" onclick="openDetail('${esc(r.slug)}')">
+                  <div style="font-weight:700;">${esc(r.title)}</div>
+                  <div style="font-size:13px;color:var(--muted);">${r.is_free ? '免費' : `NT$${r.effective_price ?? r.price}`}</div>
+                </div>`).join('')}
+            </div>
+          </div>` : ''}
         </div>
       `;
+
+      document.getElementById('free-claim-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('fc-btn');
+        const msg = document.getElementById('fc-msg');
+        if (GAS_API_URL.includes('YOUR_BOOKS')) { msg.textContent = '請先在程式碼填入 GAS_API_URL。'; return; }
+        btn.disabled = true;
+        try {
+          const j = await fetch(GAS_API_URL, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'request_free_claim',
+              slug: b.slug,
+              email: document.getElementById('fc-email').value.trim(),
+              consent_use: document.getElementById('fc-consent').checked,
+              consent_marketing: document.getElementById('fc-marketing').checked
+            })
+          }).then(r => r.json());
+          msg.textContent = j.message || '如果信箱正確，驗證信已寄出。';
+        } catch (err) { msg.textContent = '連線失敗，請稍後再試。'; }
+        finally { btn.disabled = false; }
+      });
 
       const bar = document.getElementById('sticky-buy');
       bar.innerHTML = `
         <div class="sticky-buy-inner">
           <div style="min-width:0;">
-            <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${b.title}</div>
-            <div style="font-size:17px;font-weight:800;">${isFree ? '免費' : `NT$${b.effective_price ?? b.price}`}</div>
+            <div style="font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(b.title)}</div>
+            <div style="font-size:17px;font-weight:800;">${sys ? '價格詢問制' : isFree ? '免費' : `NT$${b.effective_price ?? b.price}`}</div>
           </div>
           <div style="width:150px;flex-shrink:0;">
-            ${isFree
-              ? `<button class="btn-gold" onclick="alert('請填入 GAS_API_URL 串接免費信箱驗證')">免費領取</button>`
-              : `<button class="btn-primary" onclick="addCart('${b.slug}')">加入購物車</button>`
+            ${sys
+              ? `<a href="${LINE_DM_URL}" target="_blank" rel="noopener" class="btn-primary">私訊預約</a>`
+              : isFree
+                ? `<button class="btn-gold" onclick="document.getElementById('free-claim-form')?.scrollIntoView({behavior:'smooth'})">免費領取</button>`
+                : `<button class="btn-primary" onclick="addCart('${esc(b.slug)}')">加入購物車</button>`
             }
           </div>
         </div>
@@ -656,52 +744,146 @@
     };
 
     window.addCart = (slug) => {
-      const b = books.find(x => x.slug === slug);
-      if (!b) return;
-      if (!cart.find(c => c.slug === slug)) {
-        cart.push({ slug: b.slug, title: b.title, price: b.effective_price ?? b.price });
-        localStorage.setItem('sibyl_books_cart', JSON.stringify(cart));
+      if (!cartSlugs.includes(slug)) {
+        cartSlugs.push(slug);
+        localStorage.setItem('sibyl_books_cart_slugs', JSON.stringify(cartSlugs));
       }
-      updateCartBadge(true);
+      updateCartUI(true);
     };
 
-    function updateCartBadge(animate) {
-      const el = document.getElementById('cart-count');
-      el.textContent = cart.length;
-      if (animate) { el.classList.remove('badge-pop'); void el.offsetWidth; el.classList.add('badge-pop'); }
+    window.removeCart = (slug) => {
+      cartSlugs = cartSlugs.filter(s => s !== slug);
+      localStorage.setItem('sibyl_books_cart_slugs', JSON.stringify(cartSlugs));
+      updateCartUI(false);
+    };
+
+    function updateCartUI(animate) {
+      const badge = document.getElementById('cart-count');
+      badge.textContent = cartSlugs.length;
+      if (animate) { badge.classList.remove('badge-pop'); void badge.offsetWidth; badge.classList.add('badge-pop'); }
+
       const box = document.getElementById('cart-body');
-      if (!cart.length) { box.innerHTML = `<p style="color:var(--muted);font-size:14px;">購物車目前是空的。</p>`; return; }
-      const total = cart.reduce((s, x) => s + Number(x.price || 0), 0);
-      box.innerHTML = cart.map((c, i) => `
+      if (!cartSlugs.length) { box.innerHTML = `<p style="color:var(--muted);font-size:14px;">購物車目前是空的。</p>`; return; }
+      const items = cartSlugs.map(s => books.find(b => b.slug === s)).filter(Boolean);
+      const sum = items.reduce((t, b) => t + Number(b.effective_price ?? b.price ?? 0), 0);
+
+      box.innerHTML = items.map(b => `
         <div class="card" style="padding:14px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;">
-          <span style="font-weight:700;font-size:15px;">${c.title}</span>
+          <span style="font-weight:700;">${esc(b.title)}</span>
           <span style="display:flex;align-items:center;gap:12px;">
-            <strong>NT$${c.price}</strong>
-            <button style="font-size:12.5px;color:var(--muted);" onclick="removeCart(${i})">移除</button>
+            <strong>NT$${b.effective_price ?? b.price}</strong>
+            <button style="font-size:12.5px;color:var(--muted);" onclick="removeCart('${esc(b.slug)}')">移除</button>
           </span>
         </div>
       `).join('') + `
-        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:18px;margin:18px 0 14px;">
-          <span>合計</span><span>NT$${total}</span>
-        </div>
-        <button class="btn-primary" onclick="alert('請串接 GAS create_order 與 PAYUNi')">前往結帳</button>
+        <form id="checkout-form" class="card" style="padding:20px;margin-top:16px;display:flex;flex-direction:column;gap:12px;">
+          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:18px;">
+            <span>試算小計（結帳時由伺服器重查）</span><span>NT$${sum}</span>
+          </div>
+          <input id="co-name" class="input" placeholder="購買人姓名（開立發票必填）" required />
+          <input id="co-email" type="email" class="input" placeholder="收書與發票信箱 *" required />
+          <input id="co-coupon" class="input" placeholder="折扣碼（選填）" />
+          <button id="co-btn" type="submit" class="btn-primary">確認金額並前往 PAYUNi 結帳</button>
+          <p id="co-msg" class="err-msg" style="text-align:center;"></p>
+        </form>
       `;
+
+      document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const btn = document.getElementById('co-btn');
+        const msg = document.getElementById('co-msg');
+        if (GAS_API_URL.includes('YOUR_BOOKS')) { msg.textContent = '請先在程式碼填入 GAS_API_URL。'; return; }
+        btn.disabled = true; msg.style.color = 'var(--muted)'; msg.textContent = '正在向伺服器核對價格與狀態…';
+        try {
+          const chk = await fetch(GAS_API_URL, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({ action: 'check_cart_prices', slugs: cartSlugs })
+          }).then(r => r.json());
+          if (!chk.ok) {
+            msg.style.color = 'var(--err)';
+            msg.textContent = (chk.warnings || []).map(w => `${w.title}：${w.reason}`).join('；');
+            btn.disabled = false; return;
+          }
+          const ord = await fetch(GAS_API_URL, {
+            method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'create_order',
+              slugs: cartSlugs,
+              buyer_name: document.getElementById('co-name').value.trim(),
+              email: document.getElementById('co-email').value.trim(),
+              coupon_code: document.getElementById('co-coupon').value.trim()
+            })
+          }).then(r => r.json());
+          if (!ord.ok) { msg.style.color = 'var(--err)'; msg.textContent = ord.message || '建單失敗'; btn.disabled = false; return; }
+
+          // 若後端 GAS 已回傳 PAYUNi 加密表單參數，直接自動跳轉付款頁
+          if (ord.gateway && ord.gateway.url) {
+            msg.style.color = 'var(--ink)';
+            msg.textContent = `訂單 ${ord.order_no} 建立成功，正在前往統一金流付款頁…`;
+            const pf = document.createElement('form');
+            pf.method = 'POST'; pf.action = ord.gateway.url; pf.style.display = 'none';
+            ['MerID','Version','EncryptInfo','HashInfo'].forEach(k => {
+              const i = document.createElement('input');
+              i.type = 'hidden'; i.name = k; i.value = ord.gateway[k];
+              pf.appendChild(i);
+            });
+            document.body.appendChild(pf);
+            pf.submit();
+            return;
+          }
+
+          msg.style.color = 'var(--ink)';
+          msg.textContent = `訂單已建立：${ord.order_no}，實付 NT$${ord.amount}（待後端 GAS 補回 PAYUNi gateway 加密欄位即可自動跳轉）`;
+        } catch (err) {
+          msg.style.color = 'var(--err)'; msg.textContent = '結帳連線失敗，請稍後再試。';
+        } finally { btn.disabled = false; }
+      });
     }
 
-    window.removeCart = (i) => {
-      cart.splice(i, 1);
-      localStorage.setItem('sibyl_books_cart', JSON.stringify(cart));
-      updateCartBadge(false);
-    };
+    document.getElementById('showcase-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('sc-btn');
+      const msg = document.getElementById('sc-msg');
+      if (GAS_API_URL.includes('YOUR_BOOKS')) { msg.textContent = '請先填入 GAS_API_URL。'; return; }
+      btn.disabled = true;
+      try {
+        const res = await fetch(GAS_API_URL, {
+          method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'submit_showcase',
+            email: document.getElementById('sc-email').value.trim(),
+            book_slug: document.getElementById('sc-book').value,
+            post_url: document.getElementById('sc-url').value.trim()
+          })
+        }).then(r => r.json());
+        msg.textContent = res.message || '';
+      } catch (err) { msg.textContent = '送出失敗，請稍後再試。'; }
+      finally { btn.disabled = false; }
+    });
 
     window.navigate = (page) => {
-      ['home', 'catalog', 'detail', 'cart'].forEach(p => {
+      ['home','catalog','detail','notfound','showcase','cart'].forEach(p => {
         document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page);
       });
       if (page !== 'detail') document.getElementById('sticky-buy').classList.add('hidden');
     };
 
-    init();
+    function handleHashAnchor() {
+      const slug = location.hash.replace('#', '').trim();
+      if (!slug) return;
+      navigate('catalog');
+      setTimeout(() => {
+        const el = document.getElementById(slug);
+        if (el) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          el.classList.add('card-highlight');
+          setTimeout(() => el.classList.remove('card-highlight'), 2500);
+        }
+      }, 200);
+    }
+
+    window.addEventListener('hashchange', handleHashAnchor);
+    loadBooks();
   </script>
 </body>
 </html>
