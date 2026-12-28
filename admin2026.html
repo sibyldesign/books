@@ -437,17 +437,16 @@ window.moveBookSort = async (id, dir) => {
       document.getElementById('cats-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">代碼</th><th class="p-2">名稱</th><th class="p-2">排序</th><th class="p-2">顯示</th><th class="p-2">操作</th></tr></thead><tbody>${(data||[]).map(c=>`<tr class="border-b"><td class="p-2 font-mono">${esc(c.cat_key)}</td><td class="p-2"><input value="${esc(c.label)}" onchange="updateCat('${c.id}',{label:this.value})" class="px-2 py-1 border rounded"/></td><td class="p-2"><input type="number" value="${c.sort_order}" onchange="updateCat('${c.id}',{sort_order:parseInt(this.value||0,10)})" class="w-16 px-2 py-1 border rounded"/></td><td class="p-2"><input type="checkbox" ${c.is_visible?'checked':''} onchange="updateCat('${c.id}',{is_visible:this.checked})"/></td><td class="p-2"><button onclick="deleteCat('${c.id}')" class="text-red-700 underline">刪除</button></td></tr>`).join('')}</tbody></table>`;
     }
     window.updateCat = async (id, patch) => {
-  const { error } = await supabase.from('book_categories').update(patch).eq('id', id);
-  if (error) return uiToast('分類更新失敗：' + error.message, 'error');
-  await syncCategories();
-  uiToast('分類已同步更新');
-};
-  // 即時重整分類列表與訂單中心的分類膠囊
-  await loadCategories();
-  if (!document.getElementById('tab-orders').classList.contains('hidden')) {
-    await loadOrdersCenter();
-  }
-};
+      const { error } = await supabase.from('book_categories').update(patch).eq('id', id);
+      if (error) return uiToast('分類更新失敗：' + error.message, 'error');
+      await syncCategories();
+      await loadCategories();
+      if (!document.getElementById('tab-orders').classList.contains('hidden')) {
+        await loadOrdersCenter();
+      }
+      uiToast('分類已同步更新');
+    };
+    
     const toLocalInput = (iso) => iso ? new Date(new Date(iso).getTime() + 8 * 3600 * 1000).toISOString().slice(0, 16) : '';
     const fromTaipeiInput = (val) => val ? new Date(val + '+08:00').toISOString() : null;
     window.openEdit = async (id) => {
