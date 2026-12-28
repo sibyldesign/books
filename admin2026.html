@@ -9,190 +9,194 @@
   <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
   <style>
     :root { --bg:#F7F1E8; --surface:#FFFDF8; --surface2:#EFE3D3; --ink:#3B2A20; --muted:#8A7461; --line:#E3D2BE; --accent:#8B5E3C; --gold:#D9B380; }
     body { background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
-    .tab-btn.active { background: var(--ink); color: #FFFDF8; border-color: var(--ink); }
+    input[type="checkbox"], input[type="radio"] { accent-color: #8B5E3C; cursor: pointer; }
+    .tab-btn.active, .book-pill.active { background: var(--ink); color: #FFFDF8; border-color: var(--ink); }
     .md-preview h2 { font-size: 18px; font-weight: 700; border-left: 4px solid var(--gold); padding-left: 10px; margin: 12px 0 6px; }
     .md-preview strong { background: var(--surface2); padding: 1px 5px; border-radius: 5px; }
-    .md-preview ul { list-style: disc; padding-left: 18px; margin: 6px 0; }
     .toggle-pill { position: relative; display: inline-flex; width: 44px; height: 24px; background: #E3D2BE; border-radius: 999px; cursor: pointer; transition: background .2s; }
     .toggle-pill input { display: none; }
     .toggle-pill span { position: absolute; top: 3px; left: 3px; width: 18px; height: 18px; background: #FFFDF8; border-radius: 999px; transition: transform .2s; }
     .toggle-pill input:checked + span { transform: translateX(20px); }
     .toggle-pill:has(input:checked) { background: var(--accent); }
+    /* 彈窗全面米棕質感化（去除原生紫色/藍色焦點框） */
+    .swal2-popup { border-radius: 24px !important; background: #FFFBF5 !important; border: 1px solid #E3D2BE !important; color: #3B2A20 !important; font-family: inherit !important; }
+    .swal2-styled.swal2-confirm { background: linear-gradient(135deg,#8B5E3C,#3B2A20) !important; color: #FFFDF8 !important; border-radius: 999px !important; box-shadow: none !important; font-weight: 700 !important; }
+    .swal2-styled.swal2-cancel { background: #EFE3D3 !important; color: #3B2A20 !important; border-radius: 999px !important; box-shadow: none !important; font-weight: 700 !important; }
+    .swal2-input:focus, .swal2-textarea:focus, .swal2-styled:focus { box-shadow: 0 0 0 3px rgba(139,94,60,.25) !important; border-color: #8B5E3C !important; outline: none !important; }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-6">
 
-  <!-- 登入畫面 -->
   <div id="login-view" class="max-w-sm mx-auto mt-16 p-6 bg-white rounded-3xl border border-[#E3D2BE] shadow-sm space-y-4">
-    <div class="text-center">
-      <h1 class="text-lg font-bold">Sibyl x Muse 工具書後台</h1>
-      <p class="text-xs text-[#8A7461] mt-1">Sibyl x Muse 工具書，貼上就能用</p>
-    </div>
+    <div class="text-center"><h1 class="text-lg font-bold">Sibyl x Muse 工具書後台</h1><p class="text-xs text-[#8A7461] mt-1">Sibyl x Muse 工具書，貼上就能用</p></div>
     <input id="login-email" type="email" placeholder="總管信箱" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D2BFAA] text-sm" />
     <input id="login-password" type="password" placeholder="密碼" class="w-full px-3.5 py-2.5 rounded-xl border border-[#D2BFAA] text-sm" />
     <button onclick="signIn()" class="w-full py-2.5 rounded-full bg-[#3B2A20] text-white text-sm font-bold">登入後台</button>
     <p id="login-msg" class="text-xs text-red-700 text-center"></p>
   </div>
 
-  <!-- 主後台 -->
   <div id="app-view" class="hidden max-w-6xl mx-auto space-y-5">
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3D2BE] pb-4">
-      <div>
-        <h1 class="text-xl font-bold">Sibyl x Muse 工具書後台</h1>
-        <p class="text-xs text-[#8A7461]">目前登入：<span id="admin-email-label"></span></p>
-      </div>
+      <div><h1 class="text-xl font-bold">Sibyl x Muse 工具書後台</h1><p class="text-xs text-[#8A7461]">目前登入：<span id="admin-email-label"></span></p></div>
       <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
         <button class="tab-btn active px-3.5 py-2 rounded-full border border-[#D2BFAA]" data-tab="books" onclick="switchTab('books')">工具書</button>
-        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="orders" onclick="switchTab('orders')">訂單/權益重寄</button>
+        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="cats" onclick="switchTab('cats')">分類管理</button>
+        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="orders" onclick="switchTab('orders')">訂單＆發信中心</button>
+        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="wishes" onclick="switchTab('wishes')">許願池</button>
         <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="showcase" onclick="switchTab('showcase')">分享牆審核</button>
         <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="coupons" onclick="switchTab('coupons')">折扣碼</button>
-        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="templates" onclick="switchTab('templates')">發信模板</button>
         <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="audit" onclick="switchTab('audit')">操作紀錄</button>
         <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="import" onclick="switchTab('import')">CSV 匯入 (v6)</button>
         <button onclick="signOut()" class="px-3 py-2 text-[#8A7461] underline">登出</button>
       </div>
     </header>
 
-    <!-- 1. 工具書列表 (B11) -->
-    <section id="tab-books" class="space-y-4">
+    <!-- 1. 工具書列表 + 批次改分類與狀態 -->
+    <section id="tab-books" class="space-y-3">
       <div class="flex flex-wrap gap-2 items-center bg-white p-3 rounded-2xl border border-[#E3D2BE]">
         <input id="filter-q" oninput="renderBooksTable()" placeholder="搜尋標題或 slug..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-[#E3D2BE] text-xs" />
         <select id="filter-status" onchange="renderBooksTable()" class="px-3 py-2 rounded-xl border border-[#E3D2BE] text-xs">
-          <option value="">全部狀態</option>
-          <option value="draft">draft 草稿</option>
-          <option value="published">published 上架中</option>
-          <option value="unpublished">unpublished 已下架</option>
+          <option value="">全部狀態</option><option value="draft">draft 草稿</option><option value="published">published 上架中</option><option value="unpublished">unpublished 已下架</option>
         </select>
         <span class="text-xs text-[#8A7461]">顯示 <strong id="books-count">0</strong> 本</span>
+      </div>
+      <div class="flex flex-wrap gap-2 items-center bg-[#EFE3D3] p-3 rounded-2xl border border-[#E3D2BE] text-xs">
+        <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" onchange="toggleAllBooks(this.checked)" /> 全選</label>
+        <span class="text-[#8A7461]">已選 <strong id="books-sel-count">0</strong> 本</span>
+        <select id="batch-cat" class="px-2.5 py-1.5 rounded-xl border border-[#D2BFAA] bg-white">
+          <option value="">不改分類</option><option value="FREE">FREE 免費版</option><option value="REVENUE">REVENUE 賺錢流量</option><option value="SOLO">SOLO 工作效率</option><option value="LIFE">LIFE 家長生活</option><option value="SYSTEM">SYSTEM Sibyl 系統</option>
+        </select>
+        <select id="batch-status" class="px-2.5 py-1.5 rounded-xl border border-[#D2BFAA] bg-white">
+          <option value="">不改狀態</option><option value="draft">draft 草稿</option><option value="published">published 上架中</option><option value="unpublished">unpublished 已下架</option>
+        </select>
+        <button onclick="applyBatchBookUpdate()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white font-bold">套用批次修改</button>
       </div>
       <div id="books-table" class="bg-white rounded-2xl border border-[#E3D2BE] overflow-x-auto"></div>
     </section>
 
-    <!-- 2. 訂單與權益重寄 (B5) -->
+    <section id="tab-cats" class="hidden space-y-4 bg-white p-5 rounded-2xl border border-[#E3D2BE]">
+      <div class="flex flex-wrap justify-between items-center gap-2"><h2 class="font-bold text-sm">前台分類管理</h2><button onclick="addCategory()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">＋ 新增分類</button></div>
+      <div id="cats-table" class="overflow-x-auto text-xs"></div>
+    </section>
+
     <section id="tab-orders" class="hidden space-y-5">
       <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
-        <h2 class="font-bold text-sm">訂單列表</h2>
-        <div id="orders-table" class="overflow-x-auto text-xs"></div>
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-bold text-sm">選擇工具書（點全部看全部；點大類看該類全部；點工具書看該本訂單）</h2>
+          <span id="selected-book-info" class="text-xs font-bold text-[#8B5E3C]">目前顯示：全部訂單</span>
+        </div>
+        <div id="order-book-pills" class="flex flex-wrap gap-2"></div>
       </div>
+
+      <div id="version-box" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
+        <h2 class="font-bold text-sm"><span id="ver-book-title"></span> · 版本與下載連結</h2>
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+          <div><label class="font-bold block mb-1">當前版本號</label><input id="ver-num" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div class="md:col-span-2"><label class="font-bold block mb-1">下載連結 (Google Drive) *付款後自動寄這條</label><input id="ver-url" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+        </div>
+        <div class="flex justify-end"><button onclick="saveVersionInfo()" class="px-5 py-2 rounded-full bg-[#8B5E3C] text-white text-xs font-bold">儲存版本資訊</button></div>
+      </div>
+
       <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
-        <h2 class="font-bold text-sm">已取得權益列表（含重寄下載信 / 換信箱重寄）</h2>
-        <div id="entitlements-table" class="overflow-x-auto text-xs"></div>
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-bold text-sm">訂單與買家列表（共 <span id="orders-count">0</span> 筆）</h2>
+          <div class="flex items-center gap-4">
+            <label class="flex items-center gap-1.5 text-xs font-bold cursor-pointer"><input type="checkbox" onchange="toggleAllOrders(this.checked)" /> 全選本頁買家</label>
+            <button onclick="loadOrdersCenter()" class="text-xs underline text-[#8A7461]">重新整理</button>
+          </div>
+        </div>
+        <div id="orders-card-list" class="space-y-3 text-xs"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
+        <h2 class="font-bold text-sm">發送信件給買家</h2>
+        <input id="mail-subject" placeholder="信件標題" class="w-full px-3.5 py-2 rounded-xl border border-[#E3D2BE] text-xs" />
+        <textarea id="mail-content" rows="5" placeholder="信件內容（純文字，底部會自動加上所選工具書的下載按鈕）" class="w-full p-3.5 rounded-xl border border-[#E3D2BE] text-xs"></textarea>
+        <div class="flex flex-wrap justify-between items-center gap-3">
+          <span class="text-xs text-[#8A7461]">將寄給 <strong id="mail-selected-count">0</strong> 位勾選的買家</span>
+          <div class="flex gap-2">
+            <button onclick="applyMailTemplate('buy')" class="px-4 py-2 rounded-full bg-[#EFE3D3] text-xs font-bold">套購買信範本</button>
+            <button onclick="applyMailTemplate('update')" class="px-4 py-2 rounded-full bg-[#EFE3D3] text-xs font-bold">套更新信範本</button>
+            <button onclick="sendCustomMail()" class="px-5 py-2 rounded-full bg-[#8B5E3C] text-white text-xs font-bold">寄出信件</button>
+          </div>
+        </div>
       </div>
     </section>
 
-    <!-- 3. 分享牆審核 (B6) -->
+    <section id="tab-wishes" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
+      <div class="flex justify-between items-center"><h2 class="font-bold text-sm">工具書許願池</h2><button onclick="loadWishes()" class="text-xs underline text-[#8A7461]">重新整理</button></div>
+      <div id="wishes-table" class="overflow-x-auto text-xs"></div>
+    </section>
+
     <section id="tab-showcase" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
-      <h2 class="font-bold text-sm">成品分享牆審核（核准後才產隨機單次 NT$100 折扣碼寄出）</h2>
+      <h2 class="font-bold text-sm">成品分享牆審核</h2>
       <div id="showcase-table" class="overflow-x-auto text-xs"></div>
     </section>
 
-    <!-- 4. 折扣碼管理 (B7) -->
-    <section id="tab-coupons" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
-      <h2 class="font-bold text-sm">折扣碼管理</h2>
+    <section id="tab-coupons" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-4">
+      <div class="flex justify-between items-center"><h2 class="font-bold text-sm">折扣碼管理</h2><button onclick="addCoupon()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">＋ 新增折扣碼</button></div>
       <div id="coupons-table" class="overflow-x-auto text-xs"></div>
     </section>
 
-    <!-- 5. 發信模板 (B9) -->
-    <section id="tab-templates" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
-      <h2 class="font-bold text-sm">發信模板管理</h2>
-      <p class="text-xs text-[#8A7461]">品牌句第一行固定「Sibyl x Muse 工具書，貼上就能用」；更新說法固定「有更新會由系統發信提醒」；邀請代碼 LHRNE8。</p>
-      <div id="templates-list" class="text-xs space-y-3"></div>
-    </section>
-
-    <!-- 6. 操作紀錄 (B8) -->
     <section id="tab-audit" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
-      <div class="flex flex-wrap items-center justify-between gap-2">
-        <h2 class="font-bold text-sm">操作紀錄 audit_logs（唯寫不可改刪）</h2>
-        <button onclick="exportAuditCSV()" class="px-3 py-1.5 rounded-full bg-[#EFE3D3] text-xs font-bold">匯出 CSV</button>
-      </div>
-      <div class="flex flex-wrap gap-2">
-        <input id="audit-filter-slug" oninput="renderAudit()" placeholder="篩選 slug..." class="px-3 py-1.5 rounded-xl border border-[#E3D2BE] text-xs" />
-        <input id="audit-filter-action" oninput="renderAudit()" placeholder="篩選動作..." class="px-3 py-1.5 rounded-xl border border-[#E3D2BE] text-xs" />
-      </div>
+      <div class="flex justify-between items-center"><h2 class="font-bold text-sm">操作紀錄 audit_logs</h2><button onclick="exportAuditCSV()" class="px-3 py-1.5 rounded-full bg-[#EFE3D3] text-xs font-bold">匯出 CSV</button></div>
       <div id="audit-table" class="overflow-x-auto text-xs"></div>
     </section>
 
-    <!-- 7. CSV 匯入 v6 (B13) -->
     <section id="tab-import" class="hidden bg-white p-6 rounded-2xl border border-[#E3D2BE] space-y-4">
-      <div>
-        <h2 class="font-bold">CSV 匯入（backend-import-v6.csv）</h2>
-        <p class="text-xs text-[#8A7461] mt-1">支援 Markdown 介紹欄位；重複匯入預設保留原本的上下架狀態、封面圖與限免開關。</p>
-      </div>
+      <h2 class="font-bold">CSV 匯入（backend-import-v6.csv）</h2>
       <div class="flex flex-wrap items-center gap-3">
         <input id="csv-file" type="file" accept=".csv" class="text-xs" />
         <label class="text-xs flex items-center gap-1.5"><input id="overwrite-status" type="checkbox" /> 覆寫已存在書籍的狀態與限免</label>
-        <button onclick="previewCSV()" class="px-4 py-2 rounded-full bg-[#EFE3D3] text-xs font-bold">1. 預覽與差異檢查</button>
+        <button onclick="previewCSV()" class="px-4 py-2 rounded-full bg-[#EFE3D3] text-xs font-bold">1. 預覽與檢查</button>
         <button id="btn-commit-import" onclick="commitImport()" disabled class="px-4 py-2 rounded-full bg-[#3B2A20] text-white text-xs font-bold disabled:opacity-40">2. 開始匯入</button>
       </div>
       <div id="import-report" class="text-xs space-y-2"></div>
     </section>
   </div>
 
-  <!-- 單本編輯彈窗 (B1, B2, B3, B4, B10, B12) -->
+  <!-- 單本編輯彈窗 -->
   <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/50 p-3 md:p-6 overflow-y-auto">
     <div class="max-w-4xl mx-auto bg-[#FFFDF8] rounded-3xl p-5 md:p-7 space-y-5 shadow-xl">
       <div class="flex justify-between items-center border-b border-[#E3D2BE] pb-3">
-        <div>
-          <h3 class="font-bold text-base">編輯工具書：<span id="ed-slug-label" class="font-mono text-[#8B5E3C]"></span></h3>
-          <p class="text-[11px] text-[#8A7461]">存檔會寫入操作紀錄 audit_logs（改前/改後）</p>
-        </div>
+        <h3 class="font-bold text-base">編輯工具書：<span id="ed-slug-label" class="font-mono text-[#8B5E3C]"></span></h3>
         <button onclick="closeEditModal()" class="text-sm font-bold text-[#8A7461]">關閉 ✕</button>
       </div>
-
       <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
         <div><label class="font-bold block mb-1">標題 *</label><input id="ed-title" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
-        <div><label class="font-bold block mb-1">分類 *</label><input id="ed-category" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
-        <div><label class="font-bold block mb-1">排序權重（小在前）</label><input id="ed-sort" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+        <div><label class="font-bold block mb-1">分類 *</label><select id="ed-category" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE] bg-white"></select></div>
+        <div><label class="font-bold block mb-1">排序權重</label><input id="ed-sort" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
         <div><label class="font-bold block mb-1">售價 (NT$)</label><input id="ed-price" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
         <div><label class="font-bold block mb-1">原價 (NT$)</label><input id="ed-compare" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
-        <div>
-          <label class="font-bold block mb-1">上下架狀態（禁 published→draft）</label>
-          <select id="ed-status" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]"></select>
-        </div>
-        <div class="md:col-span-2">
-          <label class="font-bold block mb-1">封面圖網址 (https://)</label>
-          <input id="ed-cover" oninput="document.getElementById('ed-cover-preview').src=this.value" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" />
-        </div>
-        <div class="flex items-end"><img id="ed-cover-preview" class="h-12 w-16 object-cover rounded-lg bg-[#EFE3D3] border border-[#E3D2BE]" /></div>
-        <div class="md:col-span-2"><label class="font-bold block mb-1">雲端下載連結（絕不對外公開）</label><input id="ed-download" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+        <div><label class="font-bold block mb-1">上下架狀態</label><select id="ed-status" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]"></select></div>
+        <div class="md:col-span-2"><label class="font-bold block mb-1">雲端下載連結</label><input id="ed-download" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
         <div><label class="font-bold block mb-1">版本號</label><input id="ed-version" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
       </div>
-
-      <!-- 限時免費設定 (B4) -->
-      <div id="ed-limfree-box" class="p-4 rounded-2xl bg-[#F7F1E8] border border-[#E3D2BE] space-y-2 text-xs">
-        <div class="flex items-center justify-between">
-          <span class="font-bold">限時免費設定（Taipei 時間輸入，DB 存 UTC）</span>
-          <label class="inline-flex items-center gap-2"><span class="toggle-pill"><input id="ed-lf-enabled" type="checkbox" /><span></span></span>開啟限免</label>
-        </div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div><label class="block mb-1">開始時間</label><input id="ed-lf-start" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE] bg-white" /></div>
-          <div><label class="block mb-1">結束時間</label><input id="ed-lf-end" type="datetime-local" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE] bg-white" /></div>
-        </div>
+      <div class="p-4 rounded-2xl bg-[#F7F1E8] border border-[#E3D2BE] space-y-3 text-xs">
+        <div class="flex flex-wrap justify-between items-center gap-2"><span class="font-bold">圖片管理（第 1 張為封面）</span><input id="ed-img-upload" type="file" accept="image/*" multiple onchange="uploadBookImages(this)" class="text-xs" /></div>
+        <div id="ed-gallery-list" class="flex flex-wrap gap-3"></div>
       </div>
-
-      <!-- Markdown 編輯＋即時預覽 (B1) -->
-      <div class="space-y-3 text-xs">
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div><label class="font-bold block mb-1">痛點（Markdown）</label><textarea id="ed-pain" rows="4" oninput="syncMd('ed-pain','pv-pain')" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
-          <div><label class="font-bold block mb-1">即時預覽</label><div id="pv-pain" class="md-preview p-3 rounded-xl bg-white border border-[#E3D2BE] h-[108px] overflow-auto"></div></div>
-        </div>
-        <div><label class="font-bold block mb-1">能給你什麼（Markdown）</label><textarea id="ed-deliver" rows="3" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
-        <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div><label class="font-bold block mb-1">適合誰</label><textarea id="ed-fit" rows="3" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
-          <div><label class="font-bold block mb-1">不適合誰</label><textarea id="ed-notfit" rows="3" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
-        </div>
-        <div><label class="font-bold block mb-1">FAQ（逐題格式：Q: 問題 換行 回答）</label><textarea id="ed-faq" rows="4" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
+      <div class="p-4 rounded-2xl bg-[#F7F1E8] border border-[#E3D2BE] space-y-2 text-xs">
+        <div class="flex items-center justify-between"><span class="font-bold">限時免費設定</span><label class="inline-flex items-center gap-2"><span class="toggle-pill"><input id="ed-lf-enabled" type="checkbox" /><span></span></span>開啟限免</label></div>
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-3"><input id="ed-lf-start" type="datetime-local" class="px-3 py-2 rounded-xl border border-[#E3D2BE] bg-white" /><input id="ed-lf-end" type="datetime-local" class="px-3 py-2 rounded-xl border border-[#E3D2BE] bg-white" /></div>
       </div>
-
-      <div class="flex flex-wrap justify-between items-center gap-3 pt-3 border-t border-[#E3D2BE]">
-        <button onclick="sendUpdateNotice()" class="px-4 py-2 rounded-full bg-[#D9B380] text-[#3B2A20] text-xs font-bold">寄送更新通知給已購/已領者</button>
-        <div class="flex gap-2">
-          <button onclick="closeEditModal()" class="px-4 py-2 rounded-full bg-[#EFE3D3] text-xs font-bold">取消</button>
-          <button onclick="saveBookEdit()" class="px-6 py-2 rounded-full bg-[#3B2A20] text-white text-xs font-bold">儲存變更</button>
-        </div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div><label class="font-bold block mb-1">痛點（Markdown）</label><textarea id="ed-pain" rows="4" oninput="syncMd('ed-pain','pv-pain')" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
+        <div><label class="font-bold block mb-1">即時預覽</label><div id="pv-pain" class="md-preview p-3 rounded-xl bg-white border border-[#E3D2BE] h-[108px] overflow-auto"></div></div>
+      </div>
+      <div class="text-xs"><label class="font-bold block mb-1">能給你什麼（Markdown）</label><textarea id="ed-deliver" rows="3" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+        <div><label class="font-bold block mb-1">適合誰</label><textarea id="ed-fit" rows="3" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
+        <div><label class="font-bold block mb-1">不適合誰</label><textarea id="ed-notfit" rows="3" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
+      </div>
+      <div class="text-xs"><label class="font-bold block mb-1">FAQ</label><textarea id="ed-faq" rows="3" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
+      <div class="flex justify-end gap-2 pt-3 border-t border-[#E3D2BE]">
+        <button onclick="closeEditModal()" class="px-4 py-2 rounded-full bg-[#EFE3D3] text-xs font-bold">取消</button>
+        <button onclick="saveBookEdit()" class="px-6 py-2 rounded-full bg-[#3B2A20] text-white text-xs font-bold">儲存變更</button>
       </div>
     </div>
   </div>
@@ -200,43 +204,33 @@
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
+    // ↓↓↓ 填入你部署好的 SibylBooksGAS Web App /exec 網址 ↓↓↓
     const GAS_API_URL = 'YOUR_BOOKS_GAS_EXEC_URL';
     const SUPABASE_URL = 'https://tzqpfnrpnfzzubofoqlt.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cXBmbnJwbmZ6enVib2ZvcWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODQ5ODYsImV4cCI6MjEwODE2MDk4Nn0.B-ub7DCpzF3b2gjpTrM9jdW0SLOqRPillZTmoXPuNgk';
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
-    const PERMANENT_FREE = new Set(['photo-comic-free','newyear-card-free','elder-phone-card-free','bio-rewrite','kids-essay-free']);
-    let allBooks = [];
-    let editingBook = null;
-    let auditRows = [];
-    let parsedRows = [];
-    let currentAdminEmail = '';
+    // 質感米棕彈窗工具（取代原生 alert / confirm / prompt）
+    const uiToast = (title, icon = 'success') => Swal.fire({ title, icon, timer: 2000, showConfirmButton: false });
+    const uiConfirm = async (title, text = '') => (await Swal.fire({ title, text, icon: 'question', showCancelButton: true, confirmButtonText: '確定', cancelButtonText: '取消' })).isConfirmed;
+    const uiPrompt = async (title, value = '') => (await Swal.fire({ title, input: 'text', inputValue: value, showCancelButton: true, confirmButtonText: '確認', cancelButtonText: '取消' })).value;
 
+    const PERMANENT_FREE = new Set(['photo-comic-free','newyear-card-free','elder-phone-card-free','bio-rewrite','kids-essay-free']);
+    let allBooks = [], editingBook = null, editingGallery = [], selectedOrderBookId = '', selectedOrderCat = 'ALL', allOrders = [], auditRows = [], parsedRows = [], currentAdminEmail = '';
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-    window.syncMd = (srcId, pvId) => {
-      document.getElementById(pvId).innerHTML = DOMPurify.sanitize(marked.parse(document.getElementById(srcId).value || ''));
-    };
+    window.syncMd = (src, pv) => { document.getElementById(pv).innerHTML = DOMPurify.sanitize(marked.parse(document.getElementById(src).value || '')); };
 
     window.signIn = async () => {
-      const email = document.getElementById('login-email').value.trim();
-      const password = document.getElementById('login-password').value;
-      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      const { error } = await supabase.auth.signInWithPassword({ email: document.getElementById('login-email').value.trim(), password: document.getElementById('login-password').value });
       if (error) { document.getElementById('login-msg').textContent = error.message; return; }
       initApp();
     };
     window.signOut = async () => { await supabase.auth.signOut(); location.reload(); };
-
     window.switchTab = (name) => {
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-      ['books','orders','showcase','coupons','templates','audit','import'].forEach(t => {
-        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name);
-      });
-      if (name === 'books') loadBooks();
-      if (name === 'orders') loadOrdersAndEnts();
-      if (name === 'showcase') loadShowcase();
-      if (name === 'coupons') loadCoupons();
-      if (name === 'templates') loadTemplates();
-      if (name === 'audit') loadAudit();
+      ['books','cats','orders','wishes','showcase','coupons','audit','import'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name));
+      if (name === 'books') loadBooks(); if (name === 'cats') loadCategories(); if (name === 'orders') loadOrdersCenter();
+      if (name === 'wishes') loadWishes(); if (name === 'showcase') loadShowcase(); if (name === 'coupons') loadCoupons(); if (name === 'audit') loadAudit();
     };
 
     async function initApp() {
@@ -251,251 +245,165 @@
 
     async function loadBooks() {
       const { data } = await supabase.from('books').select('*').order('sort_weight', { ascending: true });
-      allBooks = data || [];
-      renderBooksTable();
+      allBooks = data || []; renderBooksTable();
     }
-
     window.renderBooksTable = () => {
-      const q = document.getElementById('filter-q').value.trim().toLowerCase();
-      const st = document.getElementById('filter-status').value;
+      const q = document.getElementById('filter-q').value.trim().toLowerCase(), st = document.getElementById('filter-status').value;
       const list = allBooks.filter(b => (!st || b.visibility_status === st) && (!q || b.title.toLowerCase().includes(q) || b.slug.includes(q)));
       document.getElementById('books-count').textContent = list.length;
-      document.getElementById('books-table').innerHTML = `
-        <table class="w-full text-left text-xs">
-          <thead class="bg-[#F2EBE1]"><tr><th class="p-3">slug</th><th class="p-3">標題</th><th class="p-3">狀態</th><th class="p-3">售價</th><th class="p-3">封面</th><th class="p-3">操作</th></tr></thead>
-          <tbody class="divide-y divide-[#E3D2BE]">
-            ${list.map(b => `<tr>
-              <td class="p-3 font-mono">${esc(b.slug)}</td>
-              <td class="p-3 font-bold">${esc(b.title)}</td>
-              <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-[#EFE3D3]">${esc(b.visibility_status)}</span></td>
-              <td class="p-3">${b.is_free ? '免費' : `NT$${b.price}`}</td>
-              <td class="p-3">${b.cover_url ? '有' : '<span class="text-red-700 font-bold">缺</span>'}</td>
-              <td class="p-3"><button onclick="openEdit('${b.id}')" class="px-3 py-1 rounded-full bg-[#3B2A20] text-white font-bold">編輯</button></td>
-            </tr>`).join('')}
-          </tbody>
-        </table>`;
+      document.getElementById('books-table').innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-[#F2EBE1]"><tr><th class="p-3 w-8"></th><th class="p-3">slug</th><th class="p-3">標題</th><th class="p-3">分類</th><th class="p-3">狀態</th><th class="p-3">售價</th><th class="p-3">封面</th><th class="p-3">操作</th></tr></thead><tbody class="divide-y divide-[#E3D2BE]">${list.map(b=>`<tr><td class="p-3"><input type="checkbox" class="book-chk" value="${b.id}" onchange="updateBooksSelCount()"/></td><td class="p-3 font-mono">${esc(b.slug)}</td><td class="p-3 font-bold">${esc(b.title)}</td><td class="p-3">${esc(b.category)}</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-[#EFE3D3]">${esc(b.visibility_status)}</span></td><td class="p-3">${b.is_free?'免費':`NT$${b.price}`}</td><td class="p-3">${b.cover_url?'有':'<span class="text-red-700 font-bold">缺</span>'}</td><td class="p-3"><button onclick="openEdit('${b.id}')" class="px-3 py-1 rounded-full bg-[#3B2A20] text-white font-bold">編輯</button></td></tr>`).join('')}</tbody></table>`;
+    };
+    window.toggleAllBooks = (c) => { document.querySelectorAll('.book-chk').forEach(x => x.checked = c); updateBooksSelCount(); };
+    window.updateBooksSelCount = () => { document.getElementById('books-sel-count').textContent = document.querySelectorAll('.book-chk:checked').length; };
+    window.applyBatchBookUpdate = async () => {
+      const ids = [...document.querySelectorAll('.book-chk:checked')].map(c => c.value);
+      if (!ids.length) return uiToast('請先勾選工具書', 'warning');
+      const cat = document.getElementById('batch-cat').value, st = document.getElementById('batch-status').value;
+      if (!cat && !st) return uiToast('請選擇要改的分類或狀態', 'warning');
+      const patch = {}; if (cat) patch.category = cat; if (st) patch.visibility_status = st;
+      const { error } = await supabase.from('books').update(patch).in('id', ids);
+      if (error) return uiToast('更新失敗：' + error.message, 'error');
+      uiToast(`已批次更新 ${ids.length} 本`); loadBooks();
     };
 
-    const toLocalInput = (iso) => {
-      if (!iso) return '';
-      const d = new Date(new Date(iso).getTime() + 8 * 3600 * 1000);
-      return d.toISOString().slice(0, 16);
+    async function loadCategories() {
+      const { data } = await supabase.from('book_categories').select('*').order('sort_order', { ascending: true });
+      document.getElementById('cats-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">代碼</th><th class="p-2">名稱</th><th class="p-2">排序</th><th class="p-2">顯示</th><th class="p-2">操作</th></tr></thead><tbody>${(data||[]).map(c=>`<tr class="border-b"><td class="p-2 font-mono">${esc(c.cat_key)}</td><td class="p-2"><input value="${esc(c.label)}" onchange="updateCat('${c.id}',{label:this.value})" class="px-2 py-1 border rounded"/></td><td class="p-2"><input type="number" value="${c.sort_order}" onchange="updateCat('${c.id}',{sort_order:parseInt(this.value||0,10)})" class="w-16 px-2 py-1 border rounded"/></td><td class="p-2"><input type="checkbox" ${c.is_visible?'checked':''} onchange="updateCat('${c.id}',{is_visible:this.checked})"/></td><td class="p-2"><button onclick="deleteCat('${c.id}')" class="text-red-700 underline">刪除</button></td></tr>`).join('')}</tbody></table>`;
+    }
+    window.addCategory = async () => {
+      const cat_key = await uiPrompt('輸入分類代碼（英文大寫）'); if (!cat_key) return;
+      const label = await uiPrompt('輸入顯示名稱'); if (!label) return;
+      await supabase.from('book_categories').insert({ cat_key: cat_key.trim().toUpperCase(), label: label.trim(), sort_order: 60, is_visible: true });
+      loadCategories();
     };
+    window.updateCat = async (id, patch) => { await supabase.from('book_categories').update(patch).eq('id', id); };
+    window.deleteCat = async (id) => { if (!(await uiConfirm('確定刪除此分類？'))) return; await supabase.from('book_categories').delete().eq('id', id); loadCategories(); };
+
+    const toLocalInput = (iso) => iso ? new Date(new Date(iso).getTime() + 8 * 3600 * 1000).toISOString().slice(0, 16) : '';
     const fromTaipeiInput = (val) => val ? new Date(val + '+08:00').toISOString() : null;
-
-    window.openEdit = (id) => {
-      const b = allBooks.find(x => x.id === id);
-      if (!b) return;
-      editingBook = b;
+    window.openEdit = async (id) => {
+      const b = allBooks.find(x => x.id === id); if (!b) return; editingBook = b;
+      editingGallery = Array.isArray(b.gallery_urls) && b.gallery_urls.length ? [...b.gallery_urls] : (b.cover_url ? [b.cover_url] : []);
       document.getElementById('ed-slug-label').textContent = b.slug;
       document.getElementById('ed-title').value = b.title || '';
-      document.getElementById('ed-category').value = b.category || '';
-      document.getElementById('ed-sort').value = b.sort_weight ?? 100;
-      document.getElementById('ed-price').value = b.price ?? 0;
-      document.getElementById('ed-compare').value = b.compare_price ?? 0;
-      document.getElementById('ed-cover').value = b.cover_url || '';
-      document.getElementById('ed-cover-preview').src = b.cover_url || '';
-      document.getElementById('ed-download').value = b.download_url || '';
-      document.getElementById('ed-version').value = b.version || 'v1.0';
-      document.getElementById('ed-pain').value = b.pain_point || '';
-      document.getElementById('ed-deliver').value = b.deliverables || '';
-      document.getElementById('ed-fit').value = b.fit_for || '';
-      document.getElementById('ed-notfit').value = b.not_fit_for || '';
-      document.getElementById('ed-faq').value = b.faq_text || '';
+      const { data: catOpts } = await supabase.from('book_categories').select('cat_key,label').order('sort_order', { ascending: true });
+      const sel = document.getElementById('ed-category'), curCat = b.category || '';
+      sel.innerHTML = (!(catOpts||[]).some(c=>c.cat_key===curCat) && curCat ? `<option value="${esc(curCat)}" selected>${esc(curCat)}</option>` : '') + (catOpts||[]).map(c=>`<option value="${esc(c.cat_key)}" ${curCat===c.cat_key?'selected':''}>${esc(c.label)} (${esc(c.cat_key)})</option>`).join('');
+      document.getElementById('ed-sort').value = b.sort_weight ?? 100; document.getElementById('ed-price').value = b.price ?? 0; document.getElementById('ed-compare').value = b.compare_price ?? 0;
+      document.getElementById('ed-download').value = b.download_url || ''; document.getElementById('ed-version').value = b.version || 'v1.0';
+      document.getElementById('ed-pain').value = b.pain_point || ''; document.getElementById('ed-deliver').value = b.deliverables || '';
+      document.getElementById('ed-fit').value = b.fit_for || ''; document.getElementById('ed-notfit').value = b.not_fit_for || ''; document.getElementById('ed-faq').value = b.faq_text || '';
       syncMd('ed-pain', 'pv-pain');
-
-      const stSel = document.getElementById('ed-status');
-      const allowed = b.visibility_status === 'published' ? ['published','unpublished'] : ['draft','published','unpublished'];
-      stSel.innerHTML = allowed.map(s => `<option value="${s}" ${b.visibility_status === s ? 'selected' : ''}>${s}</option>`).join('');
-
+      document.getElementById('ed-status').innerHTML = (b.visibility_status==='published'?['published','unpublished']:['draft','published','unpublished']).map(s=>`<option value="${s}" ${b.visibility_status===s?'selected':''}>${s}</option>`).join('');
       document.getElementById('ed-lf-enabled').checked = Boolean(b.limited_free_enabled);
-      document.getElementById('ed-lf-start').value = toLocalInput(b.limited_free_start);
-      document.getElementById('ed-lf-end').value = toLocalInput(b.limited_free_end);
-      document.getElementById('ed-limfree-box').style.opacity = b.is_free ? '0.45' : '1';
-      document.getElementById('ed-lf-enabled').disabled = Boolean(b.is_free);
-      document.getElementById('edit-modal').classList.remove('hidden');
+      document.getElementById('ed-lf-start').value = toLocalInput(b.limited_free_start); document.getElementById('ed-lf-end').value = toLocalInput(b.limited_free_end);
+      renderGallery(); document.getElementById('edit-modal').classList.remove('hidden');
     };
     window.closeEditModal = () => document.getElementById('edit-modal').classList.add('hidden');
-
+    window.uploadBookImages = async (input) => {
+      if (!editingBook || !input.files.length) return;
+      for (const file of input.files) {
+        const path = `${editingBook.slug}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'')}`;
+        const { error } = await supabase.storage.from('book-images').upload(path, file);
+        if (error) { uiToast('上傳失敗：' + error.message, 'error'); continue; }
+        editingGallery.push(supabase.storage.from('book-images').getPublicUrl(path).data.publicUrl);
+      }
+      input.value = ''; renderGallery();
+    };
+    function renderGallery() {
+      document.getElementById('ed-gallery-list').innerHTML = editingGallery.map((url, idx) => `<div class="p-2 bg-white rounded-xl border border-[#E3D2BE] flex flex-col items-center gap-1"><img src="${esc(url)}" class="w-20 h-20 object-cover rounded-lg" /><div class="flex gap-1 text-[10px]">${idx===0?'<span class="font-bold text-[#8B5E3C]">封面</span>':`<button onclick="moveImg(${idx},-1)">←</button>`}${idx<editingGallery.length-1?`<button onclick="moveImg(${idx},1)">→</button>`:''}<button onclick="delImg(${idx})" class="text-red-700 ml-1">刪</button></div></div>`).join('') || '<span class="text-[#8A7461]">尚未上傳圖片</span>';
+    }
+    window.moveImg = (i, dir) => { const j = i + dir; [editingGallery[i], editingGallery[j]] = [editingGallery[j], editingGallery[i]]; renderGallery(); };
+    window.delImg = (i) => { editingGallery.splice(i, 1); renderGallery(); };
     window.saveBookEdit = async () => {
       if (!editingBook) return;
-      const nextStatus = document.getElementById('ed-status').value;
-      if (nextStatus !== editingBook.visibility_status) {
-        const msg = nextStatus === 'unpublished'
-          ? '確定下架？前台／API／sitemap 將不再出現（含標題），但已買已領者不受影響、仍可重寄。'
-          : `確定將狀態從 ${editingBook.visibility_status} 改為 ${nextStatus}？`;
-        if (!confirm(msg)) return;
-      }
-
       const patch = {
-        title: document.getElementById('ed-title').value.trim(),
-        category: document.getElementById('ed-category').value.trim(),
-        sort_weight: parseInt(document.getElementById('ed-sort').value || '100', 10),
-        price: parseInt(document.getElementById('ed-price').value || '0', 10),
-        compare_price: parseInt(document.getElementById('ed-compare').value || '0', 10),
-        visibility_status: nextStatus,
-        cover_url: document.getElementById('ed-cover').value.trim(),
-        download_url: document.getElementById('ed-download').value.trim(),
-        version: document.getElementById('ed-version').value.trim(),
-        pain_point: document.getElementById('ed-pain').value,
-        deliverables: document.getElementById('ed-deliver').value,
-        fit_for: document.getElementById('ed-fit').value,
-        not_fit_for: document.getElementById('ed-notfit').value,
-        faq_text: document.getElementById('ed-faq').value,
-        limited_free_enabled: document.getElementById('ed-lf-enabled').checked,
-        limited_free_start: fromTaipeiInput(document.getElementById('ed-lf-start').value),
-        limited_free_end: fromTaipeiInput(document.getElementById('ed-lf-end').value)
+        title: document.getElementById('ed-title').value.trim(), category: document.getElementById('ed-category').value,
+        sort_weight: parseInt(document.getElementById('ed-sort').value || '100', 10), price: parseInt(document.getElementById('ed-price').value || '0', 10),
+        compare_price: parseInt(document.getElementById('ed-compare').value || '0', 10), visibility_status: document.getElementById('ed-status').value,
+        cover_url: editingGallery[0] || '', gallery_urls: editingGallery, download_url: document.getElementById('ed-download').value.trim(),
+        version: document.getElementById('ed-version').value.trim(), pain_point: document.getElementById('ed-pain').value,
+        deliverables: document.getElementById('ed-deliver').value, fit_for: document.getElementById('ed-fit').value, not_fit_for: document.getElementById('ed-notfit').value,
+        faq_text: document.getElementById('ed-faq').value, limited_free_enabled: document.getElementById('ed-lf-enabled').checked,
+        limited_free_start: fromTaipeiInput(document.getElementById('ed-lf-start').value), limited_free_end: fromTaipeiInput(document.getElementById('ed-lf-end').value)
       };
-
       const { error } = await supabase.from('books').update(patch).eq('id', editingBook.id);
-      if (error) return alert('儲存失敗：' + error.message);
-
-      await supabase.from('audit_logs').insert({
-        actor_email: currentAdminEmail, action: 'edit_book', slug: editingBook.slug,
-        before_json: { title: editingBook.title, status: editingBook.visibility_status, price: editingBook.price },
-        after_json: { title: patch.title, status: patch.visibility_status, price: patch.price }, source: 'admin'
-      });
-
-      closeEditModal();
-      loadBooks();
+      if (error) return uiToast('儲存失敗：' + error.message, 'error');
+      uiToast('已儲存'); closeEditModal(); loadBooks();
     };
 
-    window.sendUpdateNotice = async () => {
-      if (!editingBook) return;
-      const note = prompt('請輸入本次更新重點（留白也可）：');
-      if (note === null) return;
-      if (GAS_API_URL.includes('YOUR_BOOKS')) return alert('請先在程式碼填入 GAS_API_URL');
-      const r = await fetch(GAS_API_URL, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'send_update_notice', book_id: editingBook.id, note, actor_email: currentAdminEmail })
-      }).then(x => x.json());
-      alert(r.ok ? `已寄出 ${r.sent_count} 封更新通知！` : r.message);
-    };
-
-    async function loadOrdersAndEnts() {
-      const { data: orders } = await supabase.from('orders').select('*').order('created_at', { ascending: false }).limit(50);
-      document.getElementById('orders-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">單號</th><th class="p-2">信箱</th><th class="p-2">金額</th><th class="p-2">付款</th><th class="p-2">寄信</th></tr></thead><tbody>${(orders||[]).map(o=>`<tr class="border-b"><td class="p-2 font-mono">${esc(o.order_no)}</td><td class="p-2">${esc(o.email)}</td><td class="p-2">NT$${o.total_amount}</td><td class="p-2">${esc(o.payment_status)}</td><td class="p-2">${esc(o.email_status)}</td></tr>`).join('')}</tbody></table>`;
-      const { data: ents } = await supabase.from('entitlements').select('*').order('acquired_at', { ascending: false }).limit(80);
-      document.getElementById('entitlements-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">原始信箱</th><th class="p-2">取得方式</th><th class="p-2">操作</th></tr></thead><tbody>${(ents||[]).map(e=>`<tr class="border-b"><td class="p-2">${esc(e.email)}</td><td class="p-2">${esc(e.acquire_type)}</td><td class="p-2"><button onclick="resendEnt('${e.id}')" class="px-2 py-1 rounded bg-[#EFE3D3] font-bold">重寄</button></td></tr>`).join('')}</tbody></table>`;
+    const bookMatchesCat = (b, cat) => cat === 'ALL' ? true : cat === 'FREE' ? Boolean(b.is_free || b.limited_free_enabled) : String(b.category || '').toUpperCase().includes(cat);
+    async function loadOrdersCenter() {
+      if (!allBooks.length) await loadBooks();
+      const catOptions = [{ k:'ALL',l:'全部工具' },{ k:'FREE',l:'免費版' },{ k:'REVENUE',l:'賺錢流量' },{ k:'SOLO',l:'工作效率' },{ k:'LIFE',l:'家長生活' },{ k:'SYSTEM',l:'Sibyl 系統' }];
+      let html = `<div class="flex flex-wrap gap-1.5 pb-2 border-b border-[#E3D2BE] w-full mb-2">` + catOptions.map(c=>`<button class="px-3 py-1 rounded-full text-xs font-bold border ${selectedOrderCat===c.k?'bg-[#8B5E3C] text-white border-[#8B5E3C]':'bg-[#F7F1E8] text-[#3B2A20] border-[#E3D2BE]'}" onclick="setOrderBookCat('${c.k}')">${c.l}</button>`).join('') + `</div>`;
+      if (selectedOrderCat !== 'ALL') html += allBooks.filter(b=>bookMatchesCat(b,selectedOrderCat)).map(b=>`<button class="book-pill ${selectedOrderBookId===b.id?'active':''} px-3 py-1.5 rounded-full border border-[#D2BFAA] text-xs font-bold" onclick="selectOrderBook('${b.id}')">${esc(b.title)}</button>`).join('');
+      document.getElementById('order-book-pills').innerHTML = html;
+      const { data: orders } = await supabase.from('orders').select('*, order_items(book_id, book_slug, book_title)').order('created_at', { ascending: false });
+      allOrders = orders || []; renderOrderCards();
     }
+    window.setOrderBookCat = (cat) => { selectedOrderCat = cat; selectedOrderBookId = ''; document.getElementById('version-box').classList.add('hidden'); document.getElementById('selected-book-info').textContent = cat==='ALL'?'目前顯示：全部訂單':`目前顯示：${cat} 大類全部訂單`; loadOrdersCenter(); };
+    window.selectOrderBook = (id) => { selectedOrderBookId = id; const b = allBooks.find(x=>x.id===id); if (b) { document.getElementById('version-box').classList.remove('hidden'); document.getElementById('ver-book-title').textContent = b.title; document.getElementById('ver-num').value = b.version||'v1.0'; document.getElementById('ver-url').value = b.download_url||''; document.getElementById('selected-book-info').textContent = `目前篩選：${b.title}`; } loadOrdersCenter(); };
+    window.saveVersionInfo = async () => { if (!selectedOrderBookId) return; await supabase.from('books').update({ version: document.getElementById('ver-num').value.trim(), download_url: document.getElementById('ver-url').value.trim() }).eq('id', selectedOrderBookId); uiToast('版本資訊已儲存'); loadBooks(); };
+    function renderOrderCards() {
+      const bookMap = new Map(allBooks.map(b=>[b.id,b]));
+      const list = allOrders.filter(o => { const items = o.order_items||[]; if (selectedOrderBookId) return items.some(it=>it.book_id===selectedOrderBookId); if (selectedOrderCat!=='ALL') return items.some(it=>{ const bk=bookMap.get(it.book_id); return bk&&bookMatchesCat(bk,selectedOrderCat); }); return true; });
+      document.getElementById('orders-count').textContent = list.length;
+      document.getElementById('orders-card-list').innerHTML = list.map(o => `<div class="p-4 rounded-2xl border border-[#E3D2BE] bg-[#FFFDF8] flex flex-wrap justify-between items-start gap-4"><div class="flex gap-3 items-start flex-1 min-w-[260px]"><input type="checkbox" class="mail-target-chk mt-1.5" value="${esc(o.email)}" onchange="updateMailCount()" /><div class="space-y-1.5"><div class="flex flex-wrap items-center gap-2"><strong class="text-sm">${esc(o.buyer_name||'未填姓名')}</strong><span class="text-[#8A7461] text-xs">${esc(o.email)}</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${o.payment_status==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${o.payment_status==='paid'?'已付款':'待付款'}</span></div><div class="text-xs text-[#8A7461]">下單 ${new Date(o.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</div><div class="text-xs">PayUni 序號：<strong>${esc(o.payuni_trade_no||'—')}</strong> 單號：<strong>${esc(o.order_no)}</strong> 金額：<strong>NT$${o.total_amount}</strong></div><div class="text-[11px] text-[#8B5E3C] font-bold">購買項目：${(o.order_items||[]).map(it=>esc(it.book_title)).join('、')||'無'}</div></div></div><div class="flex flex-col gap-1.5 w-[108px]"><button onclick="toggleOrderPay('${o.id}','${o.payment_status==='paid'?'pending':'paid'}')" class="w-full py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[#8B5E3C] text-xs font-bold">${o.payment_status==='paid'?'改未付款':'改已付款'}</button><button onclick="editOrderEmail('${o.id}','${esc(o.email)}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">改信箱</button><button onclick="editOrderField('${o.id}','payuni_trade_no','輸入 PayUni 序號')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">PayUni 單號</button><button onclick="editOrderInvoice('${o.id}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">發票號碼</button><button onclick="deleteOrder('${o.id}')" class="w-full py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">刪除</button></div></div>`).join('') || '<p class="text-[#8A7461]">無符合訂單。</p>';
+    }
+    window.toggleAllOrders = (c) => { document.querySelectorAll('.mail-target-chk').forEach(x => x.checked = c); updateMailCount(); };
+    window.updateMailCount = () => { document.getElementById('mail-selected-count').textContent = document.querySelectorAll('.mail-target-chk:checked').length; };
+    window.toggleOrderPay = async (id, next) => { await supabase.from('orders').update({ payment_status: next }).eq('id', id); loadOrdersCenter(); };
+    window.editOrderEmail = async (id, oldEmail) => { const next = await uiPrompt('修改訂單信箱', oldEmail); if (!next || next.trim() === oldEmail) return; await supabase.from('orders').update({ email: next.trim() }).eq('id', id); uiToast('信箱已更新'); loadOrdersCenter(); };
+    window.editOrderField = async (id, field, label) => { const v = await uiPrompt(label); if (v === undefined) return; await supabase.from('orders').update({ [field]: v.trim() }).eq('id', id); loadOrdersCenter(); };
+    window.editOrderInvoice = async (id) => { const v = await uiPrompt('輸入發票號碼'); if (v === undefined) return; await supabase.from('orders').update({ invoice_info: { invoice_number: v.trim() } }).eq('id', id); loadOrdersCenter(); };
+    window.deleteOrder = async (id) => { if (!(await uiConfirm('確定刪除此筆訂單？'))) return; await supabase.from('orders').delete().eq('id', id); loadOrdersCenter(); };
 
-    window.resendEnt = async (id) => {
-      const newEmail = prompt('若要「換信箱重寄」請填入新信箱（直接按確定則寄原始信箱）：') || '';
-      const reason = newEmail ? prompt('換信箱重寄必填原因：') : '一般重寄';
-      if (newEmail && !reason) return alert('換信箱重寄必須填寫原因');
-      if (GAS_API_URL.includes('YOUR_BOOKS')) return alert('請先填入 GAS_API_URL');
-      const r = await fetch(GAS_API_URL, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'resend_entitlement', entitlement_id: id, new_email: newEmail.trim(), reason, actor_email: currentAdminEmail })
-      }).then(x => x.json());
-      alert(r.ok ? `已重寄至 ${r.sent_to}` : r.message);
+    window.applyMailTemplate = (type) => {
+      const b = allBooks.find(x=>x.id===selectedOrderBookId), name = b ? b.title : '工具書';
+      if (type==='buy') { document.getElementById('mail-subject').value = `【希貝兒設計所】你的工具書：${name}`; document.getElementById('mail-content').value = `感謝您的購買！點擊下方按鈕即可開啟。\n有更新會由系統發信提醒。`; }
+      else { document.getElementById('mail-subject').value = `【希貝兒設計所】${name} ${b?b.version:'新版'} 已更新`; document.getElementById('mail-content').value = `您好，${name} 已更新至最新版本。\n點擊下方按鈕即可開啟新版內容。`; }
+    };
+    window.sendCustomMail = async () => {
+      const emails = [...document.querySelectorAll('.mail-target-chk:checked')].map(c => c.value);
+      if (!selectedOrderBookId || !emails.length) return uiToast('請先選工具書並勾選買家', 'warning');
+      const r = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'send_custom_book_email', book_id: selectedOrderBookId, emails, subject: document.getElementById('mail-subject').value.trim(), content: document.getElementById('mail-content').value.trim(), actor_email: currentAdminEmail }) }).then(x => x.json());
+      uiToast(r.ok ? `已寄出 ${r.sent_count} 封` : r.message, r.ok ? 'success' : 'error');
     };
 
-    async function loadShowcase() {
-      const { data } = await supabase.from('showcase_submissions').select('*').order('created_at', { ascending: false });
-      document.getElementById('showcase-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">信箱</th><th class="p-2">連結</th><th class="p-2">狀態</th><th class="p-2">折扣碼</th><th class="p-2">操作</th></tr></thead><tbody>${(data||[]).map(s=>`<tr class="border-b"><td class="p-2">${esc(s.email)}</td><td class="p-2"><a href="${esc(s.post_url)}" target="_blank" class="underline">查看</a></td><td class="p-2">${esc(s.review_status)}</td><td class="p-2 font-mono">${esc(s.discount_code_issued||'')}</td><td class="p-2">${s.review_status==='pending'?`<button onclick="approveSc('${s.id}')" class="px-2 py-1 rounded bg-[#3B2A20] text-white font-bold">核准發碼</button>`:''}</td></tr>`).join('')}</tbody></table>`;
-    }
-    window.approveSc = async (id) => {
-      if (!confirm('核准上牆並產隨機單次 NT$100 折扣碼寄出？')) return;
-      if (GAS_API_URL.includes('YOUR_BOOKS')) return alert('請先填入 GAS_API_URL');
-      const r = await fetch(GAS_API_URL, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'approve_showcase', submission_id: id })
-      }).then(x => x.json());
-      alert(r.ok ? `已核准，發出折扣碼：${r.code}` : r.message);
-      loadShowcase();
-    };
-
-    async function loadCoupons() {
-      const { data } = await supabase.from('discount_codes').select('*').order('created_at', { ascending: false });
-      document.getElementById('coupons-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">折扣碼</th><th class="p-2">折抵</th><th class="p-2">最低消費</th><th class="p-2">已用訂單</th></tr></thead><tbody>${(data||[]).map(c=>`<tr class="border-b"><td class="p-2 font-mono font-bold">${esc(c.code)}</td><td class="p-2">NT$${c.discount_amount}</td><td class="p-2">NT$${c.min_spend}</td><td class="p-2">${esc(c.used_order_no||'未使用')}</td></tr>`).join('')}</tbody></table>`;
-    }
-
-    async function loadTemplates() {
-      const { data } = await supabase.from('email_templates').select('*');
-      document.getElementById('templates-list').innerHTML = (data||[]).length
-        ? data.map(t => `<div class="p-3 rounded-xl border border-[#E3D2BE]"><strong>${esc(t.template_type)}</strong>：${esc(t.subject)}</div>`).join('')
-        : '<p class="text-[#8A7461]">目前使用 GAS 預設發信模板（之後可直接寫入 email_templates 覆蓋）。</p>';
-    }
-
-    async function loadAudit() {
-      const { data } = await supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(200);
-      auditRows = data || [];
-      renderAudit();
-    }
-    window.renderAudit = () => {
-      const qs = document.getElementById('audit-filter-slug').value.trim().toLowerCase();
-      const qa = document.getElementById('audit-filter-action').value.trim().toLowerCase();
-      const list = auditRows.filter(a => (!qs || (a.slug||'').toLowerCase().includes(qs)) && (!qa || (a.action||'').toLowerCase().includes(qa)));
-      document.getElementById('audit-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間 (Taipei)</th><th class="p-2">操作者</th><th class="p-2">動作</th><th class="p-2">slug</th><th class="p-2">原因</th></tr></thead><tbody>${list.map(a=>`<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(a.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2">${esc(a.actor_email)}</td><td class="p-2 font-mono">${esc(a.action)}</td><td class="p-2 font-mono">${esc(a.slug)}</td><td class="p-2">${esc(a.reason)}</td></tr>`).join('')}</tbody></table>`;
-    };
-    window.exportAuditCSV = () => {
-      const csv = Papa.unparse(auditRows);
-      const a = document.createElement('a');
-      a.href = URL.createObjectURL(new Blob(['\uFEFF' + csv], { type: 'text/csv;charset=utf-8;' }));
-      a.download = 'sibyl-audit-logs.csv';
-      a.click();
-    };
+    async function loadWishes() { const { data } = await supabase.from('book_wishes').select('*').order('created_at', { ascending: false }); document.getElementById('wishes-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間</th><th class="p-2">對應工具</th><th class="p-2">許願內容</th><th class="p-2">信箱</th><th class="p-2">已處理</th></tr></thead><tbody>${(data||[]).map(w=>`<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(w.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2 font-bold">${esc(w.book_title||'不指定')}</td><td class="p-2">${esc(w.content)}</td><td class="p-2">${esc(w.contact_email||'—')}</td><td class="p-2"><input type="checkbox" ${w.is_resolved?'checked':''} onchange="supabase.from('book_wishes').update({is_resolved:this.checked}).eq('id','${w.id}')"/></td></tr>`).join('')}</tbody></table>`; }
+    async function loadShowcase() { const { data } = await supabase.from('showcase_submissions').select('*').order('created_at', { ascending: false }); document.getElementById('showcase-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">信箱</th><th class="p-2">連結</th><th class="p-2">狀態</th><th class="p-2">折扣碼</th><th class="p-2">操作</th></tr></thead><tbody>${(data||[]).map(s=>`<tr class="border-b"><td class="p-2">${esc(s.email)}</td><td class="p-2"><a href="${esc(s.post_url)}" target="_blank" class="underline">查看</a></td><td class="p-2">${esc(s.review_status)}</td><td class="p-2 font-mono">${esc(s.discount_code_issued||'')}</td><td class="p-2">${s.review_status==='pending'?`<button onclick="approveSc('${s.id}')" class="px-2 py-1 rounded bg-[#3B2A20] text-white font-bold">核准發碼</button>`:''}</td></tr>`).join('')}</tbody></table>`; }
+    window.approveSc = async (id) => { if (!(await uiConfirm('核准上牆並發送專屬 NT$100 折扣碼？'))) return; const r = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'approve_showcase', submission_id: id }) }).then(x => x.json()); uiToast(r.ok ? `發出折扣碼：${r.code}` : r.message, r.ok ? 'success' : 'error'); loadShowcase(); };
+    async function loadCoupons() { const { data } = await supabase.from('discount_codes').select('*').order('created_at', { ascending: false }); document.getElementById('coupons-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">折扣碼</th><th class="p-2">折抵</th><th class="p-2">低消</th><th class="p-2">綁定信箱</th><th class="p-2">啟用</th><th class="p-2">已用</th><th class="p-2">操作</th></tr></thead><tbody>${(data||[]).map(c=>`<tr class="border-b"><td class="p-2 font-mono font-bold">${esc(c.code)}</td><td class="p-2">NT$${c.discount_amount}</td><td class="p-2">NT$${c.min_spend}</td><td class="p-2">${esc(c.bound_email||'不限')}</td><td class="p-2"><input type="checkbox" ${c.is_active!==false?'checked':''} onchange="supabase.from('discount_codes').update({is_active:this.checked}).eq('id','${c.id}')"/></td><td class="p-2">${esc(c.used_order_no||'未使用')}</td><td class="p-2"><button onclick="delCoupon('${c.id}')" class="text-red-700 underline">刪除</button></td></tr>`).join('')}</tbody></table>`; }
+    window.addCoupon = async () => { const code = await uiPrompt('輸入折扣碼（留白隨機）', 'SIBYL' + Math.random().toString(36).substring(2,8).toUpperCase()); if (!code) return; const discount_amount = parseInt((await uiPrompt('折抵金額 (NT$)', '100')) || '100', 10); const min_spend = parseInt((await uiPrompt('最低消費 (NT$)', '399')) || '399', 10); const bound_email = ((await uiPrompt('綁定信箱（留白不限）', '')) || '').trim().toLowerCase(); await supabase.from('discount_codes').insert({ code: code.trim().toUpperCase(), discount_amount, min_spend, bound_email, single_use: true, is_active: true }); loadCoupons(); };
+    window.delCoupon = async (id) => { if (!(await uiConfirm('確定刪除此折扣碼？'))) return; await supabase.from('discount_codes').delete().eq('id', id); loadCoupons(); };
+    async function loadAudit() { const { data } = await supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(200); auditRows = data || []; document.getElementById('audit-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間</th><th class="p-2">操作者</th><th class="p-2">動作</th><th class="p-2">slug</th></tr></thead><tbody>${auditRows.map(a=>`<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(a.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2">${esc(a.actor_email)}</td><td class="p-2 font-mono">${esc(a.action)}</td><td class="p-2 font-mono">${esc(a.slug)}</td></tr>`).join('')}</tbody></table>`; }
+    window.exportAuditCSV = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + Papa.unparse(auditRows)], { type: 'text/csv;charset=utf-8;' })); a.download = 'sibyl-audit-logs.csv'; a.click(); };
 
     const parseTaipei = (s) => (!s || !String(s).trim()) ? null : (isNaN(new Date(String(s).trim().replace(' ','T')+'+08:00').getTime()) ? null : new Date(String(s).trim().replace(' ','T')+'+08:00').toISOString());
     const toBool = (v) => String(v || '').trim().toLowerCase() === 'true';
-
     window.previewCSV = () => {
-      const file = document.getElementById('csv-file').files[0];
-      if (!file) return alert('請選擇 backend-import-v6.csv');
-      Papa.parse(file, {
-        header: true, skipEmptyLines: true,
-        complete: (res) => {
-          const errors = [], seen = new Set(); parsedRows = [];
-          const re = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
-          res.data.forEach((r, idx) => {
-            const slug = String(r['slug']||'').trim();
-            if (!re.test(slug) || seen.has(slug)) errors.push(`第 ${idx+2} 列 slug 錯誤或重複：${slug}`);
-            seen.add(slug);
-            const perm = PERMANENT_FREE.has(slug);
-            const isFree = perm ? true : toBool(r['是否免費']);
-            parsedRows.push({
-              slug, code: r['編號']||'', title: r['標題']||'', category: r['分類']||'',
-              price: isFree ? 0 : (parseInt(r['售價']||'0',10)||0),
-              compare_price: parseInt(r['原價']||'0',10)||0,
-              is_free: isFree,
-              visibility_status: String(r['上下架狀態']||'').trim() || 'draft',
-              pain_point: r['痛點']||'', fit_for: r['適合']||'', not_fit_for: r['不適合']||'',
-              deliverables: r['能給你什麼']||'', faq_text: r['FAQ']||'',
-              related_slugs: String(r['相關推薦']||'').split(',').map(s=>s.trim()).filter(Boolean),
-              seo_title: r['SEO標題']||'', seo_description: r['SEO描述']||'',
-              download_filename: r['下載檔名']||'', cover_url: r['封面圖']||'', download_url: r['下載連結']||'',
-              bundle_rule: r['組合價規則']||'', discount_rule: r['折扣碼規則']||'',
-              keywords: r['關鍵字']||'', trial_price_flag: toBool(r['試賣價']),
-              sample_desc: r['成品範例描述']||'', addon_relation: r['加購包關係']||'',
-              limited_free_enabled: perm ? false : toBool(r['限時免費開關']),
-              limited_free_start: perm ? null : parseTaipei(r['限時免費開始']),
-              limited_free_end: perm ? null : parseTaipei(r['限時免費結束']),
-              is_sponsored: false
-            });
-          });
-          document.getElementById('btn-commit-import').disabled = errors.length > 0;
-          document.getElementById('import-report').innerHTML = errors.length
-            ? `<div class="p-3 rounded-xl bg-red-50 text-red-800 border border-red-200">${errors.join('<br>')}</div>`
-            : `<div class="p-3 rounded-xl bg-green-50 text-green-800 border border-green-200">檢查通過，共 <strong>${parsedRows.length}</strong> 列可匯入。</div>`;
-        }
-      });
+      const file = document.getElementById('csv-file').files[0]; if (!file) return uiToast('請選擇 backend-import-v6.csv', 'warning');
+      Papa.parse(file, { header: true, skipEmptyLines: true, complete: (res) => {
+        const errors = [], seen = new Set(); parsedRows = [];
+        res.data.forEach((r, idx) => {
+          const slug = String(r['slug']||'').trim();
+          if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || seen.has(slug)) errors.push(`第 ${idx+2} 列 slug 錯誤或重複：${slug}`);
+          seen.add(slug); const perm = PERMANENT_FREE.has(slug), isFree = perm ? true : toBool(r['是否免費']);
+          parsedRows.push({ slug, code: r['編號']||'', title: r['標題']||'', category: r['分類']||'', price: isFree?0:(parseInt(r['售價']||'0',10)||0), compare_price: parseInt(r['原價']||'0',10)||0, is_free: isFree, visibility_status: String(r['上下架狀態']||'').trim()||'draft', pain_point: r['痛點']||'', fit_for: r['適合']||'', not_fit_for: r['不適合']||'', deliverables: r['能給你什麼']||'', faq_text: r['FAQ']||'', related_slugs: String(r['相關推薦']||'').split(',').map(s=>s.trim()).filter(Boolean), seo_title: r['SEO標題']||'', seo_description: r['SEO描述']||'', download_filename: r['下載檔名']||'', cover_url: r['封面圖']||'', download_url: r['下載連結']||'', bundle_rule: r['組合價規則']||'', discount_rule: r['折扣碼規則']||'', keywords: r['關鍵字']||'', trial_price_flag: toBool(r['試賣價']), sample_desc: r['成品範例描述']||'', addon_relation: r['加購包關係']||'', limited_free_enabled: perm?false:toBool(r['限時免費開關']), limited_free_start: perm?null:parseTaipei(r['限時免費開始']), limited_free_end: perm?null:parseTaipei(r['限時免費結束']), is_sponsored: false });
+        });
+        document.getElementById('btn-commit-import').disabled = errors.length > 0;
+        document.getElementById('import-report').innerHTML = errors.length ? `<div class="p-3 rounded-xl bg-red-50 text-red-800 border border-red-200">${errors.join('<br>')}</div>` : `<div class="p-3 rounded-xl bg-green-50 text-green-800 border border-green-200">檢查通過，共 <strong>${parsedRows.length}</strong> 列可匯入。</div>`;
+      }});
     };
-
     window.commitImport = async () => {
       const ov = document.getElementById('overwrite-status').checked;
       const { data: ex } = await supabase.from('books').select('slug,visibility_status,cover_url,limited_free_enabled,limited_free_start,limited_free_end');
       const map = new Map((ex||[]).map(x => [x.slug, x]));
-      const payload = parsedRows.map(row => {
-        const old = map.get(row.slug);
-        if (old && !ov) return { ...row, visibility_status: old.visibility_status, cover_url: row.cover_url || old.cover_url, limited_free_enabled: old.limited_free_enabled, limited_free_start: old.limited_free_start, limited_free_end: old.limited_free_end };
-        return row;
-      });
+      const payload = parsedRows.map(row => { const old = map.get(row.slug); return (old && !ov) ? { ...row, visibility_status: old.visibility_status, cover_url: row.cover_url || old.cover_url, limited_free_enabled: old.limited_free_enabled, limited_free_start: old.limited_free_start, limited_free_end: old.limited_free_end } : row; });
       const { error } = await supabase.from('books').upsert(payload, { onConflict: 'slug' });
-      if (error) return alert('匯入失敗：' + error.message);
-      await supabase.from('audit_logs').insert({ actor_email: currentAdminEmail, action: 'csv_import_v6', slug: 'books', after_json: { count: payload.length, overwrite: ov }, source: 'import' });
-      alert(`成功匯入 ${payload.length} 本！`);
-      switchTab('books');
+      if (error) return uiToast('匯入失敗：' + error.message, 'error');
+      uiToast(`成功匯入 ${payload.length} 本`); switchTab('books');
     };
 
     initApp();
