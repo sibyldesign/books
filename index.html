@@ -20,6 +20,22 @@
       --err: #9B3B2E;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+/* 徹底移除瀏覽器自動填入（Autofill）的淡藍色背景與聚焦藍框 */
+input:-webkit-autofill,
+input:-webkit-autofill:hover,
+input:-webkit-autofill:focus,
+textarea:-webkit-autofill,
+select:-webkit-autofill {
+  -webkit-box-shadow: 0 0 0 1000px #FFFBF5 inset !important;
+  -webkit-text-fill-color: #3D2E1E !important;
+  transition: background-color 5000s ease-in-out 0s;
+}
+.input:focus, input:focus, textarea:focus, select:focus {
+  outline: none !important;
+  border-color: #D9B380 !important;
+  box-shadow: 0 0 0 3px rgba(217, 179, 128, 0.28) !important;
+}
     html { scroll-behavior: smooth; }
     body {
       margin: 0; padding: 0; background: var(--bg); color: var(--ink);
@@ -646,8 +662,16 @@
   <input id="co-agree" type="checkbox" required style="margin-top:3px;" />
   <span>我已閱讀並同意上述購買須知、授權聲明與隱私權保護（了解數位商品寄出後不退費）</span>
 </label>
+          <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:10px;">
+  <i class="fa-solid fa-credit-card" style="color:var(--accent);font-size:15px;"></i>
+  <span>付款方式：<strong>提供信用卡一次付清及 ATM 虛擬帳號轉帳付款</strong></span>
+</div>
+          
           <button id="co-btn" type="submit" class="btn-primary">前往 PAYUNi 統一金流付款</button>
           <p id="co-msg" class="err-msg" style="text-align:center;"></p>
+          <p style="font-size:12px;color:var(--muted);text-align:center;margin:2px 0 0;">
+  付款在統一金流 PAYUNi 頁面完成，本站不儲存您的信用卡資料。
+</p>
         </form>`;
 
       document.getElementById('co-apply-btn')?.addEventListener('click', async () => {
