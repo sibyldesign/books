@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sibyl Design｜Sibyl x Muse 工具書，貼上就能用</title>
-  <meta name="description" content="一人店系統＋貼上就能用的工具書。我把試錯完的方法打包成文字，你貼給自己的 Muse，它就照我的方法幫你工作。" />
+  <meta name="description" content="把試錯完的方法打包，幫你省下每天摸索的時間。Sibyl x Muse 工具書，貼上就能用。" />
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
@@ -52,9 +52,9 @@
     }
     .brand-name { font-weight: 800; font-size: 15px; display: block; line-height: 1.2; }
     .brand-sub { font-size: 9.5px; color: var(--muted); letter-spacing: .1em; display: block; }
-    .nav-actions { display: flex; align-items: center; gap: 12px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+    .nav-actions { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
     .nav-cart {
-      display: inline-flex; align-items: center; gap: 6px; padding: 7px 13px; border-radius: 999px;
+      display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
       background: linear-gradient(135deg, var(--accent), var(--ink)); color: #FFFDF8; font-size: 12.5px;
       box-shadow: var(--shadow-press); transition: transform .2s ease;
     }
@@ -177,7 +177,7 @@
 
     .book-grid { display: grid; grid-template-columns: 1fr; gap: 20px; padding: 24px 0; }
     @media (min-width: 600px) { .book-grid { grid-template-columns: repeat(2, 1fr); } }
-    .book-cover { position: relative; aspect-ratio: 4/3; background: var(--surface2); border-radius: var(--radius-s); margin: 12px 12px 0; overflow: hidden; display: flex; align-items: center; justify-content: center; cursor: pointer; }
+    .book-cover { position: relative; aspect-ratio: 4/3; background: var(--surface2); border-radius: var(--radius-s); margin: 12px 12px 0; overflow: hidden; display: flex; align-items: center; justify-content: center; }
     .book-cover img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .book-badges { position: absolute; top: 10px; left: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
     .pill { display: inline-flex; align-items: center; padding: 4px 11px; border-radius: 999px; font-size: 11.5px; font-weight: 800; }
@@ -201,7 +201,7 @@
     .md-content ul li { position: relative; padding-left: 20px; margin-bottom: 10px; }
     .md-content ul li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); }
 
-    .input { width: 100%; padding: 12px 15px; border-radius: var(--radius-s); border: 1.5px solid var(--line); background: var(--surface); font-size: 15px; color: var(--ink); outline: none; }
+    .input { width: 100%; padding: 12px 15px; border-radius: var(--radius-s); border: 1.5px solid var(--line); background: var(--surface); font-size: 15px; color: var(--ink); outline: none; font-family: inherit; }
     .input:focus { border-color: var(--gold); }
     .err-msg { color: var(--err); font-size: 13px; margin: 6px 0 0; }
 
@@ -239,6 +239,7 @@
         <button onclick="navigate('home')">介紹</button>
         <button onclick="navigate('catalog')">目錄</button>
         <button onclick="navigate('showcase')">分享牆</button>
+        <button onclick="navigate('wish')">許願區</button>
         <button class="nav-cart" onclick="navigate('cart')">
           <i class="fa-solid fa-bag-shopping"></i>
           <span id="cart-count" class="cart-badge">0</span>
@@ -324,10 +325,10 @@
     <!-- 2. 目錄頁 -->
     <section id="page-catalog" class="hidden wrap fade-up">
       <div class="catalog-brand-card">
-  <h2 style="font-size:24px;font-weight:800;margin:0 0 6px;letter-spacing:.02em;">Sibyl Design</h2>
-  <p style="font-size:13.5px;color:var(--ink-2);margin:0;">把試錯完的方法打包給你，幫你省下摸索的時間</p>
-  <p style="font-size:12px;color:var(--muted);margin:6px 0 0;">Sibyl x Muse 工具書，貼上就能用</p>
-</div>
+        <h2 style="font-size:24px;font-weight:800;margin:0 0 6px;letter-spacing:.02em;">Sibyl Design</h2>
+        <p style="font-size:13.5px;color:var(--ink-2);margin:0;">把試錯完的方法打包，幫你省下每天摸索的時間</p>
+        <p style="font-size:12px;color:var(--muted);margin:6px 0 0;">Sibyl x Muse 工具書，貼上就能用</p>
+      </div>
       <div id="filter-bar" class="filter-bar"></div>
       <div id="catalog-error" class="hidden" style="text-align:center;padding:28px 0;">
         <p class="err-msg">目錄載入失敗，請確認網路連線。</p>
@@ -363,7 +364,33 @@
       </div>
     </section>
 
-    <!-- 6. 購物車 -->
+    <!-- 6. 許願區（新增：可下拉選工具或不選） -->
+    <section id="page-wish" class="hidden wrap fade-up" style="padding:30px 20px;">
+      <div class="section-head">
+        <h2>工具書許願區</h2>
+        <p>還想要哪一類方法、懶人包或希望現有工具書加什麼內容？留言告訴我</p>
+      </div>
+      <form id="wish-form" class="card" style="padding:24px;display:flex;flex-direction:column;gap:14px;">
+        <div>
+          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">對應工具書（選填，可不選）</label>
+          <select id="wish-book" class="input">
+            <option value="">不指定／想許願全新主題</option>
+          </select>
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">許願內容 *</label>
+          <textarea id="wish-content" rows="4" class="input" placeholder="例如：希望有一本專門寫 IG 限動問答互動的工具書…" required></textarea>
+        </div>
+        <div>
+          <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">聯絡信箱（選填，上架後可通知你）</label>
+          <input id="wish-email" type="email" class="input" placeholder="例如：example@gmail.com" />
+        </div>
+        <button id="wish-btn" type="submit" class="btn-primary">送出許願</button>
+        <p id="wish-msg" style="font-size:13px;margin:0;text-align:center;"></p>
+      </form>
+    </section>
+
+    <!-- 7. 購物車 -->
     <section id="page-cart" class="hidden wrap fade-up" style="padding:30px 20px;">
       <h2 style="font-size:24px;font-weight:800;margin:0 0 16px;">購物車</h2>
       <div id="cart-body"></div>
@@ -399,8 +426,10 @@
     <div style="font-size:16px;font-weight:800;letter-spacing:.08em;">Sibyl Design</div>
     <div class="footer-links">
       <a href="https://www.heysibyl.com/" target="_blank" rel="noopener">官方網站</a>
-      <a href="https://tools.heysibyl.com/" target="_blank" rel="noopener">微工具專區</a>
-      <a href="https://salon.heysibyl.com/" target="_blank" rel="noopener">美業預約系統</a>
+      <a href="https://tools.heysibyl.com/order_tools.html" target="_blank" rel="noopener">微工具專區</a>
+      <a href="https://salon.heysibyl.com/order_beauty.html" target="_blank" rel="noopener">美業預約系統</a>
+      <a href="https://shop.heysibyl.com/order_shop.html" target="_blank" rel="noopener">線上商城開店</a>
+      <a href="https://link.heysibyl.com/" target="_blank" rel="noopener">免費個人連結頁</a>
       <a href="https://line.me/R/ti/p/@480kqjoj" target="_blank" rel="noopener">官方 LINE @480kqjoj</a>
     </div>
     <div class="footer-meta">希貝兒設計所 ｜ 統一編號 61347275<br />數位商品合法開立電子發票</div>
@@ -411,7 +440,7 @@
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
     // ↓↓↓ 填入你部署好的 SibylBooksGAS Web App /exec 網址 ↓↓↓
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyGuro-q3PmbRwiBSl4vbnS_7BiuYecaH3Ej3Z01J0AXvIDWIuvxsjHwDBNbqRgpYOBmw/exec';
+    const GAS_API_URL = 'YOUR_BOOKS_GAS_EXEC_URL';
     const SUPABASE_URL = 'https://tzqpfnrpnfzzubofoqlt.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cXBmbnJwbmZ6enVib2ZvcWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODQ5ODYsImV4cCI6MjEwODE2MDk4Nn0.B-ub7DCpzF3b2gjpTrM9jdW0SLOqRPillZTmoXPuNgk';
     const LINE_DM_URL = 'https://line.me/R/ti/p/@480kqjoj';
@@ -452,13 +481,16 @@
       const { data, error } = await supabase.from('books_public').select(PUBLIC_COLS).order('sort_weight', { ascending: true });
       if (error) { grid.innerHTML = ''; document.getElementById('catalog-error').classList.remove('hidden'); return; }
       books = data || [];
-      renderFilters(); renderCatalog(); fillShowcaseDropdown(); updateCartUI(false); startCountdowns(); handleHashAnchor();
+      renderFilters(); renderCatalog(); fillDropdowns(); updateCartUI(false); startCountdowns(); handleHashAnchor();
     };
 
-    function fillShowcaseDropdown() {
-      const sel = document.getElementById('sc-book');
-      sel.innerHTML = books.filter(b => b.visibility_status === 'published' && !isSystemBook(b))
-        .map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('');
+    function fillDropdowns() {
+      const pub = books.filter(b => b.visibility_status === 'published');
+      const scOpts = pub.filter(b => !isSystemBook(b)).map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('');
+      document.getElementById('sc-book').innerHTML = scOpts;
+      document.getElementById('wish-book').innerHTML =
+        `<option value="">不指定／想許願全新主題</option>` +
+        pub.map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('');
     }
 
     function renderFilters() {
@@ -502,20 +534,7 @@
         let btns = sys ? `<a href="${LINE_DM_URL}" target="_blank" rel="noopener" class="btn-primary" style="grid-column:1/-1;">留言「預約」私訊</a><button class="btn-soft" style="grid-column:1/-1;" onclick="copyDm('${esc(b.title)}','${esc(b.subtitle_spec || '')}')">複製資料私訊</button>`
           : isFree ? `<button class="btn-gold" style="grid-column:1/-1;" onclick="openDetail('${esc(b.slug)}')">免費領取</button>`
           : `<button class="btn-primary" onclick="addCart('${esc(b.slug)}')">加入購物車</button><button class="btn-soft" onclick="openDetail('${esc(b.slug)}')">看詳細</button>`;
-        return `<article id="${esc(b.slug)}" class="card" style="cursor:pointer;" onclick="openDetail('${esc(b.slug)}')">
-  <div class="book-cover">
-    ${cover ? `<img loading="lazy" src="${esc(cover)}" alt="${esc(b.title)}" />` : `<span style="font-size:12px;color:var(--muted);">Sibyl x Muse 工具書</span>`}
-    <div class="book-badges">${badge}</div>
-  </div>
-  <div class="book-body">
-    <div style="font-size:11px;color:var(--muted);">Sibyl x Muse 工具書，貼上就能用</div>
-    <h3 class="book-title">${esc(b.title)}</h3>
-    <div style="font-size:13px;color:var(--ink-2);flex:1;">${esc(b.subtitle_spec || '')}</div>
-    ${sys ? `<div style="font-size:12px;color:var(--muted);">方案順序：買斷制優先評估，亦有 NT$680 全配體驗方案。</div>` : ''}
-    <div class="price-row">${priceHtml}</div>
-    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;" onclick="event.stopPropagation()">${btns}</div>
-  </div>
-</article>`;
+        return `<article id="${esc(b.slug)}" class="card" style="cursor:pointer;" onclick="openDetail('${esc(b.slug)}')"><div class="book-cover">${cover ? `<img loading="lazy" src="${esc(cover)}" alt="${esc(b.title)}" />` : `<span style="font-size:12px;color:var(--muted);">Sibyl x Muse 工具書</span>`}<div class="book-badges">${badge}</div></div><div class="book-body"><div style="font-size:11px;color:var(--muted);">Sibyl x Muse 工具書，貼上就能用</div><h3 class="book-title">${esc(b.title)}</h3><div style="font-size:13px;color:var(--ink-2);flex:1;">${esc(b.subtitle_spec || '')}</div>${sys ? `<div style="font-size:12px;color:var(--muted);">方案順序：買斷制優先評估，亦有 NT$680 全配體驗方案。</div>` : ''}<div class="price-row">${priceHtml}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px;" onclick="event.stopPropagation()">${btns}</div></div></article>`;
       }).join('');
     }
 
@@ -544,7 +563,7 @@
           ${isFree ? `
           <form id="free-claim-form" class="card" style="padding:20px;display:flex;flex-direction:column;gap:12px;">
             <h3 style="margin:0;font-size:17px;">免費領取這本工具書</h3>
-            <input id="fc-email" type="email" class="input" placeholder="輸入你的常用信箱（不接受拋棄式信箱）" required />
+            <input id="fc-email" type="email" class="input" placeholder="例如：example@gmail.com（不接受拋棄式信箱）" required />
             <label style="font-size:13px;display:flex;gap:8px;align-items:flex-start;"><input id="fc-consent" type="checkbox" required style="margin-top:4px;" /><span>同意寄送下載連結與版本更新通知（必勾）</span></label>
             <label style="font-size:13px;display:flex;gap:8px;align-items:flex-start;color:var(--muted);"><input id="fc-marketing" type="checkbox" style="margin-top:4px;" /><span>同意接收新工具書與活動消息（選填，預設不勾）</span></label>
             <button id="fc-btn" type="submit" class="btn-gold">寄送免費驗證信</button>
@@ -584,27 +603,61 @@
       const badge = document.getElementById('cart-count'); badge.textContent = cartSlugs.length;
       if (animate) { badge.classList.remove('badge-pop'); void badge.offsetWidth; badge.classList.add('badge-pop'); }
       const box = document.getElementById('cart-body');
-      if (!cartSlugs.length) { box.innerHTML = `<p style="color:var(--muted);font-size:14px;">購物車目前是空的。</p>`; return; }
+      if (!cartSlugs.length) { box.innerHTML = `<div class="card" style="padding:36px 20px;text-align:center;color:var(--muted);font-size:14px;">購物車目前是空的，先去目錄逛逛吧！</div>`; return; }
       const items = cartSlugs.map(s => books.find(b => b.slug === s)).filter(Boolean);
       const sum = items.reduce((t, b) => t + Number(b.effective_price ?? b.price ?? 0), 0);
-      box.innerHTML = items.map(b => `<div class="card" style="padding:14px 18px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:center;"><span style="font-weight:700;">${esc(b.title)}</span><span style="display:flex;align-items:center;gap:12px;"><strong>NT$${b.effective_price ?? b.price}</strong><button style="font-size:12.5px;color:var(--muted);" onclick="removeCart('${esc(b.slug)}')">移除</button></span></div>`).join('') + `
-        <form id="checkout-form" class="card" style="padding:20px;margin-top:16px;display:flex;flex-direction:column;gap:12px;">
-          <div style="display:flex;justify-content:space-between;font-weight:800;font-size:18px;"><span>試算小計</span><span>NT$${sum}</span></div>
-          <input id="co-name" class="input" placeholder="購買人姓名（開立發票必填）" required />
-          <input id="co-email" type="email" class="input" placeholder="收書與發票信箱 *" required />
-          <input id="co-coupon" class="input" placeholder="折扣碼（選填）" />
-          <button id="co-btn" type="submit" class="btn-primary">確認金額並前往 PAYUNi 結帳</button>
+
+      box.innerHTML = items.map(b => `
+        <div class="card" style="padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+          <span style="font-weight:700;font-size:14.5px;line-height:1.45;flex:1;">${esc(b.title)}</span>
+          <span style="display:flex;align-items:center;gap:14px;flex-shrink:0;white-space:nowrap;">
+            <strong style="font-size:15px;">NT$${b.effective_price ?? b.price}</strong>
+            <button type="button" style="font-size:12.5px;color:var(--muted);padding:4px 10px;border-radius:999px;background:var(--surface2);" onclick="removeCart('${esc(b.slug)}')">移除</button>
+          </span>
+        </div>`).join('') + `
+        <form id="checkout-form" class="card" style="padding:22px;margin-top:16px;display:flex;flex-direction:column;gap:14px;">
+          <div style="background:var(--bg);padding:14px 16px;border-radius:14px;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:14px;">
+            <div style="display:flex;justify-content:space-between;color:var(--ink-2);"><span>商品小計</span><span>NT$${sum}</span></div>
+            <div id="co-discount-row" class="hidden" style="display:flex;justify-content:space-between;color:var(--accent);font-weight:700;"><span>折扣碼折抵</span><span id="co-discount-val">-NT$0</span></div>
+            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:19px;padding-top:8px;border-top:1px dashed var(--line);"><span>應付金額</span><span id="co-final-total">NT$${sum}</span></div>
+          </div>
+          <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">購買人姓名（開立電子發票必填）*</label><input id="co-name" class="input" placeholder="請填寫真實姓名，例如：王小美" required /></div>
+          <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">收書與發票信箱 *</label><input id="co-email" type="email" class="input" placeholder="例如：example@gmail.com" required /></div>
+          <div>
+            <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">折扣碼（選填）</label>
+            <div style="display:flex;gap:8px;">
+              <input id="co-coupon" class="input" placeholder="輸入折扣碼，例如：SIBYL100" style="flex:1;" />
+              <button type="button" id="co-apply-btn" class="btn-soft" style="width:auto;padding:0 20px;white-space:nowrap;">套用確認</button>
+            </div>
+            <p id="co-coupon-msg" style="font-size:12.5px;margin:5px 0 0;color:var(--accent);"></p>
+          </div>
+          <button id="co-btn" type="submit" class="btn-primary">前往 PAYUNi 統一金流付款</button>
           <p id="co-msg" class="err-msg" style="text-align:center;"></p>
         </form>`;
+
+      document.getElementById('co-apply-btn')?.addEventListener('click', async () => {
+        const code = document.getElementById('co-coupon').value.trim().toUpperCase();
+        const email = document.getElementById('co-email').value.trim();
+        const cMsg = document.getElementById('co-coupon-msg');
+        if (!code) { cMsg.textContent = '請先輸入折扣碼'; return; }
+        if (GAS_API_URL.includes('YOUR_BOOKS')) { cMsg.textContent = '尚未設定 GAS_API_URL'; return; }
+        cMsg.textContent = '驗證折扣碼中…';
+        try {
+          const res = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'preview_checkout', slugs: cartSlugs, coupon_code: code, email }) }).then(r => r.json());
+          if (!res.ok) { cMsg.style.color = 'var(--err)'; cMsg.textContent = res.message || '折扣碼無法使用'; document.getElementById('co-discount-row').classList.add('hidden'); document.getElementById('co-final-total').textContent = `NT$${sum}`; return; }
+          cMsg.style.color = 'var(--accent)'; cMsg.textContent = `已套用！折抵 NT$${res.coupon_discount + res.bundle_discount}`;
+          document.getElementById('co-discount-row').classList.remove('hidden');
+          document.getElementById('co-discount-val').textContent = `-NT$${res.coupon_discount + res.bundle_discount}`;
+          document.getElementById('co-final-total').textContent = `NT$${res.final_total}`;
+        } catch (e) { cMsg.textContent = '驗證失敗，請稍後再試'; }
+      });
 
       document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('co-btn'), msg = document.getElementById('co-msg');
         if (GAS_API_URL.includes('YOUR_BOOKS')) { msg.textContent = '請先在程式碼填入 GAS_API_URL。'; return; }
-        btn.disabled = true; msg.style.color = 'var(--muted)'; msg.textContent = '正在核對價格與狀態…';
+        btn.disabled = true; msg.style.color = 'var(--muted)'; msg.textContent = '正在核對金額並建立付款表單…';
         try {
-          const chk = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'check_cart_prices', slugs: cartSlugs }) }).then(r => r.json());
-          if (!chk.ok) { msg.style.color = 'var(--err)'; msg.textContent = (chk.warnings || []).map(w => `${w.title}：${w.reason}`).join('；'); btn.disabled = false; return; }
           const ord = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'create_order', slugs: cartSlugs, buyer_name: document.getElementById('co-name').value.trim(), email: document.getElementById('co-email').value.trim(), coupon_code: document.getElementById('co-coupon').value.trim() }) }).then(r => r.json());
           if (!ord.ok) { msg.style.color = 'var(--err)'; msg.textContent = ord.message || '建單失敗'; btn.disabled = false; return; }
           if (ord.gateway && ord.gateway.url) {
@@ -612,11 +665,32 @@
             ['MerID','Version','EncryptInfo','HashInfo'].forEach(k => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = ord.gateway[k]; pf.appendChild(i); });
             document.body.appendChild(pf); pf.submit(); return;
           }
-          msg.style.color = 'var(--ink)'; msg.textContent = `訂單已建立：${ord.order_no}，實付 NT$${ord.amount}`;
+          msg.style.color = 'var(--err)'; msg.textContent = `訂單 ${ord.order_no} 已建立（NT$${ord.amount}），待後端 GAS 回傳 PAYUNi gateway 參數即可自動跳轉。`;
         } catch (err) { msg.style.color = 'var(--err)'; msg.textContent = '結帳連線失敗，請稍後再試。'; }
         finally { btn.disabled = false; }
       });
     }
+
+    // 許願區送出
+    document.getElementById('wish-form')?.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById('wish-btn'), msg = document.getElementById('wish-msg');
+      const sel = document.getElementById('wish-book');
+      const book_slug = sel.value;
+      const book_title = book_slug ? sel.options[sel.selectedIndex].text : '不指定工具';
+      const content = document.getElementById('wish-content').value.trim();
+      const contact_email = document.getElementById('wish-email').value.trim();
+      if (!content) return;
+      btn.disabled = true;
+      const { error } = await supabase.from('book_wishes').insert({ book_slug, book_title, content, contact_email });
+      btn.disabled = false;
+      if (error) { msg.style.color = 'var(--err)'; msg.textContent = '送出失敗，請稍後再試。'; return; }
+      msg.style.color = 'var(--accent)';
+      msg.textContent = '收到你的許願了！謝謝你提供想法。';
+      document.getElementById('wish-content').value = '';
+      document.getElementById('wish-email').value = '';
+      sel.value = '';
+    });
 
     document.getElementById('showcase-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -630,7 +704,7 @@
       finally { btn.disabled = false; }
     });
 
-    window.navigate = (page) => { ['home','catalog','detail','notfound','showcase','cart'].forEach(p => document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page)); if (page !== 'detail') document.getElementById('sticky-buy').classList.add('hidden'); };
+    window.navigate = (page) => { ['home','catalog','detail','notfound','showcase','wish','cart'].forEach(p => document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page)); if (page !== 'detail') document.getElementById('sticky-buy').classList.add('hidden'); };
     function handleHashAnchor() {
       const slug = location.hash.replace('#', '').trim();
       if (!slug) return;
