@@ -51,6 +51,9 @@
         <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="coupons" onclick="switchTab('coupons')">折扣碼</button>
         <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="audit" onclick="switchTab('audit')">操作紀錄</button>
         <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="import" onclick="switchTab('import')">CSV 匯入 (v6)</button>
+        <button onclick="refreshCurrentTab()" class="px-3.5 py-2 rounded-full bg-[#EFE3D3] border border-[#D2BFAA] text-[#3B2A20] hover:bg-[#D9B380] transition">
+  ↻ 重新整理
+</button>
         <button onclick="signOut()" class="px-3 py-2 text-[#8A7461] underline">登出</button>
       </div>
     </header>
@@ -216,6 +219,8 @@
     const uiPrompt = async (title, value = '') => (await Swal.fire({ title, input: 'text', inputValue: value, showCancelButton: true, confirmButtonText: '確認', cancelButtonText: '取消' })).value;
 
     const PERMANENT_FREE = new Set(['photo-comic-free','newyear-card-free','elder-phone-card-free','bio-rewrite','kids-essay-free']);
+    let allCategories = [];
+let currentTab = 'books';
     let allBooks = [], editingBook = null, editingGallery = [], selectedOrderBookId = '', selectedOrderCat = 'ALL', allOrders = [], auditRows = [], parsedRows = [], currentAdminEmail = '';
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     window.syncMd = (src, pv) => { document.getElementById(pv).innerHTML = DOMPurify.sanitize(marked.parse(document.getElementById(src).value || '')); };
@@ -226,13 +231,57 @@
       initApp();
     };
     window.signOut = async () => { await supabase.auth.signOut(); location.reload(); };
-    window.switchTab = (name) => {
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-      ['books','cats','orders','wishes','showcase','coupons','audit','import'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name));
-      if (name === 'books') loadBooks(); if (name === 'cats') loadCategories(); if (name === 'orders') loadOrdersCenter();
-      if (name === 'wishes') loadWishes(); if (name === 'showcase') loadShowcase(); if (name === 'coupons') loadCoupons(); if (name === 'audit') loadAudit();
-    };
+    // 共用：讀取分類管理表並同步更新「批次改分類下拉選單」
+async function syncCategories() {
+  const { data } = await supabase
+    .from('book_categories')
+    .select('*')
+    .order('sort_order', { ascending: true });
+  allCategories = data || [];
 
+  // 同步更新工具書列表上方的「批次改分類」下拉選單
+  const batchSel = document.getElementById('batch-cat');
+  if (batchSel) {
+    const curVal = batchSel.value;
+    const opts = allCategories
+      .filter(c => c.cat_key !== 'ALL')
+      .map(c => `<option value="${esc(c.cat_key)}">${esc(c.label)} (${esc(c.cat_key)})</option>`)
+      .join('');
+    batchSel.innerHTML = `<option value="">不改分類</option>` + opts;
+    if (curVal) batchSel.value = curVal;
+  }
+}
+
+// 內建「重新整理」按鈕邏輯（不重整瀏覽器、不登出）
+window.refreshCurrentTab = async () => {
+  uiToast('資料更新中…', 'info');
+  await syncCategories();
+  await loadBooks();
+  if (currentTab === 'cats') await loadCategories();
+  if (currentTab === 'orders') await loadOrdersCenter();
+  if (currentTab === 'wishes') await loadWishes();
+  if (currentTab === 'showcase') await loadShowcase();
+  if (currentTab === 'coupons') await loadCoupons();
+  if (currentTab === 'audit') await loadAudit();
+  uiToast('已同步最新資料');
+};
+
+// 修改 switchTab 記住目前分頁，並即時同步分類
+window.switchTab = async (name) => {
+  currentTab = name;
+  document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  ['books','cats','orders','wishes','showcase','coupons','audit','import'].forEach(t => {
+    document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name);
+  });
+  await syncCategories();
+  if (name === 'books') loadBooks();
+  if (name === 'cats') loadCategories();
+  if (name === 'orders') loadOrdersCenter();
+  if (name === 'wishes') loadWishes();
+  if (name === 'showcase') loadShowcase();
+  if (name === 'coupons') loadCoupons();
+  if (name === 'audit') loadAudit();
+};
     async function initApp() {
       const { data: { session } } = await supabase.auth.getSession();
       if (!session) return;
@@ -241,6 +290,29 @@
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
       loadBooks();
+      // 1. 進後台就先同步一次分類
+await syncCategories();
+
+// 2. 15 分鐘閒置自動登出
+let idleTimer = null;
+const IDLE_LIMIT_MS = 15 * 60 * 1000;
+const resetIdleTimer = () => {
+  if (idleTimer) clearTimeout(idleTimer);
+  idleTimer = setTimeout(async () => {
+    await supabase.auth.signOut();
+    await Swal.fire({
+      title: '已自動登出',
+      text: '後台閒置超過 15 分鐘，為保護資料已自動登出，請重新登入。',
+      icon: 'info',
+      confirmButtonText: '重新登入'
+    });
+    location.reload();
+  }, IDLE_LIMIT_MS);
+};
+['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt => {
+  window.addEventListener(evt, resetIdleTimer, { passive: true });
+});
+resetIdleTimer();
       // 開啟 Supabase 即時監聽（新訂單、付款狀態、分類與工具書自動同步）
 supabase
   .channel('sibyl-admin-live')
@@ -367,7 +439,9 @@ window.moveBookSort = async (id, dir) => {
     window.updateCat = async (id, patch) => {
   const { error } = await supabase.from('book_categories').update(patch).eq('id', id);
   if (error) return uiToast('分類更新失敗：' + error.message, 'error');
-  uiToast('分類已即時更新');
+  await syncCategories();
+  uiToast('分類已同步更新');
+};
   // 即時重整分類列表與訂單中心的分類膠囊
   await loadCategories();
   if (!document.getElementById('tab-orders').classList.contains('hidden')) {
@@ -429,14 +503,35 @@ window.moveBookSort = async (id, dir) => {
 
     const bookMatchesCat = (b, cat) => cat === 'ALL' ? true : cat === 'FREE' ? Boolean(b.is_free || b.limited_free_enabled) : String(b.category || '').toUpperCase().includes(cat);
     async function loadOrdersCenter() {
-      if (!allBooks.length) await loadBooks();
-      const catOptions = [{ k:'ALL',l:'全部工具' },{ k:'FREE',l:'免費版' },{ k:'REVENUE',l:'賺錢流量' },{ k:'SOLO',l:'工作效率' },{ k:'LIFE',l:'家長生活' },{ k:'SYSTEM',l:'Sibyl 系統' }];
-      let html = `<div class="flex flex-wrap gap-1.5 pb-2 border-b border-[#E3D2BE] w-full mb-2">` + catOptions.map(c=>`<button class="px-3 py-1 rounded-full text-xs font-bold border ${selectedOrderCat===c.k?'bg-[#8B5E3C] text-white border-[#8B5E3C]':'bg-[#F7F1E8] text-[#3B2A20] border-[#E3D2BE]'}" onclick="setOrderBookCat('${c.k}')">${c.l}</button>`).join('') + `</div>`;
-      if (selectedOrderCat !== 'ALL') html += allBooks.filter(b=>bookMatchesCat(b,selectedOrderCat)).map(b=>`<button class="book-pill ${selectedOrderBookId===b.id?'active':''} px-3 py-1.5 rounded-full border border-[#D2BFAA] text-xs font-bold" onclick="selectOrderBook('${b.id}')">${esc(b.title)}</button>`).join('');
-      document.getElementById('order-book-pills').innerHTML = html;
-      const { data: orders } = await supabase.from('orders').select('*, order_items(book_id, book_slug, book_title)').order('created_at', { ascending: false });
-      allOrders = orders || []; renderOrderCards();
-    }
+  if (!allBooks.length) await loadBooks();
+  if (!allCategories.length) await syncCategories();
+
+  // 確保「全部工具 (ALL)」排在第一個，其他照分類管理排序與顯示狀態
+  const visibleCats = allCategories.filter(c => c.is_visible);
+  const catOptions = visibleCats.length
+    ? visibleCats.map(c => ({ k: c.cat_key, l: c.cat_key === 'ALL' ? '全部工具' : c.label }))
+    : [{ k: 'ALL', l: '全部工具' }];
+
+  let html = `<div class="flex flex-wrap gap-1.5 pb-2 border-b border-[#E3D2BE] w-full mb-2">` +
+    catOptions.map(c =>
+      `<button class="px-3 py-1 rounded-full text-xs font-bold border ${selectedOrderCat === c.k ? 'bg-[#8B5E3C] text-white border-[#8B5E3C]' : 'bg-[#F7F1E8] text-[#3B2A20] border-[#E3D2BE]'}" onclick="setOrderBookCat('${esc(c.k)}')">${esc(c.l)}</button>`
+    ).join('') + `</div>`;
+
+  if (selectedOrderCat !== 'ALL') {
+    html += allBooks
+      .filter(b => bookMatchesCat(b, selectedOrderCat))
+      .map(b => `<button class="book-pill ${selectedOrderBookId === b.id ? 'active' : ''} px-3 py-1.5 rounded-full border border-[#D2BFAA] text-xs font-bold" onclick="selectOrderBook('${b.id}')">${esc(b.title)}</button>`)
+      .join('') || '<span class="text-xs text-[#8A7461]">此分類目前沒有工具書</span>';
+  }
+  document.getElementById('order-book-pills').innerHTML = html;
+
+  const { data: orders } = await supabase
+    .from('orders')
+    .select('*, order_items(book_id, book_slug, book_title)')
+    .order('created_at', { ascending: false });
+  allOrders = orders || [];
+  renderOrderCards();
+}
     window.setOrderBookCat = (cat) => { selectedOrderCat = cat; selectedOrderBookId = ''; document.getElementById('version-box').classList.add('hidden'); document.getElementById('selected-book-info').textContent = cat==='ALL'?'目前顯示：全部訂單':`目前顯示：${cat} 大類全部訂單`; loadOrdersCenter(); };
     window.selectOrderBook = (id) => { selectedOrderBookId = id; const b = allBooks.find(x=>x.id===id); if (b) { document.getElementById('version-box').classList.remove('hidden'); document.getElementById('ver-book-title').textContent = b.title; document.getElementById('ver-num').value = b.version||'v1.0'; document.getElementById('ver-url').value = b.download_url||''; document.getElementById('selected-book-info').textContent = `目前篩選：${b.title}`; } loadOrdersCenter(); };
     window.saveVersionInfo = async () => { if (!selectedOrderBookId) return; await supabase.from('books').update({ version: document.getElementById('ver-num').value.trim(), download_url: document.getElementById('ver-url').value.trim() }).eq('id', selectedOrderBookId); uiToast('版本資訊已儲存'); loadBooks(); };
