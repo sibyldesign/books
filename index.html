@@ -622,7 +622,7 @@
             <div style="display:flex;justify-content:space-between;font-weight:800;font-size:19px;padding-top:8px;border-top:1px dashed var(--line);"><span>應付金額</span><span id="co-final-total">NT$${sum}</span></div>
           </div>
           <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">購買人姓名（開立電子發票必填）*</label><input id="co-name" class="input" placeholder="請填寫真實姓名，例如：王小美" required /></div>
-          <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">收書與發票信箱 *</label><input id="co-email" type="email" class="input" placeholder="例如：example@gmail.com" required /></div>
+          <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">收工具書與發票信箱 *</label><input id="co-email" type="email" class="input" placeholder="例如：example@gmail.com" required /></div>
           <div>
             <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">折扣碼（選填）</label>
             <div style="display:flex;gap:8px;">
@@ -631,6 +631,21 @@
             </div>
             <p id="co-coupon-msg" style="font-size:12.5px;margin:5px 0 0;color:var(--accent);"></p>
           </div>
+          <div style="background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:12.5px;color:var(--ink-2);line-height:1.7;max-height:180px;overflow-y:auto;">
+  <div style="font-weight:800;color:var(--ink);margin-bottom:6px;">數位商品購買須知、授權聲明與隱私權保護</div>
+  <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+    <li><strong>第三方金流與電子發票：</strong>本服務全面透過 PAYUNi（統一金流）官方加密平台進行單次交易（無自動續約扣款）。付款完成後系統將自動開立電子發票並寄發至您填寫的信箱。PAYUNi 是統一企業集團旗下統一數網股份有限公司的第三方支付品牌。</li>
+    <li><strong>數位商品交付與消保法說明：</strong>本商品屬「非以有形媒介提供之數位內容或一經提供即為完成之線上服務」。付款完成後自動寄送下載連結至您的購買信箱，依消保法第 19 條規定一經寄出即完成履約，不適用 7 日猶豫期退費。</li>
+    <li><strong>補寄與更新通知：</strong>單次買斷制，一人一份，請勿轉傳或轉賣。未收到請先檢查垃圾信匣或聯繫官方 LINE（@480kqjoj）。有更新會由系統發信提醒。</li>
+    <li><strong>資料處理與隱私保護：</strong>您的姓名與信箱僅用於本次訂單、電子發票、寄送工具書與更新通知，不出售、不未經同意用於行銷。資料經由 Supabase、Google Apps Script、Resend 與 PAYUNi 加密處理。</li>
+    <li><strong>資安事件通知與責任分工：</strong>若發生可能影響您訂單資料的資安事件，將於知悉後 72 小時內通知。工具書不保證流量、曝光或收入；使用與發布內容由買家自行負責。</li>
+  </ol>
+</div>
+
+<label style="font-size:13px;display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
+  <input id="co-agree" type="checkbox" required style="margin-top:3px;" />
+  <span>我已閱讀並同意上述購買須知、授權聲明與隱私權保護（了解數位商品寄出後不退費）</span>
+</label>
           <button id="co-btn" type="submit" class="btn-primary">前往 PAYUNi 統一金流付款</button>
           <p id="co-msg" class="err-msg" style="text-align:center;"></p>
         </form>`;
