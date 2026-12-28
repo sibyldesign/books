@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Sibyl x Muse 工具書後台</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+  <style>
+    body { background: #FAF6F0; color: #4A3728; font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+  </style>
+</head>
+<body class="min-h-screen p-4 md:p-8">
+
+  <!-- 登入畫面 -->
+  <div id="login-view" class="max-w-sm mx-auto mt-20 p-6 bg-white rounded-2xl border border-[#E5D8C8] space-y-4">
+    <h1 class="text-lg font-semibold text-center">Sibyl x Muse 工具書後台</h1>
+    <input id="login-email" type="email" placeholder="總管信箱" class="w-full px-3 py-2 rounded-lg border border-[#D2BFAA] text-sm" />
+    <input id="login-password" type="password" placeholder="密碼" class="w-full px-3 py-2 rounded-lg border border-[#D2BFAA] text-sm" />
+    <button onclick="signIn()" class="w-full py-2.5 rounded-xl bg-[#4A3728] text-white text-sm font-medium">登入後台</button>
+    <p id="login-msg" class="text-xs text-red-700 text-center"></p>
+  </div>
+
+  <!-- 主後台 -->
+  <div id="app-view" class="hidden max-w-6xl mx-auto space-y-6">
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-[#E5D8C8] pb-4">
+      <div>
+        <h1 class="text-xl font-semibold">Sibyl x Muse 工具書後台</h1>
+        <p class="text-xs text-[#8A6F55]">Sibyl x Muse 工具書，貼上就能用</p>
+      </div>
+      <div class="flex items-center gap-2 text-sm">
+        <button onclick="switchTab('books')" class="px-4 py-1.5 rounded-full bg-[#4A3728] text-white">工具書管理</button>
+        <button onclick="switchTab('import')" class="px-4 py-1.5 rounded-full bg-white border border-[#D2BFAA]">CSV 匯入</button>
+        <button onclick="switchTab('orders')" class="px-4 py-1.5 rounded-full bg-white border border-[#D2BFAA]">訂單列表</button>
+        <button onclick="signOut()" class="px-3 py-1.5 text-xs text-[#8A6F55] hover:underline">登出</button>
+      </div>
+    </header>
+
+    <!-- 工具書管理 -->
+    <section id="tab-books" class="space-y-4">
+      <div class="flex justify-between items-center">
+        <p class="text-sm">共 <span id="books-count" class="font-semibold">0</span> 本工具書（只有 published 會顯示在前台）</p>
+      </div>
+      <div id="books-table" class="bg-white rounded-2xl border border-[#E5D8C8] overflow-x-auto"></div>
+    </section>
+
+    <!-- CSV 匯入分頁 -->
+    <section id="tab-import" class="hidden space-y-5 bg-white p-6 rounded-2xl border border-[#E5D8C8]">
+      <div class="space-y-1">
+        <h2 class="font-semibold">CSV 匯入（backend-import-v5.csv）</h2>
+        <p class="text-xs text-[#8A6F55]">會先進行完整格式檢查：slug 重複或格式錯誤會擋住整批；永久免費 5 本強制售價 0 且關閉限免；重複匯入預設保留原本的上下架狀態、封面圖與限免開關。</p>
+      </div>
+      <div class="flex flex-wrap items-center gap-4">
+        <input id="csv-file" type="file" accept=".csv" class="text-sm" />
+        <label class="text-xs flex items-center gap-1.5">
+          <input id="overwrite-status" type="checkbox" /> 覆寫已存在書籍的上下架與限免狀態
+        </label>
+        <button onclick="previewCSV()" class="px-4 py-2 rounded-lg bg-[#E5D8C8] text-sm font-medium">1. 預覽並檢查</button>
+        <button id="btn-commit-import" onclick="commitImport()" disabled class="px-4 py-2 rounded-lg bg-[#4A3728] text-white text-sm font-medium disabled:opacity-40">2. 開始匯入資料庫</button>
+      </div>
+      <div id="import-report" class="text-xs space-y-2"></div>
+    </section>
+
+    <!-- 訂單列表 -->
+    <section id="tab-orders" class="hidden bg-white p-6 rounded-2xl border border-[#E5D8C8]">
+      <p class="text-sm text-[#8A6F55]">訂單列表與重寄信功能將於第 4 批串接 GAS + PayUNi 後顯示。</p>
+    </section>
+  </div>
+
+  <script type="module">
+    import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
+
+    const SUPABASE_URL = 'YOUR_SUPABASE_URL';
+    const SUPABASE_ANON_KEY = 'YOUR_SUPABASE_ANON_KEY';
+    const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const PERMANENT_FREE_SLUGS = new Set([
+      'photo-comic-free', 'newyear-card-free', 'elder-phone-card-free', 'bio-rewrite', 'kids-essay-free'
+    ]);
+
+    let parsedRows = [];
+
+    window.signIn = async () => {
+      const email = document.getElementById('login-email').value.trim();
+      const password = document.getElementById('login-password').value;
+      const { error } = await supabase.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById('login-msg').textContent = error.message;
+        return;
+      }
+      initApp();
+    };
+
+    window.signOut = async () => {
+      await supabase.auth.signOut();
+      location.reload();
+    };
+
+    window.switchTab = (name) => {
+      ['books', 'import', 'orders'].forEach(t => {
+        document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name);
+      });
+      if (name === 'books') loadBooks();
+    };
+
+    async function initApp() {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session) return;
+      document.getElementById('login-view').classList.add('hidden');
+      document.getElementById('app-view').classList.remove('hidden');
+      loadBooks();
+    }
+
+    async function loadBooks() {
+      const { data, error } = await supabase.from('books').select('*').order('sort_weight', { ascending: true });
+      if (error) return alert('讀取失敗：' + error.message);
+      document.getElementById('books-count').textContent = data.length;
+      document.getElementById('books-table').innerHTML = `
+        <table class="w-full text-left text-xs">
+          <thead class="bg-[#F2EBE1] text-[#4A3728]">
+            <tr>
+              <th class="p-3">slug</th><th class="p-3">標題</th><th class="p-3">分類</th>
+              <th class="p-3">售價</th><th class="p-3">狀態</th><th class="p-3">封面</th><th class="p-3">操作</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-[#E5D8C8]">
+            ${data.map(b => `
+              <tr>
+                <td class="p-3 font-mono">${b.slug}</td>
+                <td class="p-3 font-medium">${b.title}</td>
+                <td class="p-3">${b.category}</td>
+                <td class="p-3">${b.is_free ? '免費' : `NT$${b.price}`}</td>
+                <td class="p-3"><span class="px-2 py-0.5 rounded-full bg-[#F2EBE1]">${b.visibility_status}</span></td>
+                <td class="p-3">${b.cover_url ? '有' : '缺'}</td>
+                <td class="p-3 space-x-2">
+                  <button onclick="toggleStatus('${b.id}', '${b.visibility_status === 'published' ? 'draft' : 'published'}')" class="underline text-[#4A3728]">
+                    ${b.visibility_status === 'published' ? '改草稿' : '上架'}
+                  </button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    window.toggleStatus = async (id, nextStatus) => {
+      const { error } = await supabase.from('books').update({ visibility_status: nextStatus }).eq('id', id);
+      if (error) return alert(error.message);
+      loadBooks();
+    };
+
+    function parseTaipeiToUTC(str) {
+      if (!str || !str.trim()) return null;
+      const d = new Date(str.trim().replace(' ', 'T') + '+08:00');
+      return isNaN(d.getTime()) ? null : d.toISOString();
+    }
+
+    function toBool(v) {
+      return String(v || '').trim().toLowerCase() === 'true';
+    }
+
+    window.previewCSV = () => {
+      const file = document.getElementById('csv-file').files[0];
+      if (!file) return alert('請先選擇 CSV 檔案');
+
+      Papa.parse(file, {
+        header: true,
+        skipEmptyLines: true,
+        complete: (res) => {
+          const rows = res.data;
+          const errors = [];
+          const warnings = [];
+          const seen = new Set();
+          const slugRe = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+          parsedRows = [];
+
+          rows.forEach((r, idx) => {
+            const line = idx + 2;
+            const slug = String(r['slug'] || '').trim();
+            if (!slugRe.test(slug)) errors.push(`第 ${line} 列：slug 格式不符 (${slug})`);
+            if (seen.has(slug)) errors.push(`第 ${line} 列：slug 重複 (${slug})`);
+            seen.add(slug);
+
+            const authStatus = String(r['上下架狀態'] || '').trim() || 'draft';
+            const oldStatus = String(r['狀態'] || '').trim();
+            if (oldStatus && oldStatus !== authStatus) {
+              warnings.push(`第 ${line} 列 (${slug})：舊狀態「${oldStatus}」與上下架狀態「${authStatus}」不一致，將以「${authStatus}」為準`);
+            }
+
+            const isPermFree = PERMANENT_FREE_SLUGS.has(slug);
+            const isFree = isPermFree ? true : toBool(r['是否免費']);
+            const price = isFree ? 0 : parseInt(r['售價'] || '0', 10) || 0;
+            const comparePrice = parseInt(r['原價'] || '0', 10) || 0;
+            const limEnabled = isPermFree ? false : toBool(r['限時免費開關']);
+
+            parsedRows.push({
+              slug,
+              code: String(r['編號'] || '').trim(),
+              title: String(r['標題'] || '').trim(),
+              category: String(r['分類'] || '').trim(),
+              price,
+              compare_price: comparePrice,
+              is_free: isFree,
+              visibility_status: authStatus,
+              legacy_status: oldStatus,
+              pain_point: r['痛點'] || '',
+              fit_for: r['適合'] || '',
+              not_fit_for: r['不適合'] || '',
+              deliverables: r['能給你什麼'] || '',
+              faq_text: r['FAQ'] || '',
+              related_slugs: String(r['相關推薦'] || '').split(',').map(s => s.trim()).filter(Boolean),
+              seo_title: r['SEO標題'] || '',
+              seo_description: r['SEO描述'] || '',
+              download_filename: r['下載檔名'] || '',
+              cover_url: String(r['封面圖'] || '').trim(),
+              download_url: String(r['下載連結'] || '').trim(),
+              bundle_rule: r['組合價規則'] || '',
+              discount_rule: r['折扣碼規則'] || '',
+              keywords: r['關鍵字'] || '',
+              trial_price_flag: toBool(r['試賣價']),
+              sample_desc: r['成品範例描述'] || '',
+              addon_relation: r['加購包關係'] || '',
+              limited_free_enabled: limEnabled,
+              limited_free_start: isPermFree ? null : parseTaipeiToUTC(r['限時免費開始']),
+              limited_free_end: isPermFree ? null : parseTaipeiToUTC(r['限時免費結束']),
+              is_sponsored: false
+            });
+          });
+
+          const report = document.getElementById('import-report');
+          if (errors.length) {
+            document.getElementById('btn-commit-import').disabled = true;
+            report.innerHTML = `<div class="p-3 bg-red-50 border border-red-200 text-red-800 rounded-lg"><strong>整批已擋下（共 ${errors.length} 個錯誤）：</strong><br/>${errors.join('<br/>')}</div>`;
+            return;
+          }
+          document.getElementById('btn-commit-import').disabled = false;
+          report.innerHTML = `
+            <div class="p-3 bg-green-50 border border-green-200 text-green-800 rounded-lg">
+              檢查通過！共 <strong>${parsedRows.length}</strong> 列可匯入。
+            </div>
+            ${warnings.length ? `<div class="p-3 bg-amber-50 border border-amber-200 text-amber-900 rounded-lg">${warnings.join('<br/>')}</div>` : ''}
+          `;
+        }
+      });
+    };
+
+    window.commitImport = async () => {
+      const overwriteStatus = document.getElementById('overwrite-status').checked;
+      const { data: existing } = await supabase.from('books').select('slug, visibility_status, cover_url, limited_free_enabled, limited_free_start, limited_free_end');
+      const map = new Map((existing || []).map(x => [x.slug, x]));
+
+      const payload = parsedRows.map(row => {
+        const old = map.get(row.slug);
+        if (old && !overwriteStatus) {
+          return {
+            ...row,
+            visibility_status: old.visibility_status,
+            cover_url: row.cover_url || old.cover_url,
+            limited_free_enabled: old.limited_free_enabled,
+            limited_free_start: old.limited_free_start,
+            limited_free_end: old.limited_free_end
+          };
+        }
+        return row;
+      });
+
+      const { error } = await supabase.from('books').upsert(payload, { onConflict: 'slug' });
+      if (error) return alert('匯入失敗：' + error.message);
+
+      await supabase.from('audit_logs').insert({
+        action: 'csv_import',
+        target: 'books',
+        detail: { count: payload.length, overwrite_status: overwriteStatus }
+      });
+
+      alert(`成功匯入 ${payload.length} 筆工具書！`);
+      switchTab('books');
+    };
+
+    initApp();
+  </script>
+</body>
+</html>
