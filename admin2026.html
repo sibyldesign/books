@@ -241,6 +241,28 @@
       document.getElementById('login-view').classList.add('hidden');
       document.getElementById('app-view').classList.remove('hidden');
       loadBooks();
+      // 開啟 Supabase 即時監聽（新訂單、付款狀態、分類與工具書自動同步）
+supabase
+  .channel('sibyl-admin-live')
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
+    if (payload.eventType === 'INSERT') {
+      uiToast(`收到新訂單：${payload.new.order_no || ''}`, 'info');
+    }
+    if (!document.getElementById('tab-orders').classList.contains('hidden')) {
+      loadOrdersCenter();
+    }
+  })
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'books' }, () => {
+    if (!document.getElementById('tab-books').classList.contains('hidden')) {
+      loadBooks();
+    }
+  })
+  .on('postgres_changes', { event: '*', schema: 'public', table: 'book_categories' }, () => {
+    if (!document.getElementById('tab-cats').classList.contains('hidden')) {
+      loadCategories();
+    }
+  })
+  .subscribe();
     }
 
     async function loadBooks() {
@@ -342,15 +364,16 @@ window.moveBookSort = async (id, dir) => {
       const { data } = await supabase.from('book_categories').select('*').order('sort_order', { ascending: true });
       document.getElementById('cats-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">代碼</th><th class="p-2">名稱</th><th class="p-2">排序</th><th class="p-2">顯示</th><th class="p-2">操作</th></tr></thead><tbody>${(data||[]).map(c=>`<tr class="border-b"><td class="p-2 font-mono">${esc(c.cat_key)}</td><td class="p-2"><input value="${esc(c.label)}" onchange="updateCat('${c.id}',{label:this.value})" class="px-2 py-1 border rounded"/></td><td class="p-2"><input type="number" value="${c.sort_order}" onchange="updateCat('${c.id}',{sort_order:parseInt(this.value||0,10)})" class="w-16 px-2 py-1 border rounded"/></td><td class="p-2"><input type="checkbox" ${c.is_visible?'checked':''} onchange="updateCat('${c.id}',{is_visible:this.checked})"/></td><td class="p-2"><button onclick="deleteCat('${c.id}')" class="text-red-700 underline">刪除</button></td></tr>`).join('')}</tbody></table>`;
     }
-    window.addCategory = async () => {
-      const cat_key = await uiPrompt('輸入分類代碼（英文大寫）'); if (!cat_key) return;
-      const label = await uiPrompt('輸入顯示名稱'); if (!label) return;
-      await supabase.from('book_categories').insert({ cat_key: cat_key.trim().toUpperCase(), label: label.trim(), sort_order: 60, is_visible: true });
-      loadCategories();
-    };
-    window.updateCat = async (id, patch) => { await supabase.from('book_categories').update(patch).eq('id', id); };
-    window.deleteCat = async (id) => { if (!(await uiConfirm('確定刪除此分類？'))) return; await supabase.from('book_categories').delete().eq('id', id); loadCategories(); };
-
+    window.updateCat = async (id, patch) => {
+  const { error } = await supabase.from('book_categories').update(patch).eq('id', id);
+  if (error) return uiToast('分類更新失敗：' + error.message, 'error');
+  uiToast('分類已即時更新');
+  // 即時重整分類列表與訂單中心的分類膠囊
+  await loadCategories();
+  if (!document.getElementById('tab-orders').classList.contains('hidden')) {
+    await loadOrdersCenter();
+  }
+};
     const toLocalInput = (iso) => iso ? new Date(new Date(iso).getTime() + 8 * 3600 * 1000).toISOString().slice(0, 16) : '';
     const fromTaipeiInput = (val) => val ? new Date(val + '+08:00').toISOString() : null;
     window.openEdit = async (id) => {
@@ -432,10 +455,38 @@ window.moveBookSort = async (id, dir) => {
     window.deleteOrder = async (id) => { if (!(await uiConfirm('確定刪除此筆訂單？'))) return; await supabase.from('orders').delete().eq('id', id); loadOrdersCenter(); };
 
     window.applyMailTemplate = (type) => {
-      const b = allBooks.find(x=>x.id===selectedOrderBookId), name = b ? b.title : '工具書';
-      if (type==='buy') { document.getElementById('mail-subject').value = `【希貝兒設計所】你的工具書：${name}`; document.getElementById('mail-content').value = `感謝您的購買！點擊下方按鈕即可開啟。\n有更新會由系統發信提醒。`; }
-      else { document.getElementById('mail-subject').value = `【希貝兒設計所】${name} ${b?b.version:'新版'} 已更新`; document.getElementById('mail-content').value = `您好，${name} 已更新至最新版本。\n點擊下方按鈕即可開啟新版內容。`; }
-    };
+  const b = allBooks.find(x => x.id === selectedOrderBookId);
+  const name = b ? b.title : '工具書';
+  const ver = b ? (b.version || 'v1.0') : '新版';
+
+  if (type === 'buy') {
+    document.getElementById('mail-subject').value = `【希貝兒設計所】你的工具書：${name}`;
+    document.getElementById('mail-content').value =
+`謝謝你購買${name}
+
+下載連結在下方按鈕
+
+卡關先看工具書裡的「常見問題」，答案都在裡面
+
+※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗 Muse 額度
+
+這份工具書一人一份，請不要轉傳轉賣，謝謝你
+Sibyl Design`;
+  } else {
+    document.getElementById('mail-subject').value = `【希貝兒設計所】你的工具書更新了：${name}（${ver}）`;
+    document.getElementById('mail-content').value =
+`你的工具書更新了
+
+這次更新了什麼：
+
+下載連結在下方按鈕
+
+更新方式：照工具書步驟，把新版內容貼到你的副聊天室
+
+不用重新買，老買家免費更新
+Sibyl Design`;
+  }
+};
     window.sendCustomMail = async () => {
       const emails = [...document.querySelectorAll('.mail-target-chk:checked')].map(c => c.value);
       if (!selectedOrderBookId || !emails.length) return uiToast('請先選工具書並勾選買家', 'warning');
