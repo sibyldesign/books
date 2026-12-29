@@ -89,7 +89,7 @@
           <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="audit" onclick="switchTab('audit')">操作紀錄</button>
           <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="import" onclick="switchTab('import')">CSV 匯入 (v6)</button>
         </div>
-        <button onclick="refreshCurrentTab()" class="px-3.5 py-2 rounded-full bg-[#EFE3D3] border border-[#D2BFAA] text-[#3B2A20] hover:bg-[#D9B380] transition">↻ 重新整理</button>
+        <button onclick="refreshCurrentTab()" class="px-3.5 py-2 rounded-full bg-[#EFE3D3] border border-[#D2BFAA] text-[#3B2A20] hover:bg-[#D9B380] transition"><i class="fa-solid fa-rotate-right mr-1"></i>重新整理</button>
         <button onclick="signOut()" class="px-3 py-2 text-[#8A7461] underline">登出</button>
       </div>
     </header>
@@ -183,7 +183,7 @@
       <div class="flex justify-between items-center">
         <div>
           <h2 class="font-bold text-sm">折扣碼管理</h2>
-          <p class="text-[11px] text-[#8A7461]">固定英文大寫；支援「固定金額」或「比例折扣（如 0.9＝9 折）」</p>
+          <p class="text-[11px] text-[#8A7461]">固定英文大寫；支援「固定金額」或「比例折扣（如 10 代表 9 折）」</p>
         </div>
         <button onclick="addCoupon()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">＋ 新增折扣碼</button>
       </div>
@@ -235,7 +235,35 @@
         <div><label class="font-bold block mb-1">上下架狀態</label><select id="ed-status" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]"></select></div>
         <div class="md:col-span-2"><label class="font-bold block mb-1">雲端下載連結</label><input id="ed-download" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
         <div><label class="font-bold block mb-1">版本號</label><input id="ed-version" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+
+        <!-- 封面特色標籤（Font Awesome 向量圖示＋即時預覽，無 emoji） -->
+        <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-2xl bg-[#F7F1E8] border border-[#E3D2BE]">
+          <div>
+            <label class="font-bold block mb-1">封面特色標籤（圖示＋標語）</label>
+            <div class="flex items-center gap-2">
+              <span id="ed-badge-preview" class="w-9 h-9 rounded-xl bg-white border border-[#E3D2BE] flex items-center justify-center text-[#8B5E3C] shrink-0">
+                <i class="fa-solid fa-tag text-sm opacity-40"></i>
+              </span>
+              <select id="ed-badge-type" onchange="syncBadgePreset()" class="flex-1 px-3 py-2 rounded-xl border border-[#E3D2BE] bg-white">
+                <option value="">不顯示標籤</option>
+                <option value="hot">熱銷必備（皇冠圖示）</option>
+                <option value="new">全新上架（星芒圖示）</option>
+                <option value="recommend">站長推薦（愛心圖示）</option>
+                <option value="limited">限時優惠（時鐘圖示）</option>
+                <option value="bundle">超值組合（禮盒圖示）</option>
+                <option value="beginner">新手首選（幼苗圖示）</option>
+                <option value="pro">高效必備（閃電圖示）</option>
+                <option value="custom">自訂文字標籤（星星圖示）</option>
+              </select>
+            </div>
+          </div>
+          <div>
+            <label class="font-bold block mb-1">自訂標籤文字（選了類型也可直接改字）</label>
+            <input id="ed-badge-text" placeholder="例如：熱銷 No.1、買到賺到、最後倒數" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE] bg-white" />
+          </div>
+        </div>
       </div>
+
       <div class="p-4 rounded-2xl bg-[#F7F1E8] border border-[#E3D2BE] space-y-3 text-xs">
         <div class="flex flex-wrap justify-between items-center gap-2"><span class="font-bold">圖片管理（第 1 張為封面）</span><input id="ed-img-upload" type="file" accept="image/*" multiple onchange="uploadBookImages(this)" class="text-xs" /></div>
         <div id="ed-gallery-list" class="flex flex-wrap gap-3"></div>
@@ -274,11 +302,40 @@
     const uiPrompt = async (title, value = '') => (await Swal.fire({ title, input: 'text', inputValue: value, showCancelButton: true, confirmButtonText: '確認', cancelButtonText: '取消' })).value;
 
     const PERMANENT_FREE = new Set(['photo-comic-free','newyear-card-free','elder-phone-card-free','bio-rewrite','kids-essay-free']);
+    const BADGE_PRESETS = {
+      hot:       { label: '熱銷',     icon: 'fa-solid fa-crown' },
+      new:       { label: '新品',     icon: 'fa-solid fa-wand-magic-sparkles' },
+      recommend: { label: '站長推薦', icon: 'fa-solid fa-heart' },
+      limited:   { label: '限時優惠', icon: 'fa-solid fa-clock' },
+      bundle:    { label: '超值組合', icon: 'fa-solid fa-gift' },
+      beginner:  { label: '新手首選', icon: 'fa-solid fa-seedling' },
+      pro:       { label: '高效必備', icon: 'fa-solid fa-bolt' },
+      custom:    { label: '',         icon: 'fa-solid fa-star' }
+    };
+
+    function updateBadgePreviewIcon(type) {
+      const pv = document.getElementById('ed-badge-preview');
+      if (!pv) return;
+      const meta = BADGE_PRESETS[type];
+      pv.innerHTML = meta
+        ? `<i class="${meta.icon} text-sm"></i>`
+        : `<i class="fa-solid fa-tag text-sm opacity-40"></i>`;
+    }
+
+    window.syncBadgePreset = () => {
+      const t = document.getElementById('ed-badge-type').value;
+      const input = document.getElementById('ed-badge-text');
+      updateBadgePreviewIcon(t);
+      const presetLabels = Object.values(BADGE_PRESETS).map(x => x.label).filter(Boolean);
+      if (t && t !== 'custom' && (!input.value.trim() || presetLabels.includes(input.value.trim()))) {
+        input.value = BADGE_PRESETS[t].label;
+      }
+    };
+
     let allCategories = [], currentTab = 'books', allBooks = [], editingBook = null, editingGallery = [], selectedOrderBookId = '', selectedOrderCat = 'ALL', allOrders = [], auditRows = [], parsedRows = [], currentAdminEmail = '';
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     window.syncMd = (src, pv) => { document.getElementById(pv).innerHTML = DOMPurify.sanitize(marked.parse(document.getElementById(src).value || '')); };
 
-    // 產生隨機大寫英文＋數字折扣碼
     function genRandomCode() {
       const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
       let r = '';
@@ -286,7 +343,6 @@
       return 'SIBYL' + r;
     }
 
-    // 手機底部橫列：上滑隱藏、下滑出現
     let lastAdminScrollY = window.scrollY;
     window.addEventListener('scroll', () => {
       const nav = document.getElementById('admin-bottom-nav');
@@ -379,7 +435,13 @@
       const q = document.getElementById('filter-q').value.trim().toLowerCase(), st = document.getElementById('filter-status').value;
       const list = allBooks.filter(b => (!st || b.visibility_status === st) && (!q || b.title.toLowerCase().includes(q) || b.slug.includes(q)));
       document.getElementById('books-count').textContent = list.length;
-      document.getElementById('books-table').innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-[#F2EBE1]"><tr><th class="p-3 w-8"></th><th class="p-3 w-28">排序 (數字/上下)</th><th class="p-3">slug</th><th class="p-3">標題</th><th class="p-3">分類</th><th class="p-3">狀態</th><th class="p-3">售價</th><th class="p-3">封面</th><th class="p-3">操作</th></tr></thead><tbody class="divide-y divide-[#E3D2BE]">${list.map((b,idx)=>`<tr><td class="p-3"><input type="checkbox" class="book-chk" value="${b.id}" onchange="updateBooksSelCount()"/></td><td class="p-3"><div class="flex items-center gap-1"><input type="number" value="${b.sort_weight??100}" onchange="updateBookSort('${b.id}',this.value)" class="w-14 px-2 py-1 rounded-lg border border-[#D2BFAA] text-center bg-white"/><button type="button" onclick="moveBookSort('${b.id}',-1)" ${idx===0?'disabled':''} class="px-1.5 py-1 rounded bg-[#EFE3D3] hover:bg-[#D9B380] disabled:opacity-30 font-bold">↑</button><button type="button" onclick="moveBookSort('${b.id}',1)" ${idx===list.length-1?'disabled':''} class="px-1.5 py-1 rounded bg-[#EFE3D3] hover:bg-[#D9B380] disabled:opacity-30 font-bold">↓</button></div></td><td class="p-3 font-mono">${esc(b.slug)}</td><td class="p-3 font-bold">${esc(b.title)}</td><td class="p-3">${esc(b.category)}</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-[#EFE3D3]">${esc(b.visibility_status)}</span></td><td class="p-3">${b.is_free?'免費':`NT$${b.price}`}</td><td class="p-3">${b.cover_url?'有':'<span class="text-red-700 font-bold">缺</span>'}</td><td class="p-3"><button onclick="openEdit('${b.id}')" class="px-3 py-1 rounded-full bg-[#3B2A20] text-white font-bold">編輯</button></td></tr>`).join('')}</tbody></table>`;
+      document.getElementById('books-table').innerHTML = `<table class="w-full text-left text-xs"><thead class="bg-[#F2EBE1]"><tr><th class="p-3 w-8"></th><th class="p-3 w-28">排序 (數字/上下)</th><th class="p-3">slug</th><th class="p-3">標題</th><th class="p-3">分類</th><th class="p-3">標籤</th><th class="p-3">狀態</th><th class="p-3">售價</th><th class="p-3">封面</th><th class="p-3">操作</th></tr></thead><tbody class="divide-y divide-[#E3D2BE]">${list.map((b,idx)=>{
+        const bm = b.badge_type ? BADGE_PRESETS[b.badge_type] : null;
+        const badgeCell = (b.badge_text || (bm && b.badge_type !== 'custom'))
+          ? `<span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#EFE3D3] text-[#8B5E3C] font-bold">${bm?`<i class="${bm.icon} text-[10px]"></i>`:''}${esc(b.badge_text || (bm?bm.label:''))}</span>`
+          : '<span class="text-[#8A7461]">—</span>';
+        return `<tr><td class="p-3"><input type="checkbox" class="book-chk" value="${b.id}" onchange="updateBooksSelCount()"/></td><td class="p-3"><div class="flex items-center gap-1"><input type="number" value="${b.sort_weight??100}" onchange="updateBookSort('${b.id}',this.value)" class="w-14 px-2 py-1 rounded-lg border border-[#D2BFAA] text-center bg-white"/><button type="button" onclick="moveBookSort('${b.id}',-1)" ${idx===0?'disabled':''} class="px-1.5 py-1 rounded bg-[#EFE3D3] hover:bg-[#D9B380] disabled:opacity-30 font-bold">↑</button><button type="button" onclick="moveBookSort('${b.id}',1)" ${idx===list.length-1?'disabled':''} class="px-1.5 py-1 rounded bg-[#EFE3D3] hover:bg-[#D9B380] disabled:opacity-30 font-bold">↓</button></div></td><td class="p-3 font-mono">${esc(b.slug)}</td><td class="p-3 font-bold">${esc(b.title)}</td><td class="p-3">${esc(b.category)}</td><td class="p-3">${badgeCell}</td><td class="p-3"><span class="px-2 py-0.5 rounded-full bg-[#EFE3D3]">${esc(b.visibility_status)}</span></td><td class="p-3">${b.is_free?'免費':`NT$${b.price}`}</td><td class="p-3">${b.cover_url?'有':'<span class="text-red-700 font-bold">缺</span>'}</td><td class="p-3"><button onclick="openEdit('${b.id}')" class="px-3 py-1 rounded-full bg-[#3B2A20] text-white font-bold">編輯</button></td></tr>`;
+      }).join('')}</tbody></table>`;
     };
     window.updateBookSort = async (id, val) => { const { error } = await supabase.from('books').update({ sort_weight: parseInt(val||'100',10) }).eq('id', id); if (error) return uiToast('排序更新失敗：'+error.message,'error'); loadBooks(); };
     window.moveBookSort = async (id, dir) => {
@@ -424,6 +486,9 @@
       sel.innerHTML = (!(catOpts||[]).some(c=>c.cat_key===curCat) && curCat ? `<option value="${esc(curCat)}" selected>${esc(curCat)}</option>` : '') + (catOpts||[]).map(c=>`<option value="${esc(c.cat_key)}" ${curCat===c.cat_key?'selected':''}>${esc(c.label)} (${esc(c.cat_key)})</option>`).join('');
       document.getElementById('ed-sort').value = b.sort_weight ?? 100; document.getElementById('ed-price').value = b.price ?? 0; document.getElementById('ed-compare').value = b.compare_price ?? 0;
       document.getElementById('ed-download').value = b.download_url || ''; document.getElementById('ed-version').value = b.version || 'v1.0';
+      document.getElementById('ed-badge-type').value = b.badge_type || '';
+      document.getElementById('ed-badge-text').value = b.badge_text || '';
+      updateBadgePreviewIcon(b.badge_type || '');
       document.getElementById('ed-pain').value = b.pain_point || ''; document.getElementById('ed-deliver').value = b.deliverables || '';
       document.getElementById('ed-fit').value = b.fit_for || ''; document.getElementById('ed-notfit').value = b.not_fit_for || ''; document.getElementById('ed-faq').value = b.faq_text || '';
       syncMd('ed-pain', 'pv-pain');
@@ -453,7 +518,10 @@
         sort_weight: parseInt(document.getElementById('ed-sort').value||'100',10), price: parseInt(document.getElementById('ed-price').value||'0',10),
         compare_price: parseInt(document.getElementById('ed-compare').value||'0',10), visibility_status: document.getElementById('ed-status').value,
         cover_url: editingGallery[0]||'', gallery_urls: editingGallery, download_url: document.getElementById('ed-download').value.trim(),
-        version: document.getElementById('ed-version').value.trim(), pain_point: document.getElementById('ed-pain').value,
+        version: document.getElementById('ed-version').value.trim(),
+        badge_type: document.getElementById('ed-badge-type').value,
+        badge_text: document.getElementById('ed-badge-text').value.trim(),
+        pain_point: document.getElementById('ed-pain').value,
         deliverables: document.getElementById('ed-deliver').value, fit_for: document.getElementById('ed-fit').value, not_fit_for: document.getElementById('ed-notfit').value,
         faq_text: document.getElementById('ed-faq').value, limited_free_enabled: document.getElementById('ed-lf-enabled').checked,
         limited_free_start: fromTaipeiInput(document.getElementById('ed-lf-start').value), limited_free_end: fromTaipeiInput(document.getElementById('ed-lf-end').value)
@@ -522,7 +590,6 @@
 
     async function loadWishes() { const { data } = await supabase.from('book_wishes').select('*').order('created_at', { ascending: false }); document.getElementById('wishes-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間</th><th class="p-2">對應工具</th><th class="p-2">許願內容</th><th class="p-2">信箱</th><th class="p-2">已處理</th></tr></thead><tbody>${(data||[]).map(w=>`<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(w.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2 font-bold">${esc(w.book_title||'不指定')}</td><td class="p-2">${esc(w.content)}</td><td class="p-2">${esc(w.contact_email||'—')}</td><td class="p-2"><input type="checkbox" ${w.is_resolved?'checked':''} onchange="supabase.from('book_wishes').update({is_resolved:this.checked}).eq('id','${w.id}')"/></td></tr>`).join('')}</tbody></table>`; }
 
-    // 分享牆審核（拆開「核准上架」與「上架後發送隨機折扣碼」，不檢查購買紀錄）
     async function loadShowcase() {
       const { data, error } = await supabase
         .from('showcase_submissions')
@@ -587,7 +654,6 @@
       loadShowcase();
     };
 
-    // 折扣碼管理（固定大寫英文 ＋ 支援固定金額與比例折扣）
     async function loadCoupons() {
       const { data } = await supabase.from('discount_codes').select('*').order('created_at', { ascending: false });
       document.getElementById('coupons-table').innerHTML = `
