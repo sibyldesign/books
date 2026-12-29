@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>Sibyl x Muse 工具書後台</title>
   <meta name="robots" content="noindex, nofollow" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root { --bg:#F7F1E8; --surface:#FFFDF8; --surface2:#EFE3D3; --ink:#3B2A20; --muted:#8A7461; --line:#E3D2BE; --accent:#8B5E3C; --gold:#D9B380; }
-    body { background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
     input[type="checkbox"], input[type="radio"] { accent-color: #8B5E3C; cursor: pointer; }
     .tab-btn.active, .book-pill.active { background: var(--ink); color: #FFFDF8; border-color: var(--ink); }
     .md-preview h2 { font-size: 18px; font-weight: 700; border-left: 4px solid var(--gold); padding-left: 10px; margin: 12px 0 6px; }
@@ -28,32 +28,25 @@
     .swal2-styled.swal2-cancel { background: #EFE3D3 !important; color: #3B2A20 !important; border-radius: 999px !important; box-shadow: none !important; font-weight: 700 !important; }
     .swal2-input:focus, .swal2-textarea:focus, .swal2-styled:focus { box-shadow: 0 0 0 3px rgba(139,94,60,.25) !important; border-color: #8B5E3C !important; outline: none !important; }
 
-    /* 手機版後台分頁改到底部固定橫列（上滑隱藏） */
     .admin-bottom-nav { display: none; }
     @media (max-width: 767px) {
       .desktop-tabs { display: none !important; }
-      body { padding-bottom: 86px !important; }
+      body { padding-bottom: 112px !important; }
       .admin-bottom-nav {
         display: flex;
-        position: fixed;
-        left: 0; right: 0; bottom: 0;
-        z-index: 60;
-        background: rgba(255, 251, 245, 0.96);
-        backdrop-filter: blur(12px);
-        -webkit-backdrop-filter: blur(12px);
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 60;
+        background: rgba(255, 251, 245, 0.97);
+        backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
         border-top: 1px solid var(--line);
         box-shadow: 0 -6px 24px rgba(91, 62, 38, 0.08);
-        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
-        gap: 4px;
-        overflow-x: auto;
-        scrollbar-width: none;
+        padding: 8px 10px calc(12px + env(safe-area-inset-bottom));
+        gap: 4px; overflow-x: auto; scrollbar-width: none;
         transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
       }
       .admin-bottom-nav::-webkit-scrollbar { display: none; }
       .admin-bottom-nav.nav-hidden { transform: translateY(115%); opacity: 0; pointer-events: none; }
       .abn-item {
-        flex: 0 0 64px;
-        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        flex: 0 0 64px; display: flex; flex-direction: column; align-items: center; justify-content: center;
         gap: 3px; padding: 6px 2px; border-radius: 14px;
         color: var(--muted); font-size: 10.5px; font-weight: 700; white-space: nowrap;
       }
@@ -219,8 +212,8 @@
     <button class="abn-item" data-tab="import" onclick="switchTab('import')"><i class="fa-solid fa-file-csv"></i><span>匯入</span></button>
   </nav>
 
-  <!-- 單本編輯彈窗 -->
-  <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/50 p-3 md:p-6 overflow-y-auto">
+  <!-- 單本編輯彈窗（提高層級至 z-[100] 並加底部安全距離 pb-28，確保手機永遠按得到儲存） -->
+  <div id="edit-modal" class="hidden fixed inset-0 z-[100] bg-black/50 p-3 pb-28 md:p-6 overflow-y-auto">
     <div class="max-w-4xl mx-auto bg-[#FFFDF8] rounded-3xl p-5 md:p-7 space-y-5 shadow-xl">
       <div class="flex justify-between items-center border-b border-[#E3D2BE] pb-3">
         <h3 class="font-bold text-base">編輯工具書：<span id="ed-slug-label" class="font-mono text-[#8B5E3C]"></span></h3>
@@ -239,7 +232,7 @@
         <!-- 封面特色標籤（Font Awesome 向量圖示＋即時預覽，無 emoji） -->
         <div class="md:col-span-3 grid grid-cols-1 md:grid-cols-2 gap-3 p-3 rounded-2xl bg-[#F7F1E8] border border-[#E3D2BE]">
           <div>
-            <label class="font-bold block mb-1">封面特色標籤（圖示＋標語）</label>
+            <label class="font-bold block mb-1">特色標籤（顯示於標題右上）</label>
             <div class="flex items-center gap-2">
               <span id="ed-badge-preview" class="w-9 h-9 rounded-xl bg-white border border-[#E3D2BE] flex items-center justify-center text-[#8B5E3C] shrink-0">
                 <i class="fa-solid fa-tag text-sm opacity-40"></i>
@@ -283,8 +276,8 @@
       </div>
       <div class="text-xs"><label class="font-bold block mb-1">FAQ</label><textarea id="ed-faq" rows="3" class="w-full p-3 rounded-xl border border-[#E3D2BE]"></textarea></div>
       <div class="flex justify-end gap-2 pt-3 border-t border-[#E3D2BE]">
-        <button onclick="closeEditModal()" class="px-4 py-2 rounded-full bg-[#EFE3D3] text-xs font-bold">取消</button>
-        <button onclick="saveBookEdit()" class="px-6 py-2 rounded-full bg-[#3B2A20] text-white text-xs font-bold">儲存變更</button>
+        <button onclick="closeEditModal()" class="px-5 py-2.5 rounded-full bg-[#EFE3D3] text-xs font-bold">取消</button>
+        <button onclick="saveBookEdit()" class="px-7 py-2.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">儲存變更</button>
       </div>
     </div>
   </div>
@@ -317,9 +310,7 @@
       const pv = document.getElementById('ed-badge-preview');
       if (!pv) return;
       const meta = BADGE_PRESETS[type];
-      pv.innerHTML = meta
-        ? `<i class="${meta.icon} text-sm"></i>`
-        : `<i class="fa-solid fa-tag text-sm opacity-40"></i>`;
+      pv.innerHTML = meta ? `<i class="${meta.icon} text-sm"></i>` : `<i class="fa-solid fa-tag text-sm opacity-40"></i>`;
     }
 
     window.syncBadgePreset = () => {
@@ -495,9 +486,15 @@
       document.getElementById('ed-status').innerHTML = (b.visibility_status==='published'?['published','unpublished']:['draft','published','unpublished']).map(s=>`<option value="${s}" ${b.visibility_status===s?'selected':''}>${s}</option>`).join('');
       document.getElementById('ed-lf-enabled').checked = Boolean(b.limited_free_enabled);
       document.getElementById('ed-lf-start').value = toLocalInput(b.limited_free_start); document.getElementById('ed-lf-end').value = toLocalInput(b.limited_free_end);
-      renderGallery(); document.getElementById('edit-modal').classList.remove('hidden');
+      renderGallery();
+      // 打開編輯時隱藏手機底部導覽列，避免遮擋儲存按鈕
+      const abn = document.getElementById('admin-bottom-nav'); if (abn) abn.style.display = 'none';
+      document.getElementById('edit-modal').classList.remove('hidden');
     };
-    window.closeEditModal = () => document.getElementById('edit-modal').classList.add('hidden');
+    window.closeEditModal = () => {
+      document.getElementById('edit-modal').classList.add('hidden');
+      const abn = document.getElementById('admin-bottom-nav'); if (abn) abn.style.display = '';
+    };
     window.uploadBookImages = async (input) => {
       if (!editingBook || !input.files.length) return;
       for (const file of input.files) {
@@ -591,134 +588,44 @@
     async function loadWishes() { const { data } = await supabase.from('book_wishes').select('*').order('created_at', { ascending: false }); document.getElementById('wishes-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間</th><th class="p-2">對應工具</th><th class="p-2">許願內容</th><th class="p-2">信箱</th><th class="p-2">已處理</th></tr></thead><tbody>${(data||[]).map(w=>`<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(w.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2 font-bold">${esc(w.book_title||'不指定')}</td><td class="p-2">${esc(w.content)}</td><td class="p-2">${esc(w.contact_email||'—')}</td><td class="p-2"><input type="checkbox" ${w.is_resolved?'checked':''} onchange="supabase.from('book_wishes').update({is_resolved:this.checked}).eq('id','${w.id}')"/></td></tr>`).join('')}</tbody></table>`; }
 
     async function loadShowcase() {
-      const { data, error } = await supabase
-        .from('showcase_submissions')
-        .select('*, books(title, slug)')
-        .order('created_at', { ascending: false });
-      if (error) {
-        document.getElementById('showcase-table').innerHTML = `<p class="text-red-700 p-3">讀取失敗：${esc(error.message)}</p>`;
-        return;
-      }
-      if (!data || !data.length) {
-        document.getElementById('showcase-table').innerHTML = `<p class="text-[#8A7461] p-4 text-center">目前沒有分享牆投稿紀錄。</p>`;
-        return;
-      }
-      document.getElementById('showcase-table').innerHTML = `
-        <table class="w-full text-left">
-          <thead class="bg-[#F2EBE1]">
-            <tr><th class="p-2">投稿信箱</th><th class="p-2">對應工具書</th><th class="p-2">成品連結</th><th class="p-2">狀態</th><th class="p-2">已發折扣碼</th><th class="p-2">操作</th></tr>
-          </thead>
-          <tbody>
-            ${data.map(s => `
-              <tr class="border-b">
-                <td class="p-2">${esc(s.email)}</td>
-                <td class="p-2 font-bold">${esc((s.books && s.books.title) || '—')}</td>
-                <td class="p-2"><a href="${esc(s.post_url)}" target="_blank" class="underline text-[#8B5E3C] font-bold">開啟查看</a></td>
-                <td class="p-2"><span class="px-2 py-0.5 rounded-full ${s.review_status==='approved'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${esc(s.review_status)}</span></td>
-                <td class="p-2 font-mono font-bold">${esc(s.discount_code_issued || '尚未發送')}</td>
-                <td class="p-2 flex flex-wrap gap-1.5">
-                  ${s.review_status === 'pending'
-                    ? `<button onclick="approveShowcaseOnly('${s.id}')" class="px-2.5 py-1 rounded-full bg-[#3B2A20] text-white font-bold">1. 核准上架</button>`
-                    : (!s.discount_code_issued
-                        ? `<button onclick="issueShowcaseCoupon('${s.id}','${esc(s.email)}')" class="px-2.5 py-1 rounded-full bg-[#8B5E3C] text-white font-bold">2. 產生並寄折扣碼</button>`
-                        : `<span class="text-emerald-700 font-bold">已完成</span>`)}
-                  <button onclick="deleteShowcase('${s.id}')" class="px-2 py-1 text-red-700 underline">刪</button>
-                </td>
-              </tr>
-            `).join('')}
-          </tbody>
-        </table>`;
+      const { data, error } = await supabase.from('showcase_submissions').select('*, books(title, slug)').order('created_at', { ascending: false });
+      if (error) { document.getElementById('showcase-table').innerHTML = `<p class="text-red-700 p-3">讀取失敗：${esc(error.message)}</p>`; return; }
+      if (!data || !data.length) { document.getElementById('showcase-table').innerHTML = `<p class="text-[#8A7461] p-4 text-center">目前沒有分享牆投稿紀錄。</p>`; return; }
+      document.getElementById('showcase-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">投稿信箱</th><th class="p-2">對應工具書</th><th class="p-2">成品連結</th><th class="p-2">狀態</th><th class="p-2">已發折扣碼</th><th class="p-2">操作</th></tr></thead><tbody>${data.map(s=>`<tr class="border-b"><td class="p-2">${esc(s.email)}</td><td class="p-2 font-bold">${esc((s.books&&s.books.title)||'—')}</td><td class="p-2"><a href="${esc(s.post_url)}" target="_blank" class="underline text-[#8B5E3C] font-bold">開啟查看</a></td><td class="p-2"><span class="px-2 py-0.5 rounded-full ${s.review_status==='approved'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${esc(s.review_status)}</span></td><td class="p-2 font-mono font-bold">${esc(s.discount_code_issued||'尚未發送')}</td><td class="p-2 flex flex-wrap gap-1.5">${s.review_status==='pending'?`<button onclick="approveShowcaseOnly('${s.id}')" class="px-2.5 py-1 rounded-full bg-[#3B2A20] text-white font-bold">1. 核准上架</button>`:(!s.discount_code_issued?`<button onclick="issueShowcaseCoupon('${s.id}','${esc(s.email)}')" class="px-2.5 py-1 rounded-full bg-[#8B5E3C] text-white font-bold">2. 產生並寄折扣碼</button>`:`<span class="text-emerald-700 font-bold">已完成</span>`)}<button onclick="deleteShowcase('${s.id}')" class="px-2 py-1 text-red-700 underline">刪</button></td></tr>`).join('')}</tbody></table>`;
     }
-
     window.approveShowcaseOnly = async (id) => {
       if (!(await uiConfirm('確認核准上架到分享牆？（上架後再決定何時發送隨機折扣碼）'))) return;
       const { error } = await supabase.from('showcase_submissions').update({ review_status: 'approved' }).eq('id', id);
       if (error) return uiToast('核准失敗：' + error.message, 'error');
-      uiToast('已核准上架，現在可按「產生並寄折扣碼」');
-      loadShowcase();
+      uiToast('已核准上架，現在可按「產生並寄折扣碼」'); loadShowcase();
     };
-
     window.issueShowcaseCoupon = async (id, email) => {
       if (!(await uiConfirm(`確定要產生一組隨機折扣碼，並寄送到 ${email} 嗎？`))) return;
-      const r = await fetch(GAS_API_URL, {
-        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
-        body: JSON.stringify({ action: 'approve_showcase', submission_id: id })
-      }).then(x => x.json());
+      const r = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'approve_showcase', submission_id: id }) }).then(x => x.json());
       if (r.ok) { uiToast(`已寄出隨機折扣碼：${r.code}`); loadShowcase(); return; }
       uiToast(r.message || '發送失敗，請檢查 GAS 部署', 'error');
     };
-
-    window.deleteShowcase = async (id) => {
-      if (!(await uiConfirm('確定刪除此筆投稿？'))) return;
-      await supabase.from('showcase_submissions').delete().eq('id', id);
-      loadShowcase();
-    };
+    window.deleteShowcase = async (id) => { if (!(await uiConfirm('確定刪除此筆投稿？'))) return; await supabase.from('showcase_submissions').delete().eq('id', id); loadShowcase(); };
 
     async function loadCoupons() {
       const { data } = await supabase.from('discount_codes').select('*').order('created_at', { ascending: false });
-      document.getElementById('coupons-table').innerHTML = `
-        <table class="w-full text-left">
-          <thead class="bg-[#F2EBE1]">
-            <tr><th class="p-2">折扣碼</th><th class="p-2">類型</th><th class="p-2">折抵內容</th><th class="p-2">低消</th><th class="p-2">綁定信箱</th><th class="p-2">啟用</th><th class="p-2">已用</th><th class="p-2">操作</th></tr>
-          </thead>
-          <tbody>
-            ${(data||[]).map(c => {
-              const isPct = c.discount_type === 'percent';
-              const valText = isPct ? `${c.discount_amount < 1 ? Math.round(c.discount_amount * 100) : c.discount_amount}% OFF (打折)` : `折 NT$${c.discount_amount}`;
-              return `<tr class="border-b">
-                <td class="p-2 font-mono font-bold">${esc(String(c.code || '').toUpperCase())}</td>
-                <td class="p-2">${isPct ? '比例折扣' : '固定金額'}</td>
-                <td class="p-2 font-bold text-[#8B5E3C]">${valText}</td>
-                <td class="p-2">NT$${c.min_spend}</td>
-                <td class="p-2">${esc(c.bound_email || '不限')}</td>
-                <td class="p-2"><input type="checkbox" ${c.is_active!==false?'checked':''} onchange="supabase.from('discount_codes').update({is_active:this.checked}).eq('id','${c.id}')"/></td>
-                <td class="p-2">${esc(c.used_order_no || '未使用')}</td>
-                <td class="p-2"><button onclick="delCoupon('${c.id}')" class="text-red-700 underline">刪除</button></td>
-              </tr>`;
-            }).join('')}
-          </tbody>
-        </table>`;
+      document.getElementById('coupons-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">折扣碼</th><th class="p-2">類型</th><th class="p-2">折抵內容</th><th class="p-2">低消</th><th class="p-2">綁定信箱</th><th class="p-2">啟用</th><th class="p-2">已用</th><th class="p-2">操作</th></tr></thead><tbody>${(data||[]).map(c=>{
+        const isPct = c.discount_type === 'percent';
+        const valText = isPct ? `${c.discount_amount < 1 ? Math.round(c.discount_amount * 100) : c.discount_amount}% OFF (打折)` : `折 NT$${c.discount_amount}`;
+        return `<tr class="border-b"><td class="p-2 font-mono font-bold">${esc(String(c.code||'').toUpperCase())}</td><td class="p-2">${isPct?'比例折扣':'固定金額'}</td><td class="p-2 font-bold text-[#8B5E3C]">${valText}</td><td class="p-2">NT$${c.min_spend}</td><td class="p-2">${esc(c.bound_email||'不限')}</td><td class="p-2"><input type="checkbox" ${c.is_active!==false?'checked':''} onchange="supabase.from('discount_codes').update({is_active:this.checked}).eq('id','${c.id}')"/></td><td class="p-2">${esc(c.used_order_no||'未使用')}</td><td class="p-2"><button onclick="delCoupon('${c.id}')" class="text-red-700 underline">刪除</button></td></tr>`;
+      }).join('')}</tbody></table>`;
     }
-
     window.addCoupon = async () => {
       const { value: formValues } = await Swal.fire({
         title: '新增折扣碼',
-        html: `
-          <div style="text-align:left;font-size:12px;display:flex;flex-direction:column;gap:8px;">
-            <label><b>折扣碼（固定英文大寫，留空自動隨機）</b></label>
-            <input id="sw-code" class="swal2-input" style="margin:0;text-transform:uppercase;" placeholder="例如：SIBYL100" value="${genRandomCode()}" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" />
-            <label><b>折扣類型</b></label>
-            <select id="sw-type" class="swal2-input" style="margin:0;">
-              <option value="fixed">固定金額折抵 (NT$)</option>
-              <option value="percent">比例折扣 (% OFF，例如 10 代表 9 折)</option>
-            </select>
-            <label><b>數值</b></label>
-            <input id="sw-val" type="number" class="swal2-input" style="margin:0;" value="100" />
-            <label><b>最低消費 (NT$)</b></label>
-            <input id="sw-min" type="number" class="swal2-input" style="margin:0;" value="399" />
-            <label><b>綁定信箱（選填，留空不限）</b></label>
-            <input id="sw-email" type="email" class="swal2-input" style="margin:0;" placeholder="example@gmail.com" />
-          </div>`,
-        focusConfirm: false,
-        showCancelButton: true,
-        confirmButtonText: '建立折扣碼',
-        cancelButtonText: '取消',
-        preConfirm: () => {
-          const rawCode = document.getElementById('sw-code').value.trim().toUpperCase();
-          return {
-            code: rawCode || genRandomCode(),
-            discount_type: document.getElementById('sw-type').value,
-            discount_amount: Number(document.getElementById('sw-val').value || 0),
-            min_spend: Number(document.getElementById('sw-min').value || 0),
-            bound_email: document.getElementById('sw-email').value.trim().toLowerCase()
-          };
-        }
+        html: `<div style="text-align:left;font-size:12px;display:flex;flex-direction:column;gap:8px;"><label><b>折扣碼（固定英文大寫，留空自動隨機）</b></label><input id="sw-code" class="swal2-input" style="margin:0;text-transform:uppercase;" placeholder="例如：SIBYL100" value="${genRandomCode()}" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" /><label><b>折扣類型</b></label><select id="sw-type" class="swal2-input" style="margin:0;"><option value="fixed">固定金額折抵 (NT$)</option><option value="percent">比例折扣 (% OFF，例如 10 代表 9 折)</option></select><label><b>數值</b></label><input id="sw-val" type="number" class="swal2-input" style="margin:0;" value="100" /><label><b>最低消費 (NT$)</b></label><input id="sw-min" type="number" class="swal2-input" style="margin:0;" value="399" /><label><b>綁定信箱（選填，留空不限）</b></label><input id="sw-email" type="email" class="swal2-input" style="margin:0;" placeholder="example@gmail.com" /></div>`,
+        focusConfirm: false, showCancelButton: true, confirmButtonText: '建立折扣碼', cancelButtonText: '取消',
+        preConfirm: () => ({ code: document.getElementById('sw-code').value.trim().toUpperCase() || genRandomCode(), discount_type: document.getElementById('sw-type').value, discount_amount: Number(document.getElementById('sw-val').value || 0), min_spend: Number(document.getElementById('sw-min').value || 0), bound_email: document.getElementById('sw-email').value.trim().toLowerCase() })
       });
       if (!formValues) return;
       const { error } = await supabase.from('discount_codes').insert({ ...formValues, single_use: true, is_active: true });
       if (error) return uiToast('建立失敗：' + error.message, 'error');
-      uiToast(`已建立：${formValues.code}`);
-      loadCoupons();
+      uiToast(`已建立：${formValues.code}`); loadCoupons();
     };
     window.delCoupon = async (id) => { if (!(await uiConfirm('確定刪除此折扣碼？'))) return; await supabase.from('discount_codes').delete().eq('id', id); loadCoupons(); };
 
@@ -750,7 +657,7 @@
         if (!old) return row;
         return {
           ...row,
-          cover_url: row.cover_url || old.cover_url, // CSV 空白時永遠保留原圖
+          cover_url: row.cover_url || old.cover_url,
           ...(ov ? {} : {
             visibility_status: old.visibility_status,
             limited_free_enabled: old.limited_free_enabled,
