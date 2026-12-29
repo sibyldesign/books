@@ -20,22 +20,6 @@
       --err: #9B3B2E;
     }
     * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-
-/* 徹底移除瀏覽器自動填入（Autofill）的淡藍色背景與聚焦藍框 */
-input:-webkit-autofill,
-input:-webkit-autofill:hover,
-input:-webkit-autofill:focus,
-textarea:-webkit-autofill,
-select:-webkit-autofill {
-  -webkit-box-shadow: 0 0 0 1000px #FFFBF5 inset !important;
-  -webkit-text-fill-color: #3D2E1E !important;
-  transition: background-color 5000s ease-in-out 0s;
-}
-.input:focus, input:focus, textarea:focus, select:focus {
-  outline: none !important;
-  border-color: #D9B380 !important;
-  box-shadow: 0 0 0 3px rgba(217, 179, 128, 0.28) !important;
-}
     html { scroll-behavior: smooth; }
     body {
       margin: 0; padding: 0; background: var(--bg); color: var(--ink);
@@ -44,6 +28,18 @@ select:-webkit-autofill {
       -webkit-font-smoothing: antialiased;
     }
     input[type="checkbox"], input[type="radio"] { accent-color: #8B5E3C; width: 17px; height: 17px; cursor: pointer; }
+    /* 徹底移除瀏覽器自動填入與聚焦藍框 */
+    input:-webkit-autofill, input:-webkit-autofill:hover, input:-webkit-autofill:focus,
+    textarea:-webkit-autofill, select:-webkit-autofill {
+      -webkit-box-shadow: 0 0 0 1000px #FFFBF5 inset !important;
+      -webkit-text-fill-color: #3D2E1E !important;
+      transition: background-color 5000s ease-in-out 0s;
+    }
+    .input:focus, input:focus, textarea:focus, select:focus {
+      outline: none !important;
+      border-color: #D9B380 !important;
+      box-shadow: 0 0 0 3px rgba(217, 179, 128, 0.28) !important;
+    }
     a { color: inherit; text-decoration: none; }
     button { font-family: inherit; cursor: pointer; border: none; background: none; color: inherit; }
     .wrap { max-width: 720px; margin: 0 auto; padding: 0 20px; }
@@ -68,7 +64,7 @@ select:-webkit-autofill {
     }
     .brand-name { font-weight: 800; font-size: 15px; display: block; line-height: 1.2; }
     .brand-sub { font-size: 9.5px; color: var(--muted); letter-spacing: .1em; display: block; }
-    .nav-actions { display: flex; align-items: center; gap: 11px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
+    .nav-actions { display: flex; align-items: center; gap: 10px; font-size: 13px; font-weight: 700; color: var(--ink-2); }
     .nav-cart {
       display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px;
       background: linear-gradient(135deg, var(--accent), var(--ink)); color: #FFFDF8; font-size: 12.5px;
@@ -171,15 +167,16 @@ select:-webkit-autofill {
     .step-item .num { display: inline-flex; width: 30px; height: 30px; border-radius: 50%; background: var(--ink); color: var(--surface); font-size: 13px; font-weight: 800; align-items: center; justify-content: center; margin-bottom: 8px; }
     .diff-box { background: var(--bg); padding: 16px 18px; border-radius: 14px; font-size: 14px; color: var(--ink-2); border: 1px solid var(--line); }
 
-    /* 目錄品牌卡＋置中可滑分類列 */
+    /* 目錄品牌卡＋置中可滑頂部固定分類列 */
     .catalog-brand-card {
       background: linear-gradient(135deg, #FFFBF5 0%, #EFE6D8 100%);
       border: 1px solid var(--line); border-radius: 24px;
       padding: 26px 20px; margin: 20px 0 14px; text-align: center; box-shadow: var(--shadow);
     }
     .filter-bar {
-      position: sticky; top: 55px; z-index: 40;
-      background: rgba(245,239,230,.95); backdrop-filter: blur(8px);
+      position: sticky; top: 56px; z-index: 45;
+      background: rgba(245,239,230,.96); backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
       padding: 12px 20px; margin: 0 -20px; border-bottom: 1px solid var(--line);
       display: flex; gap: 8px; overflow-x: auto; scrollbar-width: none;
       justify-content: safe center;
@@ -218,7 +215,6 @@ select:-webkit-autofill {
     .md-content ul li::before { content: ""; position: absolute; left: 4px; top: 11px; width: 7px; height: 7px; border-radius: 50%; background: var(--accent2); }
 
     .input { width: 100%; padding: 12px 15px; border-radius: var(--radius-s); border: 1.5px solid var(--line); background: var(--surface); font-size: 15px; color: var(--ink); outline: none; font-family: inherit; }
-    .input:focus { border-color: var(--gold); }
     .err-msg { color: var(--err); font-size: 13px; margin: 6px 0 0; }
 
     .faq-list { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); box-shadow: var(--shadow); overflow: hidden; }
@@ -231,6 +227,19 @@ select:-webkit-autofill {
 
     .sticky-buy { position: fixed; left: 0; right: 0; bottom: 0; z-index: 60; background: rgba(255,251,245,.96); backdrop-filter: blur(12px); border-top: 1px solid var(--line); padding: 10px 20px calc(10px + env(safe-area-inset-bottom)); }
     .sticky-buy-inner { max-width: 720px; margin: 0 auto; min-height: 52px; display: flex; align-items: center; justify-content: space-between; gap: 14px; }
+
+    /* 右下角透明白色回到頂部按鈕 */
+    #back-to-top {
+      position: fixed; right: 18px; bottom: 92px; z-index: 70;
+      width: 44px; height: 44px; border-radius: 50%;
+      background: rgba(255, 255, 255, 0.78); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+      border: 1px solid rgba(139, 111, 71, 0.25); box-shadow: 0 6px 18px rgba(91, 62, 38, 0.14);
+      color: var(--ink); font-size: 16px;
+      display: flex; align-items: center; justify-content: center;
+      opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .2s ease;
+    }
+    #back-to-top.show { opacity: 1; pointer-events: auto; }
+    #back-to-top:active { transform: scale(.92); }
 
     footer { background: var(--ink); color: var(--bg); padding: 40px 20px 32px; text-align: center; margin-top: 48px; }
     footer .footer-links { display: flex; flex-wrap: wrap; justify-content: center; gap: 16px; font-size: 12.5px; margin: 12px 0; opacity: .88; }
@@ -281,7 +290,7 @@ select:-webkit-autofill {
         </div>
         <div class="wrap" style="position:relative;z-index:2;">
           <div class="status-chip"><span style="width:7px;height:7px;border-radius:50%;background:var(--accent);display:inline-block;"></span>Sibyl x Muse 工具書，貼上就能用</div>
-          <h1 class="hero-title">不是你不會用 AI，<br />是沒人把方法整理成<br>你<span class="accent-mark">照著做就好</span>的懶人包</h1>
+          <h1 class="hero-title">不是你不會用 AI，<br />是沒人把方法整理成你<span class="accent-mark">照著做就好</span>的懶人包</h1>
           <p class="hero-sub">我把試錯完的方法打包成文字，你貼給自己的 Muse，它就照我的方法幫你工作。不是程式、不用安裝、不會讀個資、不會連你的帳號，附步驟教學。</p>
           <div class="mobile-stickers">
             <div class="sticker"><span class="dot"></span>貼上就能用</div>
@@ -299,6 +308,11 @@ select:-webkit-autofill {
             <button class="btn-gold" onclick="openCatalogFilter('FREE')"><i class="fa-solid fa-gift"></i> 先拿免費資源</button>
           </div>
         </div>
+      </div>
+
+      <!-- 3 題測驗區塊（純前端、不收個資） -->
+      <div class="wrap" style="padding-top:32px;">
+        <div id="quiz-box" class="card" style="padding:26px 22px;"></div>
       </div>
 
       <div class="wrap">
@@ -355,7 +369,7 @@ select:-webkit-autofill {
 
     <!-- 3. 單本介紹頁 -->
     <section id="page-detail" class="hidden wrap fade-up" style="padding-top:24px;padding-bottom:110px;">
-      <button onclick="navigate('catalog')" style="font-size:14px;font-weight:700;color:var(--muted);margin-bottom:14px;">← 回工具書目錄</button>
+      <button onclick="backToCatalog()" style="font-size:14px;font-weight:700;color:var(--muted);margin-bottom:14px;">← 回工具書目錄</button>
       <div id="detail-body"></div>
     </section>
 
@@ -380,7 +394,7 @@ select:-webkit-autofill {
       </div>
     </section>
 
-    <!-- 6. 許願區（新增：可下拉選工具或不選） -->
+    <!-- 6. 許願區 -->
     <section id="page-wish" class="hidden wrap fade-up" style="padding:30px 20px;">
       <div class="section-head">
         <h2>工具書許願區</h2>
@@ -389,9 +403,7 @@ select:-webkit-autofill {
       <form id="wish-form" class="card" style="padding:24px;display:flex;flex-direction:column;gap:14px;">
         <div>
           <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">對應工具書（選填，可不選）</label>
-          <select id="wish-book" class="input">
-            <option value="">不指定／想許願全新主題</option>
-          </select>
+          <select id="wish-book" class="input"><option value="">不指定／想許願全新主題</option></select>
         </div>
         <div>
           <label style="font-size:13px;font-weight:700;display:block;margin-bottom:6px;">許願內容 *</label>
@@ -437,6 +449,10 @@ select:-webkit-autofill {
 
   <div id="sticky-buy" class="sticky-buy hidden"></div>
 
+  <button id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" aria-label="回到頂部">
+    <i class="fa-solid fa-arrow-up"></i>
+  </button>
+
   <footer>
     <div style="font-size:13px;opacity:.85;margin-bottom:8px;">Sibyl x Muse 工具書，貼上就能用</div>
     <div style="font-size:16px;font-weight:800;letter-spacing:.08em;">Sibyl Design</div>
@@ -455,7 +471,6 @@ select:-webkit-autofill {
   <script type="module">
     import { createClient } from 'https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/+esm';
 
-    // ↓↓↓ 填入你部署好的 SibylBooksGAS Web App /exec 網址 ↓↓↓
     const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbyGuro-q3PmbRwiBSl4vbnS_7BiuYecaH3Ej3Z01J0AXvIDWIuvxsjHwDBNbqRgpYOBmw/exec';
     const SUPABASE_URL = 'https://tzqpfnrpnfzzubofoqlt.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cXBmbnJwbmZ6enVib2ZvcWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODQ5ODYsImV4cCI6MjEwODE2MDk4Nn0.B-ub7DCpzF3b2gjpTrM9jdW0SLOqRPillZTmoXPuNgk';
@@ -478,6 +493,7 @@ select:-webkit-autofill {
     ];
     let books = [];
     let activeCat = 'ALL';
+    let lastCatalogScrollY = 0;
     let cartSlugs = JSON.parse(localStorage.getItem('sibyl_books_cart_slugs') || '[]');
     let countdownTimer = null;
 
@@ -485,6 +501,16 @@ select:-webkit-autofill {
     const safeHttps = (u) => { const s = String(u || '').trim(); return /^https:\/\//i.test(s) ? s : ''; };
     const md = (text) => text ? DOMPurify.sanitize(marked.parse(String(text))) : '';
     const isSystemBook = (b) => String(b.category || '').toUpperCase().includes('SYSTEM');
+
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('back-to-top');
+      if (btn) btn.classList.toggle('show', window.scrollY > 360);
+    });
+
+    window.backToCatalog = () => {
+      navigate('catalog');
+      setTimeout(() => window.scrollTo({ top: lastCatalogScrollY, behavior: 'instant' }), 20);
+    };
 
     window.loadBooks = async () => {
       document.getElementById('catalog-error').classList.add('hidden');
@@ -497,16 +523,13 @@ select:-webkit-autofill {
       const { data, error } = await supabase.from('books_public').select(PUBLIC_COLS).order('sort_weight', { ascending: true });
       if (error) { grid.innerHTML = ''; document.getElementById('catalog-error').classList.remove('hidden'); return; }
       books = data || [];
-      renderFilters(); renderCatalog(); fillDropdowns(); updateCartUI(false); startCountdowns(); handleHashAnchor();
+      renderFilters(); renderCatalog(); fillDropdowns(); updateCartUI(false); startCountdowns(); handleHashAnchor(); initQuiz();
     };
 
     function fillDropdowns() {
       const pub = books.filter(b => b.visibility_status === 'published');
-      const scOpts = pub.filter(b => !isSystemBook(b)).map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('');
-      document.getElementById('sc-book').innerHTML = scOpts;
-      document.getElementById('wish-book').innerHTML =
-        `<option value="">不指定／想許願全新主題</option>` +
-        pub.map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('');
+      document.getElementById('sc-book').innerHTML = pub.filter(b => !isSystemBook(b)).map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('');
+      document.getElementById('wish-book').innerHTML = `<option value="">不指定／想許願全新主題</option>` + pub.map(b => `<option value="${esc(b.slug)}">${esc(b.title)}</option>`).join('');
     }
 
     function renderFilters() {
@@ -557,20 +580,33 @@ select:-webkit-autofill {
     window.copyDm = (t, s) => { navigator.clipboard.writeText(`${t}｜${s}`); alert(`已複製：「${t}｜${s}」`); };
 
     window.openDetail = (slug) => {
+      if (!document.getElementById('page-catalog').classList.contains('hidden')) lastCatalogScrollY = window.scrollY;
       const b = books.find(x => x.slug === slug);
       if (!b) { navigate('notfound'); return; }
       const sys = isSystemBook(b), isFree = b.is_free || b.is_limited_free_active, cover = safeHttps(b.cover_url);
       const relList = Array.isArray(b.related_slugs) ? b.related_slugs.map(s => books.find(x => x.slug === s)).filter(Boolean) : [];
-      const faqHtml = String(b.faq_text || '').split(/\n(?=Q:|問：|### )/i).filter(s => s.trim()).map(p => {
-        const lines = p.trim().split('\n');
-        return `<details open><summary>${esc(lines[0].replace(/^(Q:|問：|### )/i,'').trim())}</summary><div class="faq-body md-content">${md(lines.slice(1).join('\n').trim())}</div></details>`;
-      }).join('');
+
+      // FAQ 逐題解析（移除 ## 常見問題，精準切開 Q: / A:）
+      const cleanFaq = String(b.faq_text || '').replace(/^##\s*常見問題\s*/i, '').trim();
+      const faqItems = [];
+      const regex = /(?:Q\s*[:：]|問\s*[:：])\s*([\s\S]*?)(?=(?:Q\s*[:：]|問\s*[:：])|$)/gi;
+      let m;
+      while ((m = regex.exec(cleanFaq)) !== null) {
+        const block = m[1].trim();
+        const splitA = block.split(/(?:A\s*[:：]|答\s*[:：])/i);
+        const q = (splitA[0] || '').trim();
+        const a = (splitA.slice(1).join('A：') || '').trim();
+        if (q) faqItems.push({ q, a });
+      }
+      const faqHtml = faqItems.map(it =>
+        `<details open><summary>${esc(it.q)}</summary><div class="faq-body md-content">${md(it.a)}</div></details>`
+      ).join('');
 
       document.getElementById('detail-body').innerHTML = `
         <div style="display:flex;flex-direction:column;gap:16px;">
+          ${cover ? `<img src="${esc(cover)}" alt="${esc(b.title)}" style="width:100%;border-radius:var(--radius);border:1px solid var(--line);" />` : ''}
           <div style="font-size:12px;color:var(--muted);">Sibyl x Muse 工具書，貼上就能用</div>
           <h1 style="font-size:28px;font-weight:800;margin:0;line-height:1.3;">${esc(b.title)}</h1>
-          ${cover ? `<img src="${esc(cover)}" alt="${esc(b.title)}" style="width:100%;border-radius:var(--radius);border:1px solid var(--line);" />` : ''}
           <div class="card" style="padding:22px;">
             <div class="md-content">${md(b.pain_point)}</div><div class="md-content">${md(b.deliverables)}</div>
             <div class="md-content">${md(b.fit_for)}</div><div class="md-content">${md(b.not_fit_for)}</div>
@@ -593,7 +629,6 @@ select:-webkit-autofill {
       fcForm?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('fc-btn'), msg = document.getElementById('fc-msg');
-        if (GAS_API_URL.includes('YOUR_BOOKS')) { msg.textContent = '請先在程式碼填入 GAS_API_URL。'; return; }
         btn.disabled = true;
         try {
           const j = await fetch(GAS_API_URL, {
@@ -647,31 +682,26 @@ select:-webkit-autofill {
             </div>
             <p id="co-coupon-msg" style="font-size:12.5px;margin:5px 0 0;color:var(--accent);"></p>
           </div>
-          <div style="background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:12.5px;color:var(--ink-2);line-height:1.7;max-height:180px;overflow-y:auto;">
-  <div style="font-weight:800;color:var(--ink);margin-bottom:6px;">數位商品購買須知、授權聲明與隱私權保護</div>
-  <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
-    <li><strong>第三方金流與電子發票：</strong>本服務全面透過 PAYUNi（統一金流）官方加密平台進行單次交易（無自動續約扣款）。付款完成後系統將自動開立電子發票並寄發至您填寫的信箱。PAYUNi 是統一企業集團旗下統一數網股份有限公司的第三方支付品牌。</li>
-    <li><strong>數位商品交付與消保法說明：</strong>本商品屬「非以有形媒介提供之數位內容或一經提供即為完成之線上服務」。付款完成後自動寄送下載連結至您的購買信箱，依消保法第 19 條規定一經寄出即完成履約，不適用 7 日猶豫期退費。</li>
-    <li><strong>補寄與更新通知：</strong>單次買斷制，一人一份，請勿轉傳或轉賣。未收到請先檢查垃圾信匣或聯繫官方 LINE（@480kqjoj）。有更新會由系統發信提醒。</li>
-    <li><strong>資料處理與隱私保護：</strong>您的姓名與信箱僅用於本次訂單、電子發票、寄送工具書與更新通知，不出售、不未經同意用於行銷。資料經由本設計所系統與 PAYUNi 加密處理。</li>
-    <li><strong>資安事件通知與責任分工：</strong>若發生可能影響您訂單資料的資安事件，將於知悉後 72 小時內通知。工具書不保證流量、曝光或收入；使用與發布內容由買家自行負責。</li>
-  </ol>
-</div>
-
-<label style="font-size:13px;display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
-  <input id="co-agree" type="checkbox" required style="margin-top:3px;" />
-  <span>我已閱讀並同意上述購買須知、授權聲明與隱私權保護（了解數位商品寄出後不退費）</span>
-</label>
+          <div style="background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:12.5px;color:var(--ink-2);line-height:1.7;max-height:185px;overflow-y:auto;">
+            <div style="font-weight:800;color:var(--ink);margin-bottom:6px;">數位商品購買須知、授權聲明與隱私權保護</div>
+            <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+              <li><strong>第三方金流與電子發票：</strong>本服務全面透過 PAYUNi（統一金流）官方加密平台進行單次交易（無自動續約扣款）。付款完成後系統將自動開立電子發票並寄發至您填寫的信箱。</li>
+              <li><strong>工具書售出不退：</strong>本商品屬於「非以有形媒介提供之數位內容或一經提供即為完成之線上服務」。付款完成寄出連結即完成履約，依消保法第 19 條規定不適用 7 日猶豫期，<strong>售出後恕不退費、不提供試用</strong>；下單前請先確認頁面說明與適用對象。</li>
+              <li><strong>補寄與更新通知：</strong>單次買斷制，一人一份，請勿轉傳或轉賣。未收到信件請先檢查垃圾信匣，或聯繫官方 LINE（@480kqjoj）補寄。有更新會由系統發信提醒。</li>
+              <li><strong>資料處理與隱私保護：</strong>您的姓名與信箱僅用於本次訂單、電子發票、寄送工具書與更新通知，不出售、不未經同意用於行銷。資料經由本設計所系統與 PAYUNi 加密處理。</li>
+            </ol>
+          </div>
+          <label style="font-size:13px;display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
+            <input id="co-agree" type="checkbox" required style="margin-top:3px;" />
+            <span>我已閱讀並同意上述須知，並了解<strong>工具書為數位商品，售出不退</strong></span>
+          </label>
           <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:10px;">
-  <i class="fa-solid fa-credit-card" style="color:var(--accent);font-size:15px;"></i>
-  <span>付款方式：<strong>提供信用卡一次付清及 ATM 虛擬帳號轉帳付款</strong></span>
-</div>
-          
+            <i class="fa-solid fa-credit-card" style="color:var(--accent);font-size:15px;"></i>
+            <span>付款方式：<strong>提供信用卡一次付清及 ATM 虛擬帳號轉帳付款</strong></span>
+          </div>
           <button id="co-btn" type="submit" class="btn-primary">前往 PAYUNi 統一金流付款</button>
+          <p style="font-size:12px;color:var(--muted);text-align:center;margin:2px 0 0;">付款在統一金流 PAYUNi 頁面完成，本站不儲存您的信用卡資料。</p>
           <p id="co-msg" class="err-msg" style="text-align:center;"></p>
-          <p style="font-size:12px;color:var(--muted);text-align:center;margin:2px 0 0;">
-  付款在統一金流 PAYUNi 頁面完成，本站不儲存您的信用卡資料。
-</p>
         </form>`;
 
       document.getElementById('co-apply-btn')?.addEventListener('click', async () => {
@@ -679,7 +709,6 @@ select:-webkit-autofill {
         const email = document.getElementById('co-email').value.trim();
         const cMsg = document.getElementById('co-coupon-msg');
         if (!code) { cMsg.textContent = '請先輸入折扣碼'; return; }
-        if (GAS_API_URL.includes('YOUR_BOOKS')) { cMsg.textContent = '尚未設定 GAS_API_URL'; return; }
         cMsg.textContent = '驗證折扣碼中…';
         try {
           const res = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'preview_checkout', slugs: cartSlugs, coupon_code: code, email }) }).then(r => r.json());
@@ -694,7 +723,6 @@ select:-webkit-autofill {
       document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('co-btn'), msg = document.getElementById('co-msg');
-        if (GAS_API_URL.includes('YOUR_BOOKS')) { msg.textContent = '請先在程式碼填入 GAS_API_URL。'; return; }
         btn.disabled = true; msg.style.color = 'var(--muted)'; msg.textContent = '正在核對金額並建立付款表單…';
         try {
           const ord = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'create_order', slugs: cartSlugs, buyer_name: document.getElementById('co-name').value.trim(), email: document.getElementById('co-email').value.trim(), coupon_code: document.getElementById('co-coupon').value.trim() }) }).then(r => r.json());
@@ -702,7 +730,22 @@ select:-webkit-autofill {
           if (ord.gateway && ord.gateway.url) {
             const pf = document.createElement('form'); pf.method = 'POST'; pf.action = ord.gateway.url; pf.style.display = 'none';
             ['MerID','Version','EncryptInfo','HashInfo'].forEach(k => { const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = ord.gateway[k]; pf.appendChild(i); });
-            document.body.appendChild(pf); pf.submit(); return;
+            document.body.appendChild(pf);
+            if (ord.gateway && ord.gateway.url) {
+  // 清空購物車與本機紀錄，避免結帳完回來還殘留
+  cartSlugs = [];
+  localStorage.removeItem('sibyl_books_cart_slugs');
+  updateCartUI(false);
+
+  const pf = document.createElement('form');
+  pf.method = 'POST'; pf.action = ord.gateway.url; pf.style.display = 'none';
+  ['MerID','Version','EncryptInfo','HashInfo'].forEach(k => {
+    const i = document.createElement('input'); i.type = 'hidden'; i.name = k; i.value = ord.gateway[k]; pf.appendChild(i);
+  });
+  document.body.appendChild(pf); pf.submit();
+  return;
+}
+            pf.submit(); return;
           }
           msg.style.color = 'var(--err)'; msg.textContent = `訂單 ${ord.order_no} 已建立（NT$${ord.amount}），待後端 GAS 回傳 PAYUNi gateway 參數即可自動跳轉。`;
         } catch (err) { msg.style.color = 'var(--err)'; msg.textContent = '結帳連線失敗，請稍後再試。'; }
@@ -710,31 +753,22 @@ select:-webkit-autofill {
       });
     }
 
-    // 許願區送出
     document.getElementById('wish-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const btn = document.getElementById('wish-btn'), msg = document.getElementById('wish-msg');
-      const sel = document.getElementById('wish-book');
-      const book_slug = sel.value;
-      const book_title = book_slug ? sel.options[sel.selectedIndex].text : '不指定工具';
-      const content = document.getElementById('wish-content').value.trim();
-      const contact_email = document.getElementById('wish-email').value.trim();
-      if (!content) return;
-      btn.disabled = true;
+      const btn = document.getElementById('wish-btn'), msg = document.getElementById('wish-msg'), sel = document.getElementById('wish-book');
+      const book_slug = sel.value, book_title = book_slug ? sel.options[sel.selectedIndex].text : '不指定工具';
+      const content = document.getElementById('wish-content').value.trim(), contact_email = document.getElementById('wish-email').value.trim();
+      if (!content) return; btn.disabled = true;
       const { error } = await supabase.from('book_wishes').insert({ book_slug, book_title, content, contact_email });
       btn.disabled = false;
       if (error) { msg.style.color = 'var(--err)'; msg.textContent = '送出失敗，請稍後再試。'; return; }
-      msg.style.color = 'var(--accent)';
-      msg.textContent = '收到你的許願了！謝謝你提供想法。';
-      document.getElementById('wish-content').value = '';
-      document.getElementById('wish-email').value = '';
-      sel.value = '';
+      msg.style.color = 'var(--accent)'; msg.textContent = '收到你的許願了！謝謝你提供想法。';
+      document.getElementById('wish-content').value = ''; document.getElementById('wish-email').value = ''; sel.value = '';
     });
 
     document.getElementById('showcase-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('sc-btn'), msg = document.getElementById('sc-msg');
-      if (GAS_API_URL.includes('YOUR_BOOKS')) { msg.textContent = '請先填入 GAS_API_URL。'; return; }
       btn.disabled = true;
       try {
         const res = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'submit_showcase', email: document.getElementById('sc-email').value.trim(), book_slug: document.getElementById('sc-book').value, post_url: document.getElementById('sc-url').value.trim() }) }).then(r => r.json());
@@ -743,14 +777,84 @@ select:-webkit-autofill {
       finally { btn.disabled = false; }
     });
 
+    // 首頁 3 題工具書測驗
+    const QUIZ_QUESTIONS = [
+      { q: '你現在最像哪一種人？', opts: [{ k:'A',t:'開店／美業／寵美／一人店' },{ k:'B',t:'賣東西／帶貨／團媽／網拍電商' },{ k:'C',t:'專業人士／房仲／業務／顧問' },{ k:'D',t:'家長／媽媽' },{ k:'E',t:'上班／接案／老師／學生' },{ k:'F',t:'只想玩好玩的、生活變方便' }] },
+      { q: '你現在最卡的是哪一件事？', opts: [{ k:'A',t:'客人私訊喬時間、回訊息回不完' },{ k:'B',t:'有產品不會拍影片、不會寫文案、沒流量' },{ k:'C',t:'不敢露臉、不知道拍什麼題材' },{ k:'D',t:'小孩功課作文、學校通知、家庭大小事' },{ k:'E',t:'工作文件會議履歷、事情太多管不完' },{ k:'F',t:'照片賀卡漫畫占卜、想做點好玩的送人或自己用' }] },
+      { q: '你想怎麼開始？', opts: [{ k:'A',t:'先免費試一本看看' },{ k:'B',t:'199 內先買一本解決一件事' },{ k:'C',t:'399 到 499 買完整產線，省時間最重要' },{ k:'D',t:'我是開店的，想先了解 Sibyl 系統' }] }
+    ];
+    const QUIZ_MAP = {
+      'AA':{ main:'line-reply-pack',rel:['customer-reply','beauty-slot-fill'],free:'bio-rewrite',why:'幫你把重複私訊與喬時間的對話整理好，回覆更穩也更省時間' },
+      'AB':{ main:'pro-shortvideo',rel:['beauty-slot-fill','product-photo-ad'],free:'bio-rewrite',why:'先幫你打通拍攝與文案流程，不用每天卡在想題材' },
+      'AC':{ main:'pro-shortvideo',rel:['pro-pack-beauty','content-repurpose'],free:'bio-rewrite',why:'不露臉也能照步驟整理素材、產出穩定內容' },
+      'BB':{ main:'shopee-shorts',rel:['reels-editing','threads-sales'],free:'photo-comic-free',why:'把商品腳本、短影音剪輯與發文節奏拆成照著做的步驟' },
+      'BA':{ main:'seller-draft',rel:['post-product-index','customer-reply'],free:'bio-rewrite',why:'買家常問的問題先建好草稿，少打重複字也少漏單' },
+      'BC':{ main:'threads-sales',rel:['post-product-index','fashion-tryon-video'],free:'newyear-card-free',why:'不露臉也能透過文字與圖卡把商品說清楚' },
+      'CC':{ main:'pro-shortvideo',rel:['pro-pack-realty','pro-pack-sales'],free:'bio-rewrite',why:'專為專業服務整理的題材與表達架構，不用硬上鏡' },
+      'CB':{ main:'pro-patrol',rel:['lead-quiz','content-repurpose'],free:'bio-rewrite',why:'從日常內容整理出發，建立穩定互動的輸出習慣' },
+      'CE':{ main:'solo-company',rel:['rules-memory','sidechat-workflow'],free:'bio-rewrite',why:'把雜事、規則與工作流程分開整理，減少來回重工' },
+      'DD':{ main:'kids-essay-paid',rel:['kids-review-quest','parent-notice'],free:'kids-essay-free',why:'針對家長最耗時的作文引導、複習與學校通知直接拆解' },
+      'DF':{ main:'family-photo-merge',rel:['mom-daily','photo-organize'],free:'photo-comic-free',why:'把日常照片變好玩、更好整理，也能做出紀念感成品' },
+      'EE':{ main:'meeting-notes',rel:['teaching-slides','video-study-notes'],free:'bio-rewrite',why:'會議重點、簡報與學習筆記照步驟整理，少花時間重寫' },
+      'EB':{ main:'content-repurpose',rel:['ebook-course','share-pack-teach'],free:'bio-rewrite',why:'一份素材拆成多種格式，省下重複發想的時間' },
+      'FF':{ main:'photo-comic-paid',rel:['newyear-card-paid','fortune-draw'],free:'photo-comic-free',why:'好玩好上手的創作懶人包，做完就能存圖或分享給朋友' },
+      'FE':{ main:'fridge-recipe',rel:['card-cashback','expense-photo-log'],free:'elder-phone-card-free',why:'從日常小事下手，讓備餐、記帳與生活整理更順手' }
+    };
+    const QUIZ_GROUPS = {
+      A:['line-reply-pack','customer-reply','beauty-slot-fill','seller-draft','solo-company'],
+      B:['shopee-shorts','reels-editing','threads-sales','fashion-tryon-video','product-photo-ad','post-product-index','pro-patrol','lead-quiz','ebook-course','content-repurpose'],
+      C:['pro-shortvideo','pro-pack-beauty','pro-pack-realty','pro-pack-sales','share-pack-teach'],
+      D:['kids-essay-paid','kids-review-quest','parent-notice','mom-daily','elder-phone-card-paid','lazy-recipe-carousel','disaster-prep','family-album','family-photo-merge'],
+      E:['meeting-notes','teaching-slides','video-study-notes','resume-interview','rules-memory','sidechat-workflow','ebook-highlight','event-poster-plan'],
+      F:['photo-comic-paid','newyear-card-paid','fortune-draw','fortune-reading','saved-places-trip','travel-planning','fridge-recipe','card-cashback','expense-photo-log','diary-mood','photo-organize'],
+      FREE:['kids-essay-free','photo-comic-free','newyear-card-free','elder-phone-card-free','bio-rewrite']
+    };
+    let qStep = 0, qAns = [];
+    const findPub = (s) => books.find(b => b.slug === s && b.visibility_status === 'published');
+    const pickFirst = (slugs, used, maxPrice = Infinity, onlyFree = false) => {
+      for (const s of slugs) {
+        if (used.has(s)) continue; const b = findPub(s); if (!b) continue;
+        if (onlyFree && !(b.is_free || String(b.category || '').toUpperCase().includes('FREE'))) continue;
+        if (!onlyFree && maxPrice < Infinity && Number(b.effective_price ?? b.price ?? 0) > maxPrice) continue;
+        return b;
+      }
+      return null;
+    };
+    window.initQuiz = () => { qStep = 0; qAns = []; renderQuiz(); };
+    window.quizPick = (k) => { qAns[qStep] = k; qStep++; renderQuiz(); };
+    window.quizBack = () => { if (qStep > 0) { qStep--; renderQuiz(); } };
+    function renderQuiz() {
+      const box = document.getElementById('quiz-box'); if (!box) return;
+      if (qStep < 3) {
+        const q = QUIZ_QUESTIONS[qStep], pct = Math.round(((qStep + 1) / 3) * 100);
+        box.innerHTML = `<div style="display:flex;justify-content:space-between;font-size:12.5px;color:var(--muted);margin-bottom:8px;"><span>3 題找到適合你的工具書</span><strong style="color:var(--accent);">第 ${qStep + 1} / 3 題</strong></div><div style="height:6px;background:var(--surface2);border-radius:999px;overflow:hidden;margin-bottom:18px;"><div style="height:100%;width:${pct}%;background:linear-gradient(90deg,var(--gold),var(--accent));transition:width .25s ease;"></div></div><h3 style="font-size:20px;font-weight:800;margin:0 0 16px;">${q.q}</h3><div style="display:flex;flex-direction:column;gap:10px;">${q.opts.map(o => `<button type="button" onclick="quizPick('${o.k}')" style="min-height:56px;padding:12px 18px;border-radius:16px;background:var(--bg);border:1.5px solid var(--line);text-align:left;font-size:15px;font-weight:700;color:var(--ink);display:flex;align-items:center;gap:12px;"><span style="width:26px;height:26px;border-radius:50%;background:var(--surface2);display:inline-flex;align-items:center;justify-content:center;font-size:12.5px;color:var(--accent);flex-shrink:0;">${o.k}</span><span>${o.t}</span></button>`).join('')}</div><div style="display:flex;justify-content:space-between;margin-top:16px;font-size:13px;">${qStep > 0 ? `<button type="button" onclick="quizBack()" style="color:var(--muted);font-weight:700;">← 上一題</button>` : '<span></span>'}<button type="button" onclick="navigate('catalog')" style="color:var(--accent);font-weight:700;">直接逛全部 →</button></div>`;
+        return;
+      }
+      const [a1, a2, a3] = qAns, cfg = QUIZ_MAP[a1 + a2] || { main:(QUIZ_GROUPS[a2]||[])[0], rel:(QUIZ_GROUPS[a2]||[]).slice(1,3), free:'bio-rewrite', why:'依你的需求挑出最適合起步的組合，照步驟貼上就能開始' };
+      const used = new Set();
+      let mainBook = a3 === 'D' ? books.find(b => b.visibility_status === 'published' && String(b.category || '').toUpperCase().includes('SYSTEM')) : a3 === 'A' ? pickFirst([cfg.free, ...QUIZ_GROUPS.FREE], used, Infinity, true) : a3 === 'B' ? pickFirst([cfg.main, ...cfg.rel, ...(QUIZ_GROUPS[a2]||[])], used, 199) : null;
+      if (!mainBook) mainBook = pickFirst([cfg.main, ...cfg.rel, ...(QUIZ_GROUPS[a2]||[]), ...QUIZ_GROUPS.FREE], used);
+      if (mainBook) used.add(mainBook.slug);
+      const relBooks = [], relPool = a3 === 'D' ? ['beauty-slot-fill','line-reply-pack',...(QUIZ_GROUPS[a2]||[])] : [...cfg.rel, ...(QUIZ_GROUPS[a2]||[])];
+      for (let i = 0; i < 2; i++) { const rb = pickFirst(relPool, used); if (rb) { relBooks.push(rb); used.add(rb.slug); } }
+      const freeBook = pickFirst([a3 === 'D' ? 'bio-rewrite' : cfg.free, ...QUIZ_GROUPS.FREE], used, Infinity, true);
+      const cardHtml = (b, label, big) => !b ? '' : `<div class="card" onclick="openDetail('${esc(b.slug)}')" style="cursor:pointer;padding:${big?'18px':'14px'};display:flex;gap:14px;align-items:center;border:1.5px solid ${big?'var(--gold)':'var(--line)'};">${safeHttps(b.cover_url)?`<img src="${esc(safeHttps(b.cover_url))}" style="width:${big?'92px':'68px'};height:${big?'70px':'54px'};object-fit:cover;border-radius:12px;flex-shrink:0;" />`:''}<div style="flex:1;min-width:0;"><div style="font-size:11px;font-weight:800;color:var(--accent);">${label}</div><div style="font-weight:800;font-size:${big?'16px':'14px'};line-height:1.35;">${esc(b.title)}</div><div style="font-size:12.5px;color:var(--muted);margin-top:2px;">${b.is_free?'免費':isSystemBook(b)?'私訊預約':`NT$${b.effective_price??b.price}`}</div></div></div>`;
+      box.innerHTML = `<div style="text-align:center;margin-bottom:16px;"><div style="font-size:12px;font-weight:800;color:var(--accent);">測驗結果</div><h3 style="font-size:20px;font-weight:800;margin:4px 0 6px;">這組最適合現在的你</h3><p style="font-size:13.5px;color:var(--ink-2);margin:0;">${cfg.why}</p></div><div style="display:flex;flex-direction:column;gap:10px;">${cardHtml(mainBook, a3==='A'?'先免費試一本':'主推工具書', true)}${relBooks.map(r=>cardHtml(r,'相關推薦',false)).join('')}${cardHtml(freeBook,'免費入口',false)}</div><div class="btn-row" style="margin-top:18px;"><button type="button" class="btn-soft" onclick="initQuiz()">重新測一次</button><button type="button" class="btn-primary" onclick="navigate('catalog')">直接逛全部</button></div><p style="text-align:center;font-size:11.5px;color:var(--muted);margin:14px 0 0;">Sibyl x Muse 工具書，貼上就能用</p>`;
+    }
+
     window.navigate = (page) => { ['home','catalog','detail','notfound','showcase','wish','cart'].forEach(p => document.getElementById(`page-${p}`).classList.toggle('hidden', p !== page)); if (page !== 'detail') document.getElementById('sticky-buy').classList.add('hidden'); };
     function handleHashAnchor() {
-      const slug = location.hash.replace('#', '').trim();
-      if (!slug) return;
+      const slug = location.hash.replace('#', '').trim(); if (!slug) return;
       navigate('catalog');
       setTimeout(() => { const el = document.getElementById(slug); if (el) { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); el.classList.add('card-highlight'); setTimeout(() => el.classList.remove('card-highlight'), 2500); } }, 200);
     }
     window.addEventListener('hashchange', handleHashAnchor);
+    // 若從 PAYUNi 完成付款導回，確保購物車已清空
+if (new URLSearchParams(location.search).get('paid') === '1') {
+  cartSlugs = [];
+  localStorage.removeItem('sibyl_books_cart_slugs');
+  history.replaceState(null, '', location.pathname);
+}
     loadBooks();
   </script>
 </body>
