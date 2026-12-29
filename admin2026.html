@@ -745,7 +745,20 @@
       const ov = document.getElementById('overwrite-status').checked;
       const { data: ex } = await supabase.from('books').select('slug,visibility_status,cover_url,limited_free_enabled,limited_free_start,limited_free_end');
       const map = new Map((ex||[]).map(x => [x.slug, x]));
-      const payload = parsedRows.map(row => { const old = map.get(row.slug); return (old && !ov) ? { ...row, visibility_status: old.visibility_status, cover_url: row.cover_url || old.cover_url, limited_free_enabled: old.limited_free_enabled, limited_free_start: old.limited_free_start, limited_free_end: old.limited_free_end } : row; });
+      const payload = parsedRows.map(row => {
+        const old = map.get(row.slug);
+        if (!old) return row;
+        return {
+          ...row,
+          cover_url: row.cover_url || old.cover_url, // CSV 空白時永遠保留原圖
+          ...(ov ? {} : {
+            visibility_status: old.visibility_status,
+            limited_free_enabled: old.limited_free_enabled,
+            limited_free_start: old.limited_free_start,
+            limited_free_end: old.limited_free_end
+          })
+        };
+      });
       const { error } = await supabase.from('books').upsert(payload, { onConflict: 'slug' });
       if (error) return uiToast('匯入失敗：' + error.message, 'error');
       uiToast(`成功匯入 ${payload.length} 本`); switchTab('books');
