@@ -2,7 +2,7 @@
 <html lang="zh-Hant">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Sibyl x Muse 工具書後台</title>
   <meta name="robots" content="noindex, nofollow" />
   <script src="https://cdn.tailwindcss.com"></script>
@@ -10,6 +10,7 @@
   <script src="https://cdn.jsdelivr.net/npm/marked@12.0.2/marked.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/dompurify@3.1.6/dist/purify.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root { --bg:#F7F1E8; --surface:#FFFDF8; --surface2:#EFE3D3; --ink:#3B2A20; --muted:#8A7461; --line:#E3D2BE; --accent:#8B5E3C; --gold:#D9B380; }
     body { background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
@@ -26,6 +27,39 @@
     .swal2-styled.swal2-confirm { background: linear-gradient(135deg,#8B5E3C,#3B2A20) !important; color: #FFFDF8 !important; border-radius: 999px !important; box-shadow: none !important; font-weight: 700 !important; }
     .swal2-styled.swal2-cancel { background: #EFE3D3 !important; color: #3B2A20 !important; border-radius: 999px !important; box-shadow: none !important; font-weight: 700 !important; }
     .swal2-input:focus, .swal2-textarea:focus, .swal2-styled:focus { box-shadow: 0 0 0 3px rgba(139,94,60,.25) !important; border-color: #8B5E3C !important; outline: none !important; }
+
+    /* 手機版後台分頁改到底部固定橫列（上滑隱藏） */
+    .admin-bottom-nav { display: none; }
+    @media (max-width: 767px) {
+      .desktop-tabs { display: none !important; }
+      body { padding-bottom: 86px !important; }
+      .admin-bottom-nav {
+        display: flex;
+        position: fixed;
+        left: 0; right: 0; bottom: 0;
+        z-index: 60;
+        background: rgba(255, 251, 245, 0.96);
+        backdrop-filter: blur(12px);
+        -webkit-backdrop-filter: blur(12px);
+        border-top: 1px solid var(--line);
+        box-shadow: 0 -6px 24px rgba(91, 62, 38, 0.08);
+        padding: 8px 10px calc(8px + env(safe-area-inset-bottom));
+        gap: 4px;
+        overflow-x: auto;
+        scrollbar-width: none;
+        transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
+      }
+      .admin-bottom-nav::-webkit-scrollbar { display: none; }
+      .admin-bottom-nav.nav-hidden { transform: translateY(115%); opacity: 0; pointer-events: none; }
+      .abn-item {
+        flex: 0 0 64px;
+        display: flex; flex-direction: column; align-items: center; justify-content: center;
+        gap: 3px; padding: 6px 2px; border-radius: 14px;
+        color: var(--muted); font-size: 10.5px; font-weight: 700; white-space: nowrap;
+      }
+      .abn-item i { font-size: 15px; }
+      .abn-item.active { color: var(--ink); background: var(--surface2); }
+    }
   </style>
 </head>
 <body class="min-h-screen p-4 md:p-6">
@@ -40,16 +74,21 @@
 
   <div id="app-view" class="hidden max-w-6xl mx-auto space-y-5">
     <header class="flex flex-wrap items-center justify-between gap-3 border-b border-[#E3D2BE] pb-4">
-      <div><h1 class="text-xl font-bold">Sibyl x Muse 工具書後台</h1><p class="text-xs text-[#8A7461]">目前登入：<span id="admin-email-label"></span></p></div>
+      <div>
+        <h1 class="text-xl font-bold">Sibyl x Muse 工具書後台</h1>
+        <p class="text-xs text-[#8A7461]">目前登入：<span id="admin-email-label"></span></p>
+      </div>
       <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
-        <button class="tab-btn active px-3.5 py-2 rounded-full border border-[#D2BFAA]" data-tab="books" onclick="switchTab('books')">工具書</button>
-        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="cats" onclick="switchTab('cats')">分類管理</button>
-        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="orders" onclick="switchTab('orders')">訂單＆發信中心</button>
-        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="wishes" onclick="switchTab('wishes')">許願池</button>
-        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="showcase" onclick="switchTab('showcase')">分享牆審核</button>
-        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="coupons" onclick="switchTab('coupons')">折扣碼</button>
-        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="audit" onclick="switchTab('audit')">操作紀錄</button>
-        <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="import" onclick="switchTab('import')">CSV 匯入 (v6)</button>
+        <div class="desktop-tabs flex flex-wrap items-center gap-2">
+          <button class="tab-btn active px-3.5 py-2 rounded-full border border-[#D2BFAA]" data-tab="books" onclick="switchTab('books')">工具書</button>
+          <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="cats" onclick="switchTab('cats')">分類管理</button>
+          <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="orders" onclick="switchTab('orders')">訂單＆發信中心</button>
+          <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="wishes" onclick="switchTab('wishes')">許願池</button>
+          <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="showcase" onclick="switchTab('showcase')">分享牆審核</button>
+          <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="coupons" onclick="switchTab('coupons')">折扣碼</button>
+          <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="audit" onclick="switchTab('audit')">操作紀錄</button>
+          <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="import" onclick="switchTab('import')">CSV 匯入 (v6)</button>
+        </div>
         <button onclick="refreshCurrentTab()" class="px-3.5 py-2 rounded-full bg-[#EFE3D3] border border-[#D2BFAA] text-[#3B2A20] hover:bg-[#D9B380] transition">↻ 重新整理</button>
         <button onclick="signOut()" class="px-3 py-2 text-[#8A7461] underline">登出</button>
       </div>
@@ -130,12 +169,24 @@
     </section>
 
     <section id="tab-showcase" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
-      <h2 class="font-bold text-sm">成品分享牆審核</h2>
+      <div class="flex flex-wrap justify-between items-center gap-2">
+        <div>
+          <h2 class="font-bold text-sm">成品分享牆審核</h2>
+          <p class="text-[11px] text-[#8A7461]">流程：先「核准上架」→ 再按「發送隨機折扣碼」（不審核是否買過工具）</p>
+        </div>
+        <button onclick="loadShowcase()" class="text-xs underline text-[#8A7461]">重新整理</button>
+      </div>
       <div id="showcase-table" class="overflow-x-auto text-xs"></div>
     </section>
 
     <section id="tab-coupons" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-4">
-      <div class="flex justify-between items-center"><h2 class="font-bold text-sm">折扣碼管理</h2><button onclick="addCoupon()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">＋ 新增折扣碼</button></div>
+      <div class="flex justify-between items-center">
+        <div>
+          <h2 class="font-bold text-sm">折扣碼管理</h2>
+          <p class="text-[11px] text-[#8A7461]">固定英文大寫；支援「固定金額」或「比例折扣（如 0.9＝9 折）」</p>
+        </div>
+        <button onclick="addCoupon()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">＋ 新增折扣碼</button>
+      </div>
       <div id="coupons-table" class="overflow-x-auto text-xs"></div>
     </section>
 
@@ -155,6 +206,18 @@
       <div id="import-report" class="text-xs space-y-2"></div>
     </section>
   </div>
+
+  <!-- 手機版底部固定分頁橫列（上滑隱藏） -->
+  <nav id="admin-bottom-nav" class="admin-bottom-nav" aria-label="後台手機導覽">
+    <button class="abn-item active" data-tab="books" onclick="switchTab('books')"><i class="fa-solid fa-book"></i><span>工具書</span></button>
+    <button class="abn-item" data-tab="cats" onclick="switchTab('cats')"><i class="fa-solid fa-tags"></i><span>分類</span></button>
+    <button class="abn-item" data-tab="orders" onclick="switchTab('orders')"><i class="fa-solid fa-receipt"></i><span>訂單信</span></button>
+    <button class="abn-item" data-tab="wishes" onclick="switchTab('wishes')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>許願</span></button>
+    <button class="abn-item" data-tab="showcase" onclick="switchTab('showcase')"><i class="fa-solid fa-photo-film"></i><span>分享牆</span></button>
+    <button class="abn-item" data-tab="coupons" onclick="switchTab('coupons')"><i class="fa-solid fa-ticket"></i><span>折扣碼</span></button>
+    <button class="abn-item" data-tab="audit" onclick="switchTab('audit')"><i class="fa-solid fa-clock-rotate-left"></i><span>紀錄</span></button>
+    <button class="abn-item" data-tab="import" onclick="switchTab('import')"><i class="fa-solid fa-file-csv"></i><span>匯入</span></button>
+  </nav>
 
   <!-- 單本編輯彈窗 -->
   <div id="edit-modal" class="hidden fixed inset-0 z-50 bg-black/50 p-3 md:p-6 overflow-y-auto">
@@ -215,6 +278,26 @@
     const esc = (s) => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     window.syncMd = (src, pv) => { document.getElementById(pv).innerHTML = DOMPurify.sanitize(marked.parse(document.getElementById(src).value || '')); };
 
+    // 產生隨機大寫英文＋數字折扣碼
+    function genRandomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let r = '';
+      for (let i = 0; i < 6; i++) r += chars[Math.floor(Math.random() * chars.length)];
+      return 'SIBYL' + r;
+    }
+
+    // 手機底部橫列：上滑隱藏、下滑出現
+    let lastAdminScrollY = window.scrollY;
+    window.addEventListener('scroll', () => {
+      const nav = document.getElementById('admin-bottom-nav');
+      if (!nav) return;
+      const curY = window.scrollY;
+      if (curY < 60) nav.classList.remove('nav-hidden');
+      else if (curY > lastAdminScrollY + 8) nav.classList.add('nav-hidden');
+      else if (curY < lastAdminScrollY - 8) nav.classList.remove('nav-hidden');
+      lastAdminScrollY = curY;
+    }, { passive: true });
+
     window.signIn = async () => {
       const { error } = await supabase.auth.signInWithPassword({ email: document.getElementById('login-email').value.trim(), password: document.getElementById('login-password').value });
       if (error) { document.getElementById('login-msg').textContent = error.message; return; }
@@ -247,7 +330,7 @@
 
     window.switchTab = async (name) => {
       currentTab = name;
-      document.querySelectorAll('.tab-btn').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+      document.querySelectorAll('.tab-btn, .abn-item').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
       ['books','cats','orders','wishes','showcase','coupons','audit','import'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name));
       await syncCategories();
       if (name === 'books') loadBooks(); if (name === 'cats') loadCategories(); if (name === 'orders') loadOrdersCenter();
@@ -400,7 +483,6 @@
         document.getElementById('ver-num').value = b.version || 'v1.0';
         document.getElementById('ver-url').value = b.download_url || '';
         document.getElementById('selected-book-info').textContent = `目前篩選：${b.title} · ${b.version || 'v1.0'}`;
-        // 自動帶入該工具名稱至信件標題與內文
         document.getElementById('mail-subject').value = `【希貝兒設計所】你的工具書：${b.title}`;
         document.getElementById('mail-content').value = `謝謝你購買「${b.title}」\n\n下載連結在下方按鈕\n\n卡關先看工具書裡的「常見問題」，答案都在裡面\n\n※ 目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，來回對話仍會消耗 Muse 額度\n\n這份工具書一人一份，請不要轉傳轉賣，謝謝你\nSibyl Design`;
       }
@@ -439,11 +521,141 @@
     };
 
     async function loadWishes() { const { data } = await supabase.from('book_wishes').select('*').order('created_at', { ascending: false }); document.getElementById('wishes-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間</th><th class="p-2">對應工具</th><th class="p-2">許願內容</th><th class="p-2">信箱</th><th class="p-2">已處理</th></tr></thead><tbody>${(data||[]).map(w=>`<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(w.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2 font-bold">${esc(w.book_title||'不指定')}</td><td class="p-2">${esc(w.content)}</td><td class="p-2">${esc(w.contact_email||'—')}</td><td class="p-2"><input type="checkbox" ${w.is_resolved?'checked':''} onchange="supabase.from('book_wishes').update({is_resolved:this.checked}).eq('id','${w.id}')"/></td></tr>`).join('')}</tbody></table>`; }
-    async function loadShowcase() { const { data } = await supabase.from('showcase_submissions').select('*').order('created_at', { ascending: false }); document.getElementById('showcase-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">信箱</th><th class="p-2">連結</th><th class="p-2">狀態</th><th class="p-2">折扣碼</th><th class="p-2">操作</th></tr></thead><tbody>${(data||[]).map(s=>`<tr class="border-b"><td class="p-2">${esc(s.email)}</td><td class="p-2"><a href="${esc(s.post_url)}" target="_blank" class="underline">查看</a></td><td class="p-2">${esc(s.review_status)}</td><td class="p-2 font-mono">${esc(s.discount_code_issued||'')}</td><td class="p-2">${s.review_status==='pending'?`<button onclick="approveSc('${s.id}')" class="px-2 py-1 rounded bg-[#3B2A20] text-white font-bold">核准發碼</button>`:''}</td></tr>`).join('')}</tbody></table>`; }
-    window.approveSc = async (id) => { if (!(await uiConfirm('核准上牆並發送專屬 NT$100 折扣碼？'))) return; const r = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'approve_showcase', submission_id: id }) }).then(x => x.json()); uiToast(r.ok ? `發出折扣碼：${r.code}` : r.message, r.ok ? 'success' : 'error'); loadShowcase(); };
-    async function loadCoupons() { const { data } = await supabase.from('discount_codes').select('*').order('created_at', { ascending: false }); document.getElementById('coupons-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">折扣碼</th><th class="p-2">折抵</th><th class="p-2">低消</th><th class="p-2">綁定信箱</th><th class="p-2">啟用</th><th class="p-2">已用</th><th class="p-2">操作</th></tr></thead><tbody>${(data||[]).map(c=>`<tr class="border-b"><td class="p-2 font-mono font-bold">${esc(c.code)}</td><td class="p-2">NT$${c.discount_amount}</td><td class="p-2">NT$${c.min_spend}</td><td class="p-2">${esc(c.bound_email||'不限')}</td><td class="p-2"><input type="checkbox" ${c.is_active!==false?'checked':''} onchange="supabase.from('discount_codes').update({is_active:this.checked}).eq('id','${c.id}')"/></td><td class="p-2">${esc(c.used_order_no||'未使用')}</td><td class="p-2"><button onclick="delCoupon('${c.id}')" class="text-red-700 underline">刪除</button></td></tr>`).join('')}</tbody></table>`; }
-    window.addCoupon = async () => { const code = await uiPrompt('輸入折扣碼（留白隨機）', 'SIBYL' + Math.random().toString(36).substring(2,8).toUpperCase()); if (!code) return; const discount_amount = parseInt((await uiPrompt('折抵金額 (NT$)', '100')) || '100', 10); const min_spend = parseInt((await uiPrompt('最低消費 (NT$)', '399')) || '399', 10); const bound_email = ((await uiPrompt('綁定信箱（留白不限）', '')) || '').trim().toLowerCase(); await supabase.from('discount_codes').insert({ code: code.trim().toUpperCase(), discount_amount, min_spend, bound_email, single_use: true, is_active: true }); loadCoupons(); };
+
+    // 分享牆審核（拆開「核准上架」與「上架後發送隨機折扣碼」，不檢查購買紀錄）
+    async function loadShowcase() {
+      const { data, error } = await supabase
+        .from('showcase_submissions')
+        .select('*, books(title, slug)')
+        .order('created_at', { ascending: false });
+      if (error) {
+        document.getElementById('showcase-table').innerHTML = `<p class="text-red-700 p-3">讀取失敗：${esc(error.message)}</p>`;
+        return;
+      }
+      if (!data || !data.length) {
+        document.getElementById('showcase-table').innerHTML = `<p class="text-[#8A7461] p-4 text-center">目前沒有分享牆投稿紀錄。</p>`;
+        return;
+      }
+      document.getElementById('showcase-table').innerHTML = `
+        <table class="w-full text-left">
+          <thead class="bg-[#F2EBE1]">
+            <tr><th class="p-2">投稿信箱</th><th class="p-2">對應工具書</th><th class="p-2">成品連結</th><th class="p-2">狀態</th><th class="p-2">已發折扣碼</th><th class="p-2">操作</th></tr>
+          </thead>
+          <tbody>
+            ${data.map(s => `
+              <tr class="border-b">
+                <td class="p-2">${esc(s.email)}</td>
+                <td class="p-2 font-bold">${esc((s.books && s.books.title) || '—')}</td>
+                <td class="p-2"><a href="${esc(s.post_url)}" target="_blank" class="underline text-[#8B5E3C] font-bold">開啟查看</a></td>
+                <td class="p-2"><span class="px-2 py-0.5 rounded-full ${s.review_status==='approved'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${esc(s.review_status)}</span></td>
+                <td class="p-2 font-mono font-bold">${esc(s.discount_code_issued || '尚未發送')}</td>
+                <td class="p-2 flex flex-wrap gap-1.5">
+                  ${s.review_status === 'pending'
+                    ? `<button onclick="approveShowcaseOnly('${s.id}')" class="px-2.5 py-1 rounded-full bg-[#3B2A20] text-white font-bold">1. 核准上架</button>`
+                    : (!s.discount_code_issued
+                        ? `<button onclick="issueShowcaseCoupon('${s.id}','${esc(s.email)}')" class="px-2.5 py-1 rounded-full bg-[#8B5E3C] text-white font-bold">2. 產生並寄折扣碼</button>`
+                        : `<span class="text-emerald-700 font-bold">已完成</span>`)}
+                  <button onclick="deleteShowcase('${s.id}')" class="px-2 py-1 text-red-700 underline">刪</button>
+                </td>
+              </tr>
+            `).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    window.approveShowcaseOnly = async (id) => {
+      if (!(await uiConfirm('確認核准上架到分享牆？（上架後再決定何時發送隨機折扣碼）'))) return;
+      const { error } = await supabase.from('showcase_submissions').update({ review_status: 'approved' }).eq('id', id);
+      if (error) return uiToast('核准失敗：' + error.message, 'error');
+      uiToast('已核准上架，現在可按「產生並寄折扣碼」');
+      loadShowcase();
+    };
+
+    window.issueShowcaseCoupon = async (id, email) => {
+      if (!(await uiConfirm(`確定要產生一組隨機折扣碼，並寄送到 ${email} 嗎？`))) return;
+      const r = await fetch(GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'approve_showcase', submission_id: id })
+      }).then(x => x.json());
+      if (r.ok) { uiToast(`已寄出隨機折扣碼：${r.code}`); loadShowcase(); return; }
+      uiToast(r.message || '發送失敗，請檢查 GAS 部署', 'error');
+    };
+
+    window.deleteShowcase = async (id) => {
+      if (!(await uiConfirm('確定刪除此筆投稿？'))) return;
+      await supabase.from('showcase_submissions').delete().eq('id', id);
+      loadShowcase();
+    };
+
+    // 折扣碼管理（固定大寫英文 ＋ 支援固定金額與比例折扣）
+    async function loadCoupons() {
+      const { data } = await supabase.from('discount_codes').select('*').order('created_at', { ascending: false });
+      document.getElementById('coupons-table').innerHTML = `
+        <table class="w-full text-left">
+          <thead class="bg-[#F2EBE1]">
+            <tr><th class="p-2">折扣碼</th><th class="p-2">類型</th><th class="p-2">折抵內容</th><th class="p-2">低消</th><th class="p-2">綁定信箱</th><th class="p-2">啟用</th><th class="p-2">已用</th><th class="p-2">操作</th></tr>
+          </thead>
+          <tbody>
+            ${(data||[]).map(c => {
+              const isPct = c.discount_type === 'percent';
+              const valText = isPct ? `${c.discount_amount < 1 ? Math.round(c.discount_amount * 100) : c.discount_amount}% OFF (打折)` : `折 NT$${c.discount_amount}`;
+              return `<tr class="border-b">
+                <td class="p-2 font-mono font-bold">${esc(String(c.code || '').toUpperCase())}</td>
+                <td class="p-2">${isPct ? '比例折扣' : '固定金額'}</td>
+                <td class="p-2 font-bold text-[#8B5E3C]">${valText}</td>
+                <td class="p-2">NT$${c.min_spend}</td>
+                <td class="p-2">${esc(c.bound_email || '不限')}</td>
+                <td class="p-2"><input type="checkbox" ${c.is_active!==false?'checked':''} onchange="supabase.from('discount_codes').update({is_active:this.checked}).eq('id','${c.id}')"/></td>
+                <td class="p-2">${esc(c.used_order_no || '未使用')}</td>
+                <td class="p-2"><button onclick="delCoupon('${c.id}')" class="text-red-700 underline">刪除</button></td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>`;
+    }
+
+    window.addCoupon = async () => {
+      const { value: formValues } = await Swal.fire({
+        title: '新增折扣碼',
+        html: `
+          <div style="text-align:left;font-size:12px;display:flex;flex-direction:column;gap:8px;">
+            <label><b>折扣碼（固定英文大寫，留空自動隨機）</b></label>
+            <input id="sw-code" class="swal2-input" style="margin:0;text-transform:uppercase;" placeholder="例如：SIBYL100" value="${genRandomCode()}" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" />
+            <label><b>折扣類型</b></label>
+            <select id="sw-type" class="swal2-input" style="margin:0;">
+              <option value="fixed">固定金額折抵 (NT$)</option>
+              <option value="percent">比例折扣 (% OFF，例如 10 代表 9 折)</option>
+            </select>
+            <label><b>數值</b></label>
+            <input id="sw-val" type="number" class="swal2-input" style="margin:0;" value="100" />
+            <label><b>最低消費 (NT$)</b></label>
+            <input id="sw-min" type="number" class="swal2-input" style="margin:0;" value="399" />
+            <label><b>綁定信箱（選填，留空不限）</b></label>
+            <input id="sw-email" type="email" class="swal2-input" style="margin:0;" placeholder="example@gmail.com" />
+          </div>`,
+        focusConfirm: false,
+        showCancelButton: true,
+        confirmButtonText: '建立折扣碼',
+        cancelButtonText: '取消',
+        preConfirm: () => {
+          const rawCode = document.getElementById('sw-code').value.trim().toUpperCase();
+          return {
+            code: rawCode || genRandomCode(),
+            discount_type: document.getElementById('sw-type').value,
+            discount_amount: Number(document.getElementById('sw-val').value || 0),
+            min_spend: Number(document.getElementById('sw-min').value || 0),
+            bound_email: document.getElementById('sw-email').value.trim().toLowerCase()
+          };
+        }
+      });
+      if (!formValues) return;
+      const { error } = await supabase.from('discount_codes').insert({ ...formValues, single_use: true, is_active: true });
+      if (error) return uiToast('建立失敗：' + error.message, 'error');
+      uiToast(`已建立：${formValues.code}`);
+      loadCoupons();
+    };
     window.delCoupon = async (id) => { if (!(await uiConfirm('確定刪除此折扣碼？'))) return; await supabase.from('discount_codes').delete().eq('id', id); loadCoupons(); };
+
     async function loadAudit() { const { data } = await supabase.from('audit_logs').select('*').order('created_at', { ascending: false }).limit(200); auditRows = data || []; document.getElementById('audit-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間</th><th class="p-2">操作者</th><th class="p-2">動作</th><th class="p-2">slug</th></tr></thead><tbody>${auditRows.map(a=>`<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(a.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2">${esc(a.actor_email)}</td><td class="p-2 font-mono">${esc(a.action)}</td><td class="p-2 font-mono">${esc(a.slug)}</td></tr>`).join('')}</tbody></table>`; }
     window.exportAuditCSV = () => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\uFEFF' + Papa.unparse(auditRows)], { type: 'text/csv;charset=utf-8;' })); a.download = 'sibyl-audit-logs.csv'; a.click(); };
 
