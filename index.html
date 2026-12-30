@@ -929,19 +929,19 @@
           </ul>
         </section>
 
-        <section class="reels-card reels-price reveal-up">
-          <p class="reels-price-tag" id="proPriceTag">專業人士組合・試賣優惠</p>
-          <div class="reels-mode-switch">
-            <button type="button" class="reels-mode-btn is-active" data-pro-mode="combo" onclick="pickProMode('combo')">還沒買 Reels 核心本</button>
-            <button type="button" class="reels-mode-btn" data-pro-mode="addon" onclick="pickProMode('addon')">已買核心本（只加購）</button>
-          </div>
-          <p class="reels-price-num"><span id="proPriceDisplay">NT$698</span> <span class="reels-price-old" id="proOldPrice">核心原價 NT$1,799</span></p>
-          <p id="proPriceDesc" style="font-size:13.5px;color:var(--ink-2);">核心 NT$499＋行業包 NT$199，合計 NT$698</p>
-          <button type="button" class="reels-buy" onclick="buyNow(currentProSlug())">直接購買</button>
-          <button type="button" class="reels-buy-ghost" onclick="addCart(currentProSlug(), true)">加入購物車</button>
-          <button type="button" class="reels-free-pill" style="max-width:420px;margin:8px auto 0;" onclick="openCatalogFilter('FREE')">先拿免費工具書 →</button>
-          <p class="reels-fine" style="margin:12px 0 0;">※目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度</p>
-        </section>
+        <section class="reels-card reels-price reveal-up" id="pro-buy-box">
+  <p class="reels-price-tag" id="proPriceTag">專業人士組合・試賣優惠</p>
+  <div class="reels-mode-switch">
+    <button type="button" class="reels-mode-btn is-active" data-pro-mode="combo" onclick="pickProMode('combo')">還沒買 Reels 核心本</button>
+    <button type="button" class="reels-mode-btn" data-pro-mode="addon" onclick="pickProMode('addon')">已買核心本（只加購）</button>
+  </div>
+  <p class="reels-price-num"><span id="proPriceDisplay">NT$698</span> <span class="reels-price-old" id="proOldPrice">核心原價 NT$1,799</span></p>
+  <p id="proPriceDesc" style="font-size:13.5px;color:var(--ink-2);">核心 NT$499＋行業包 NT$199，合計 NT$698</p>
+  <button type="button" class="reels-buy" onclick="buyNow(currentProSlug())">直接購買</button>
+  <button type="button" class="reels-buy-ghost" onclick="addCart(currentProSlug(), true)">加入購物車</button>
+  <button type="button" class="reels-free-pill" style="max-width:420px;margin:8px auto 0;" onclick="openCatalogFilter('FREE')">先拿免費工具書 →</button>
+  <p class="reels-fine" style="margin:12px 0 0;">※目前試做階段以此方式產片不消耗生成額度，實際依平台規則為準，對話仍會消耗額度</p>
+</section>
 
         <section class="reels-card reveal-up">
           <h2>常見問題</h2>
@@ -1270,59 +1270,144 @@
       { k:'know', l:'知識冷知識', p:'客人常問的問題，回答到嘴痠也沒人記得你', r:'一支回答一個問題，信任慢慢累積，客人自己找上門' },
       { k:'fun', l:'搞笑反應', p:'生活裡明明有笑點，剪出來就是平平的', r:'笑點留住人，平凡日子也能好看' }
     ];
-    const PRO_DATA = {
-      beauty: { combo:'pro-beauty', addon:'reels-beauty-pack', title:'美業（美甲／美睫／美容／美髮／寵美）', pain:['客人問價、問空檔、問能不能做，訊息回到半夜，隔天還要站一整天','作品拍了一堆在相簿裡，客人看不到你的手藝，只好一直比價','平日空檔沒人約，假日又塞爆，想發片招客人又沒時間剪','同行天天發作品，你半年沒發，新客根本不知道你還在做'], c:'作品展示、客人常問、避坑提醒、空檔日常、客人故事', r:'作品有人看、空檔有人問，不用半夜一直回同樣問題，客人先看過你的影片再來約。先拍你最近做完最滿意的那個作品，剪成第一支發出去。' },
-      realty: { combo:'pro-realty', addon:'reels-realty-pack', title:'房仲', pain:['物件拍了一堆，剪不出來也發不出去，房子都賣掉了影片還在相簿','一整天帶看、回訊息，晚上回家只想躺平，哪有力氣剪片','客人只會比價、只問最低多少，因為他根本不認識你、不知道你專業在哪','同區同行天天發物件和生活圈，你沒發，客人就去找有在發的那個'], c:'物件介紹、區域生活、買房避坑、帶看日常、成交故事', r:'物件有人看、區域有人存，客人先認識你再來找你，不再只剩比價。挑你現在手上最想推的那間物件，先剪一支發出去。' },
-      sales: { combo:'pro-sales', addon:'reels-sales-pack', title:'業務小老闆（業務／保險／小店老闆／團購主）', pain:['每天回同樣問題，回到嘴痠，講完客人還是沒記住你','產品明明很好，就是沒人知道，發文像廣告，沒人理、沒人問','開店顧店跑客戶一整天，回家只想休息，想拍片招客永遠排不到','同行都在發短影音，你還在等有空，客人慢慢被別人接走'], c:'專業知識、客人故事、日常帶貨、避坑提醒、工作日常', r:'不用每天重複回答、不用發廣告文，客人看完影片自己找上門。先想客人最常問你的那個問題，剪成第一支就好。' }
-    };
-    let activeProInd = 'beauty', activeProMode = 'combo';
+    const PRO_SLUGS = {
+  beauty: {
+    title: '美業（美甲／美睫／美容／美髮／寵美）',
+    pain: [
+      '客人問價、問空檔、問能不能做，訊息回到半夜，隔天還要站一整天',
+      '作品拍了一堆在相簿裡，客人看不到你的手藝，只好一直比價',
+      '平日空檔沒人約，假日又塞爆，想發片招客人又沒時間剪',
+      '同行天天發作品，你半年沒發，新客根本不知道你還在做'
+    ],
+    can: '作品展示、客人常問、避坑提醒、空檔日常、客人故事',
+    res: '作品有人看、空檔有人問，不用半夜一直回同樣問題，客人先看過你的影片再來約。',
+    combo: ['reels-editing', 'pro-pack-beauty'],
+    addon: ['pro-pack-beauty'],
+    url: 'https://books.heysibyl.com/#pro-pack-beauty'
+  },
+  realty: {
+    title: '房仲',
+    pain: [
+      '物件拍了一堆，剪不出來也發不出去，房子都賣掉了影片還在相簿',
+      '一整天帶看、回訊息，晚上回家只想躺平，哪有力氣剪片',
+      '客人只會比價、只問最低多少，因為他根本不認識你、不知道你專業在哪',
+      '同區同行天天發物件和生活圈，你沒發，客人就去找有在發的那個'
+    ],
+    can: '物件介紹、區域生活、買房避坑、帶看日常、成交故事',
+    res: '物件有人看、區域有人存，客人先認識你再來找你，不再只剩比價。',
+    combo: ['reels-editing', 'pro-pack-realty'],
+    addon: ['pro-pack-realty'],
+    url: 'https://books.heysibyl.com/#pro-pack-realty'
+  },
+  sales: {
+    title: '業務小老闆（業務／保險／小店老闆／團購主）',
+    pain: [
+      '每天回同樣問題，回到嘴痠，講完客人還是沒記住你',
+      '產品明明很好，就是沒人知道，發文像廣告，沒人理、沒人問',
+      '開店顧店跑客戶一整天，回家只想休息，想拍片招客永遠排不到',
+      '同行都在發短影音，你還在等有空，客人慢慢被別人接走'
+    ],
+    can: '專業知識、客人故事、日常帶貨、避坑提醒、工作日常',
+    res: '不用每天重複回答、不用發廣告文，客人看完影片自己找上門。',
+    combo: ['reels-editing', 'pro-pack-sales'],
+    addon: ['pro-pack-sales'],
+    url: 'https://books.heysibyl.com/#pro-pack-sales'
+  }
+};
+let activeProInd = 'beauty', activeProMode = 'combo';
 
-    window.switchVideoTab = (name) => {
-      ['shopee','reels','pro'].forEach(k => {
-        document.getElementById(`panel-${k}`)?.classList.toggle('hidden', k !== name);
-        document.querySelectorAll(`[data-reels-tab="${k}"]`).forEach(b => b.classList.toggle('is-active', k === name));
+window.switchVideoTab = (name) => {
+  ['shopee','reels','pro'].forEach(k => {
+    document.getElementById(`panel-${k}`)?.classList.toggle('hidden', k !== name);
+    document.querySelectorAll(`[data-reels-tab="${k}"]`).forEach(b => b.classList.toggle('is-active', k === name));
+  });
+  history.replaceState(null, '', `?tab=video#${name}`);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (typeof observeReveals === 'function') setTimeout(observeReveals, 50);
+};
+
+window.jumpToProIndustry = (ind) => {
+  navigate('video');
+  switchVideoTab('pro');
+  pickPro(ind);
+  document.getElementById('pro-industry')?.scrollIntoView({ behavior: 'smooth' });
+};
+
+window.updateCalc = (val) => {
+  const n = Number(val), wh = n * 2.5;
+  document.getElementById('calcWeeklyLbl').textContent = `${n} 支`;
+  document.getElementById('calcWeekHours').textContent = `${Number.isInteger(wh)?wh:wh.toFixed(1)}h`;
+  document.getElementById('calcMonthHours').textContent = `${Math.round(wh*4)}h`;
+};
+
+window.pickAud = (k) => {
+  const d = AUD_DATA[k]; if (!d) return;
+  document.querySelectorAll('[data-aud]').forEach(b => b.classList.toggle('is-active', b.dataset.aud === k));
+  document.getElementById('vaud-output').innerHTML = `<strong style="color:var(--ink);">${d.title}</strong><ul class="reels-list">${d.pain.map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin:6px 0;"><strong>能拍什麼：</strong>${d.can}</p><p style="margin:4px 0;color:var(--accent);font-weight:700;">${d.res}</p>${d.btn ? `<button class="reels-pack-btn" onclick="switchVideoTab('pro')">看專業人士完整一頁 →</button>` : ''}`;
+  pickType(d.preset);
+};
+
+window.pickType = (k) => {
+  const t = TYPE_DATA.find(x => x.k === k) || TYPE_DATA[0];
+  document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('is-active', b.dataset.type === t.k));
+  document.getElementById('vtype-output').innerHTML = `<p style="margin:0 0 6px;"><strong>痛點：</strong>${t.p}</p><p style="margin:0;color:var(--accent);font-weight:700;"><strong>結果：</strong>${t.r}</p>`;
+};
+
+window.pickPro = (k) => {
+  activeProInd = k;
+  const d = PRO_SLUGS[k];
+  if (!d) return;
+  document.querySelectorAll('[data-ppro]').forEach(b => b.classList.toggle('is-active', b.dataset.ppro === k));
+  document.querySelectorAll('[data-ppro-panel]').forEach(p => {
+    p.hidden = p.dataset.pproPanel !== k;
+  });
+  const out = document.getElementById('vpro-output');
+  if (out) {
+    out.innerHTML = `<strong style="color:var(--ink);">${d.title}</strong><ul class="reels-list">${d.pain.map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin:6px 0;"><strong>能拍什麼：</strong>${d.can}</p><p style="margin:4px 0;color:var(--accent);font-weight:700;">${d.res}</p>`;
+  }
+};
+
+window.pickProMode = (m) => {
+  activeProMode = m;
+  document.querySelectorAll('[data-pro-mode]').forEach(b => b.classList.toggle('is-active', b.dataset.proMode === m));
+  document.getElementById('proPriceDisplay').textContent = m === 'addon' ? 'NT$199' : 'NT$698';
+  document.getElementById('proOldPrice').textContent = m === 'addon' ? '核心不用買第二次' : '核心原價 NT$1,799';
+  document.getElementById('proPriceDesc').textContent = m === 'addon' ? '已買過 Reels 核心本，只加購該行業包即可。' : '核心 NT$499＋行業包 NT$199，合計 NT$698';
+};
+
+window.currentProSlug = () => {
+  const cfg = PRO_SLUGS[activeProInd] || PRO_SLUGS.beauty;
+  return activeProMode === 'addon' ? cfg.addon : cfg.combo;
+};
+
+window.addCart = (slugOrArr, notify = false) => {
+  const rawList = Array.isArray(slugOrArr) ? slugOrArr : [slugOrArr];
+  let added = false;
+  rawList.forEach((item) => {
+    String(item || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .forEach((clean) => {
+        if (!cartSlugs.includes(clean)) {
+          cartSlugs.push(clean);
+          added = true;
+        }
       });
-      history.replaceState(null, '', `?tab=video#${name}`);
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-      setTimeout(observeReveals, 50);
-    };
-    window.jumpToProIndustry = (ind) => {
-      navigate('video');
-      switchVideoTab('pro');
-      pickPro(ind);
-      document.getElementById('pro-industry')?.scrollIntoView({ behavior: 'smooth' });
-    };
-    window.updateCalc = (val) => {
-      const n = Number(val), wh = n * 2.5;
-      document.getElementById('calcWeeklyLbl').textContent = `${n} 支`;
-      document.getElementById('calcWeekHours').textContent = `${Number.isInteger(wh)?wh:wh.toFixed(1)}h`;
-      document.getElementById('calcMonthHours').textContent = `${Math.round(wh*4)}h`;
-    };
-    window.pickAud = (k) => {
-      const d = AUD_DATA[k]; if (!d) return;
-      document.querySelectorAll('[data-aud]').forEach(b => b.classList.toggle('is-active', b.dataset.aud === k));
-      document.getElementById('vaud-output').innerHTML = `<strong style="color:var(--ink);">${d.title}</strong><ul class="reels-list">${d.pain.map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin:6px 0;"><strong>能拍什麼：</strong>${d.can}</p><p style="margin:4px 0;color:var(--accent);font-weight:700;">${d.res}</p>${d.btn ? `<button class="reels-pack-btn" onclick="switchVideoTab('pro')">看專業人士完整一頁 →</button>` : ''}`;
-      pickType(d.preset);
-    };
-    window.pickType = (k) => {
-      const t = TYPE_DATA.find(x => x.k === k) || TYPE_DATA[0];
-      document.querySelectorAll('[data-type]').forEach(b => b.classList.toggle('is-active', b.dataset.type === t.k));
-      document.getElementById('vtype-output').innerHTML = `<p style="margin:0 0 6px;"><strong>痛點：</strong>${t.p}</p><p style="margin:0;color:var(--accent);font-weight:700;"><strong>結果：</strong>${t.r}</p>`;
-    };
-    window.pickPro = (k) => {
-      activeProInd = k; const d = PRO_DATA[k]; if (!d) return;
-      document.querySelectorAll('[data-ppro]').forEach(b => b.classList.toggle('is-active', b.dataset.ppro === k));
-      document.getElementById('vpro-output').innerHTML = `<strong style="color:var(--ink);">${d.title}</strong><ul class="reels-list">${d.pain.map(x=>`<li>${x}</li>`).join('')}</ul><p style="margin:6px 0;"><strong>能拍什麼：</strong>${d.c}</p><p style="margin:4px 0;color:var(--accent);font-weight:700;">${d.r}</p>`;
-    };
-    window.pickProMode = (m) => {
-      activeProMode = m;
-      document.querySelectorAll('[data-pro-mode]').forEach(b => b.classList.toggle('is-active', b.dataset.proMode === m));
-      document.getElementById('proPriceDisplay').textContent = m === 'addon' ? 'NT$199' : 'NT$698';
-      document.getElementById('proOldPrice').textContent = m === 'addon' ? '核心不用買第二次' : '核心原價 NT$1,799';
-      document.getElementById('proPriceDesc').textContent = m === 'addon' ? '已買過 Reels 核心本，只加購該行業包即可。' : '核心 NT$499＋行業包 NT$199，合計 NT$698';
-    };
-    window.currentProSlug = () => activeProMode === 'addon' ? PRO_DATA[activeProInd].addon : PRO_DATA[activeProInd].combo;
+  });
+  if (added) {
+    localStorage.setItem('sibyl_books_cart_slugs', JSON.stringify(cartSlugs));
+  }
+  updateCartUI(true);
+  if (notify && typeof showToast === 'function') {
+    showToast('已加入購物車，可繼續逛或去結帳');
+  }
+};
 
+window.buyNow = (slugOrArr) => {
+  window.addCart(slugOrArr, false);
+  navigate('cart');
+};
     function initVideoSection() {
       document.getElementById('vtype-grid').innerHTML = TYPE_DATA.map(t => `<button type="button" class="reels-type" data-type="${t.k}" onclick="pickType('${t.k}')">${t.l}</button>`).join('');
       pickAud('mom');
@@ -1613,62 +1698,119 @@
 
     window.addCart = (slug) => { if (!cartSlugs.includes(slug)) { cartSlugs.push(slug); localStorage.setItem('sibyl_books_cart_slugs', JSON.stringify(cartSlugs)); } updateCartUI(true); };
     window.buyNow = (slug) => { addCart(slug); navigate('cart'); };
-    window.removeCart = (slug) => { cartSlugs = cartSlugs.filter(s => s !== slug); localStorage.setItem('sibyl_books_cart_slugs', JSON.stringify(cartSlugs)); updateCartUI(false); };
-
+    window.removeCart = (slug) => {
+  const target = String(slug || '').trim().toLowerCase();
+  cartSlugs = cartSlugs.filter(s => String(s || '').trim().toLowerCase() !== target);
+  localStorage.setItem('sibyl_books_cart_slugs', JSON.stringify(cartSlugs));
+  updateCartUI(false);
+};
     function updateCartUI(animate) {
-      const badge = document.getElementById('cart-count'); badge.textContent = cartSlugs.length;
-      if (animate) { badge.classList.remove('badge-pop'); void badge.offsetWidth; badge.classList.add('badge-pop'); }
-      updateBadges();
-      const box = document.getElementById('cart-body');
-      if (!cartSlugs.length) { box.innerHTML = `<div class="card" style="padding:36px 20px;text-align:center;color:var(--muted);font-size:14px;">購物車目前是空的，先去目錄逛逛吧！</div>`; return; }
-      const items = cartSlugs.map(s => books.find(b => b.slug === s)).filter(Boolean);
-      const sum = items.reduce((t, b) => t + Number(b.effective_price ?? b.price ?? 0), 0);
+  const normalizedSlugs = [];
+  cartSlugs.forEach((raw) => {
+    String(raw || '')
+      .split(',')
+      .map((s) => s.trim())
+      .filter(Boolean)
+      .forEach((s) => {
+        if (!normalizedSlugs.includes(s)) normalizedSlugs.push(s);
+      });
+  });
+  if (JSON.stringify(normalizedSlugs) !== JSON.stringify(cartSlugs)) {
+    cartSlugs = normalizedSlugs;
+    localStorage.setItem('sibyl_books_cart_slugs', JSON.stringify(cartSlugs));
+  }
 
-      box.innerHTML = items.map(b => `
-        <div class="card" style="padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
-          <span style="font-weight:700;font-size:14.5px;line-height:1.45;flex:1;">${esc(b.title)}</span>
-          <span style="display:flex;align-items:center;gap:14px;flex-shrink:0;white-space:nowrap;">
-            <strong style="font-size:15px;">NT$${b.effective_price ?? b.price}</strong>
-            <button type="button" style="font-size:12.5px;color:var(--muted);padding:4px 10px;border-radius:999px;background:var(--surface2);" onclick="removeCart('${esc(b.slug)}')">移除</button>
-          </span>
-        </div>`).join('') + `
-        <form id="checkout-form" class="card" style="padding:22px;margin-top:16px;display:flex;flex-direction:column;gap:14px;">
-          <div style="background:var(--bg);padding:14px 16px;border-radius:14px;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:14px;">
-            <div style="display:flex;justify-content:space-between;color:var(--ink-2);"><span>商品小計</span><span>NT$${sum}</span></div>
-            <div id="co-discount-row" class="hidden" style="display:flex;justify-content:space-between;color:var(--accent);font-weight:700;"><span>折扣碼折抵</span><span id="co-discount-val">-NT$0</span></div>
-            <div style="display:flex;justify-content:space-between;font-weight:800;font-size:19px;padding-top:8px;border-top:1px dashed var(--line);"><span>應付金額</span><span id="co-final-total">NT$${sum}</span></div>
-          </div>
-          <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">購買人姓名（開立電子發票必填）*</label><input id="co-name" class="input" placeholder="請填寫真實姓名，例如：王小美" required /></div>
-          <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">收工具書與發票信箱 *</label><input id="co-email" type="email" class="input" placeholder="例如：example@gmail.com" required /></div>
-          <div>
-            <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">折扣碼（選填）</label>
-            <div style="display:flex;gap:8px;">
-              <input id="co-coupon" class="input" placeholder="輸入折扣碼，例如：SIBYL100" style="flex:1;text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()" />
-              <button type="button" id="co-apply-btn" class="btn-soft" style="width:auto;padding:0 20px;white-space:nowrap;">套用確認</button>
-            </div>
-            <p id="co-coupon-msg" style="font-size:12.5px;margin:5px 0 0;color:var(--accent);"></p>
-          </div>
-          <div style="background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:12.5px;color:var(--ink-2);line-height:1.7;max-height:185px;overflow-y:auto;">
-            <div style="font-weight:800;color:var(--ink);margin-bottom:6px;">數位商品購買須知、授權聲明與隱私權保護</div>
-            <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
-              <li><strong>第三方金流與電子發票：</strong>本服務全面透過 PAYUNi（統一金流）官方加密平台進行單次交易（無自動續約扣款）。付款完成後系統將自動開立電子發票並寄發至您填寫的信箱。</li>
-              <li><strong>工具書售出不退：</strong>本商品屬於「非以有形媒介提供之數位內容或一經提供即為完成之線上服務」。付款完成寄出連結即完成履約，依消保法第 19 條規定不適用 7 日猶豫期，<strong>售出後恕不退費、不提供試用</strong>；下單前請先確認頁面說明與適用對象。</li>
-              <li><strong>補寄與更新通知：</strong>單次買斷制，一人一份，請勿轉傳或轉賣。未收到信件請先檢查垃圾信匣，或聯繫官方 LINE（@480kqjoj）補寄。有更新會由系統發信提醒。</li>
-              <li><strong>資料處理與隱私保護：</strong>您的姓名與信箱僅用於本次訂單、電子發票、寄送工具書與更新通知，不出售、不未經同意用於行銷。資料經由本設計所系統與 PAYUNi 加密處理。</li>
-            </ol>
-          </div>
-          <label style="font-size:13px;display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
-            <input id="co-agree" type="checkbox" required style="margin-top:3px;" />
-            <span>我已閱讀並同意上述須知，並了解<strong>工具書為數位商品，售出不退</strong></span>
-          </label>
-          <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:10px;">
-            <i class="fa-solid fa-credit-card" style="color:var(--accent);font-size:15px;"></i>
-            <span>付款方式：<strong>提供信用卡一次付清及 ATM 虛擬帳號轉帳付款</strong></span>
-          </div>
-          <button id="co-btn" type="submit" class="btn-primary">前往 PAYUNi 統一金流付款</button>
-          <p style="font-size:12px;color:var(--muted);text-align:center;margin:2px 0 0;">付款在統一金流 PAYUNi 頁面完成，本站不儲存您的信用卡資料。</p>
-          <p id="co-msg" class="err-msg" style="text-align:center;"></p>
-        </form>`;
+  const badge = document.getElementById('cart-count');
+  badge.textContent = cartSlugs.length;
+  if (animate) {
+    badge.classList.remove('badge-pop');
+    void badge.offsetWidth;
+    badge.classList.add('badge-pop');
+  }
+  updateBadges();
+
+  const box = document.getElementById('cart-body');
+  if (!cartSlugs.length) {
+    box.innerHTML = `<div class="card" style="padding:36px 20px;text-align:center;color:var(--muted);font-size:14px;">購物車目前是空的，先去目錄逛逛吧！</div>`;
+    return;
+  }
+
+  const KNOWN_ITEMS = {
+    'reels-editing': { title: 'Reels 剪輯工具書', price: 499 },
+    'pro-pack-beauty': { title: '美業短影音加購包', price: 199 },
+    'pro-pack-realty': { title: '房仲短影音加購包', price: 199 },
+    'pro-pack-sales': { title: '業務小老闆短影音加購包', price: 199 },
+    'shopee-shorts': { title: '蝦皮短影音工具書', price: 399 },
+    'pro-shortvideo': { title: '專業人士短影音工具書', price: 698 }
+  };
+
+  const items = cartSlugs.map((cleanSlug) => {
+    const found = books.find((b) => String(b.slug || '').trim().toLowerCase() === cleanSlug.toLowerCase());
+    if (found) {
+      const unitPrice = Number(found.effective_price ?? found.price ?? 0);
+      return {
+        ...found,
+        slug: cleanSlug,
+        effective_price: unitPrice > 0 ? unitPrice : (KNOWN_ITEMS[cleanSlug]?.price ?? 0),
+        price: unitPrice > 0 ? unitPrice : (KNOWN_ITEMS[cleanSlug]?.price ?? 0)
+      };
+    }
+    const known = KNOWN_ITEMS[cleanSlug];
+    return {
+      slug: cleanSlug,
+      title: known ? known.title : cleanSlug,
+      price: known ? known.price : 0,
+      effective_price: known ? known.price : 0
+    };
+  });
+
+  const sum = items.reduce((t, b) => t + Number(b.effective_price ?? b.price ?? 0), 0);
+
+  box.innerHTML = items.map(b => `
+    <div class="card" style="padding:16px 18px;margin-bottom:12px;display:flex;justify-content:space-between;align-items:center;gap:12px;">
+      <span style="font-weight:700;font-size:14.5px;line-height:1.45;flex:1;">${esc(b.title)}</span>
+      <span style="display:flex;align-items:center;gap:14px;flex-shrink:0;white-space:nowrap;">
+        <strong style="font-size:15px;">NT$${b.effective_price ?? b.price}</strong>
+        <button type="button" style="font-size:12.5px;color:var(--muted);padding:4px 10px;border-radius:999px;background:var(--surface2);" onclick="removeCart(decodeURIComponent('${encodeURIComponent(String(b.slug || ''))}'))">移除</button>
+      </span>
+    </div>`).join('') + `
+    <form id="checkout-form" class="card" style="padding:22px;margin-top:16px;display:flex;flex-direction:column;gap:14px;">
+      <div style="background:var(--bg);padding:14px 16px;border-radius:14px;border:1px solid var(--line);display:flex;flex-direction:column;gap:6px;font-size:14px;">
+        <div style="display:flex;justify-content:space-between;color:var(--ink-2);"><span>商品小計</span><span>NT$${sum}</span></div>
+        <div id="co-discount-row" class="hidden" style="display:flex;justify-content:space-between;color:var(--accent);font-weight:700;"><span>折扣碼折抵</span><span id="co-discount-val">-NT$0</span></div>
+        <div style="display:flex;justify-content:space-between;font-weight:800;font-size:19px;padding-top:8px;border-top:1px dashed var(--line);"><span>應付金額</span><span id="co-final-total">NT$${sum}</span></div>
+      </div>
+      <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">購買人姓名（開立電子發票必填）*</label><input id="co-name" class="input" placeholder="請填寫真實姓名，例如：王小美" required /></div>
+      <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">收工具書與發票信箱 *</label><input id="co-email" type="email" class="input" placeholder="例如：example@gmail.com" required /></div>
+      <div>
+        <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">折扣碼（選填）</label>
+        <div style="display:flex;gap:8px;">
+          <input id="co-coupon" class="input" placeholder="輸入折扣碼，例如：SIBYL100" style="flex:1;text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()" />
+          <button type="button" id="co-apply-btn" class="btn-soft" style="width:auto;padding:0 20px;white-space:nowrap;">套用確認</button>
+        </div>
+        <p id="co-coupon-msg" style="font-size:12.5px;margin:5px 0 0;color:var(--accent);"></p>
+      </div>
+      <div style="background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:14px 16px;font-size:12.5px;color:var(--ink-2);line-height:1.7;max-height:185px;overflow-y:auto;">
+        <div style="font-weight:800;color:var(--ink);margin-bottom:6px;">數位商品購買須知、授權聲明與隱私權保護</div>
+        <ol style="margin:0;padding-left:18px;display:flex;flex-direction:column;gap:6px;">
+          <li><strong>第三方金流與電子發票：</strong>本服務全面透過 PAYUNi（統一金流）官方加密平台進行單次交易（無自動續約扣款）。付款完成後系統將自動開立電子發票並寄發至您填寫的信箱。</li>
+          <li><strong>工具書售出不退：</strong>本商品屬於「非以有形媒介提供之數位內容或一經提供即為完成之線上服務」。付款完成寄出連結即完成履約，依消保法第 19 條規定不適用 7 日猶豫期，<strong>售出後恕不退費、不提供試用</strong>；下單前請先確認頁面說明與適用對象。</li>
+          <li><strong>補寄與更新通知：</strong>單次買斷制，一人一份，請勿轉傳或轉賣。未收到信件請先檢查垃圾信匣，或聯繫官方 LINE（@480kqjoj）補寄。有更新會由系統發信提醒。</li>
+          <li><strong>資料處理與隱私保護：</strong>您的姓名與信箱僅用於本次訂單、電子發票、寄送工具書與更新通知，不出售、不未經同意用於行銷。資料經由本設計所系統與 PAYUNi 加密處理。</li>
+        </ol>
+      </div>
+      <label style="font-size:13px;display:flex;gap:8px;align-items:flex-start;cursor:pointer;">
+        <input id="co-agree" type="checkbox" required style="margin-top:3px;" />
+        <span>我已閱讀並同意上述須知，並了解<strong>工具書為數位商品，售出不退</strong></span>
+      </label>
+      <div style="background:var(--surface2);border:1px solid var(--line);border-radius:14px;padding:12px 16px;font-size:13px;color:var(--ink);display:flex;align-items:center;gap:10px;">
+        <i class="fa-solid fa-credit-card" style="color:var(--accent);font-size:15px;"></i>
+        <span>付款方式：<strong>提供信用卡一次付清及 ATM 虛擬帳號轉帳付款</strong></span>
+      </div>
+      <button id="co-btn" type="submit" class="btn-primary">前往 PAYUNi 統一金流付款</button>
+      <p style="font-size:12px;color:var(--muted);text-align:center;margin:2px 0 0;">付款在統一金流 PAYUNi 頁面完成，本站不儲存您的信用卡資料。</p>
+      <p id="co-msg" class="err-msg" style="text-align:center;"></p>
+    </form>`;
 
       document.getElementById('co-apply-btn')?.addEventListener('click', async () => {
         const code = document.getElementById('co-coupon').value.trim().toUpperCase();
