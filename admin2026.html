@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" />
   <style>
     :root { --bg:#F7F1E8; --surface:#FFFDF8; --surface2:#EFE3D3; --ink:#3B2A20; --muted:#8A7461; --line:#E3D2BE; --accent:#8B5E3C; --gold:#D9B380; }
-    html, body { width: 100%; max-width: 100vw; overflow-x: hidden; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
+    html, body { width: 100%; max-width: 100%; overflow-x: clip; background: var(--bg); color: var(--ink); font-family: -apple-system, BlinkMacSystemFont, "Noto Sans TC", sans-serif; }
     input[type="checkbox"], input[type="radio"] { accent-color: #8B5E3C; cursor: pointer; }
     .tab-btn.active, .book-pill.active { background: var(--ink); color: #FFFDF8; border-color: var(--ink); }
     .md-preview h2 { font-size: 18px; font-weight: 700; border-left: 4px solid var(--gold); padding-left: 10px; margin: 12px 0 6px; }
@@ -76,6 +76,7 @@
           <button class="tab-btn active px-3.5 py-2 rounded-full border border-[#D2BFAA]" data-tab="books" onclick="switchTab('books')">工具書</button>
           <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="cats" onclick="switchTab('cats')">分類管理</button>
           <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="orders" onclick="switchTab('orders')">訂單＆發信中心</button>
+          <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="affiliate" onclick="switchTab('affiliate')">買家推廣</button>
           <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="wishes" onclick="switchTab('wishes')">許願池</button>
           <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="showcase" onclick="switchTab('showcase')">分享牆審核</button>
           <button class="tab-btn px-3.5 py-2 rounded-full bg-white border border-[#D2BFAA]" data-tab="coupons" onclick="switchTab('coupons')">折扣碼</button>
@@ -87,6 +88,7 @@
       </div>
     </header>
 
+    <!-- 工具書 -->
     <section id="tab-books" class="space-y-3">
       <div class="flex flex-wrap gap-2 items-center bg-white p-3 rounded-2xl border border-[#E3D2BE]">
         <input id="filter-q" oninput="renderBooksTable()" placeholder="搜尋標題或 slug..." class="flex-1 min-w-[180px] px-3 py-2 rounded-xl border border-[#E3D2BE] text-xs" />
@@ -107,11 +109,13 @@
       <div id="books-table" class="bg-white rounded-2xl border border-[#E3D2BE] overflow-x-auto"></div>
     </section>
 
+    <!-- 分類管理 -->
     <section id="tab-cats" class="hidden space-y-4 bg-white p-5 rounded-2xl border border-[#E3D2BE]">
       <div class="flex flex-wrap justify-between items-center gap-2"><h2 class="font-bold text-sm">前台分類管理</h2><button onclick="addCategory()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">＋ 新增分類</button></div>
       <div id="cats-table" class="overflow-x-auto text-xs"></div>
     </section>
 
+    <!-- 訂單＆發信中心 -->
     <section id="tab-orders" class="hidden space-y-5">
       <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
@@ -156,22 +160,62 @@
       </div>
     </section>
 
+    <!-- 買家推廣（參數設定＋碼管理＋匯款審核＋佣金明細） -->
+    <section id="tab-affiliate" class="hidden space-y-5">
+      <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-bold text-sm">買家推廣參數設定（改完新訂單生效，舊佣金不重算）</h2>
+          <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
+            <input id="aff-enabled" type="checkbox" /> 推廣功能總開關
+          </label>
+        </div>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+          <div><label class="font-bold block mb-1">朋友折扣率 (%)</label><input id="aff-disc" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">買家分潤率 (%)</label><input id="aff-comm" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">匯款門檻 (NT$)</label><input id="aff-thresh" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">冷卻天數</label><input id="aff-cool" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+        </div>
+        <div class="flex justify-end"><button onclick="saveAffiliateSettings()" class="px-5 py-2 rounded-full bg-[#8B5E3C] text-white text-xs font-bold">儲存參數</button></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-bold text-sm">推廣者與專屬碼列表</h2>
+          <button onclick="manualCreateAffCode()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">＋ 手動建碼</button>
+        </div>
+        <div id="aff-codes-table" class="overflow-x-auto text-xs"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
+        <h2 class="font-bold text-sm">匯款申請審核</h2>
+        <div id="aff-payouts-table" class="overflow-x-auto text-xs"></div>
+      </div>
+
+      <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
+        <h2 class="font-bold text-sm">佣金明細</h2>
+        <div id="aff-comms-table" class="overflow-x-auto text-xs"></div>
+      </div>
+    </section>
+
+    <!-- 許願池 -->
     <section id="tab-wishes" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
       <div class="flex justify-between items-center"><h2 class="font-bold text-sm">工具書許願池</h2><button onclick="loadWishes()" class="text-xs underline text-[#8A7461]">重新整理</button></div>
       <div id="wishes-table" class="overflow-x-auto text-xs"></div>
     </section>
 
+    <!-- 分享牆審核 -->
     <section id="tab-showcase" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
       <div class="flex flex-wrap justify-between items-center gap-2">
         <div>
           <h2 class="font-bold text-sm">成品分享牆審核</h2>
-          <p class="text-[11px] text-[#8A7461]">流程：先「核准上架」→ 再按「發送隨機折扣碼」（不審核是否買過工具）</p>
+          <p class="text-[11px] text-[#8A7461]">流程：先勾選「已轉發曝光」→「1. 核准上架」→「2. 產生並寄折扣碼」</p>
         </div>
         <button onclick="loadShowcase()" class="text-xs underline text-[#8A7461]">重新整理</button>
       </div>
       <div id="showcase-table" class="overflow-x-auto text-xs"></div>
     </section>
 
+    <!-- 折扣碼 -->
     <section id="tab-coupons" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-4">
       <div class="flex justify-between items-center">
         <div>
@@ -183,11 +227,13 @@
       <div id="coupons-table" class="overflow-x-auto text-xs"></div>
     </section>
 
+    <!-- 操作紀錄 -->
     <section id="tab-audit" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
       <div class="flex justify-between items-center"><h2 class="font-bold text-sm">操作紀錄 audit_logs</h2><button onclick="exportAuditCSV()" class="px-3 py-1.5 rounded-full bg-[#EFE3D3] text-xs font-bold">匯出 CSV</button></div>
       <div id="audit-table" class="overflow-x-auto text-xs"></div>
     </section>
 
+    <!-- CSV 匯入 -->
     <section id="tab-import" class="hidden bg-white p-6 rounded-2xl border border-[#E3D2BE] space-y-4">
       <h2 class="font-bold">CSV 匯入（backend-import-v6.csv）</h2>
       <div class="flex flex-wrap items-center gap-3">
@@ -200,11 +246,12 @@
     </section>
   </div>
 
-  <!-- 手機版底部固定分頁橫列（上滑隱藏） -->
+  <!-- 手機版底部固定分頁橫列 -->
   <nav id="admin-bottom-nav" class="admin-bottom-nav" aria-label="後台手機導覽">
     <button class="abn-item active" data-tab="books" onclick="switchTab('books')"><i class="fa-solid fa-book"></i><span>工具書</span></button>
     <button class="abn-item" data-tab="cats" onclick="switchTab('cats')"><i class="fa-solid fa-tags"></i><span>分類</span></button>
     <button class="abn-item" data-tab="orders" onclick="switchTab('orders')"><i class="fa-solid fa-receipt"></i><span>訂單信</span></button>
+    <button class="abn-item" data-tab="affiliate" onclick="switchTab('affiliate')"><i class="fa-solid fa-hand-holding-dollar"></i><span>推廣</span></button>
     <button class="abn-item" data-tab="wishes" onclick="switchTab('wishes')"><i class="fa-solid fa-wand-magic-sparkles"></i><span>許願</span></button>
     <button class="abn-item" data-tab="showcase" onclick="switchTab('showcase')"><i class="fa-solid fa-photo-film"></i><span>分享牆</span></button>
     <button class="abn-item" data-tab="coupons" onclick="switchTab('coupons')"><i class="fa-solid fa-ticket"></i><span>折扣碼</span></button>
@@ -212,7 +259,7 @@
     <button class="abn-item" data-tab="import" onclick="switchTab('import')"><i class="fa-solid fa-file-csv"></i><span>匯入</span></button>
   </nav>
 
-  <!-- 單本編輯彈窗（提高層級至 z-[100] 並加底部安全距離 pb-28，確保手機永遠按得到儲存） -->
+  <!-- 單本編輯彈窗（z-[100] ＋ pb-28 確保手機永遠按得到儲存） -->
   <div id="edit-modal" class="hidden fixed inset-0 z-[100] bg-black/50 p-3 pb-28 md:p-6 overflow-y-auto">
     <div class="max-w-4xl mx-auto bg-[#FFFDF8] rounded-3xl p-5 md:p-7 space-y-5 shadow-xl">
       <div class="flex justify-between items-center border-b border-[#E3D2BE] pb-3">
@@ -368,6 +415,7 @@
       await syncCategories(); await loadBooks();
       if (currentTab === 'cats') await loadCategories();
       if (currentTab === 'orders') await loadOrdersCenter();
+      if (currentTab === 'affiliate') await loadAffiliateTab();
       if (currentTab === 'wishes') await loadWishes();
       if (currentTab === 'showcase') await loadShowcase();
       if (currentTab === 'coupons') await loadCoupons();
@@ -378,9 +426,10 @@
     window.switchTab = async (name) => {
       currentTab = name;
       document.querySelectorAll('.tab-btn, .abn-item').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
-      ['books','cats','orders','wishes','showcase','coupons','audit','import'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name));
+      ['books','cats','orders','affiliate','wishes','showcase','coupons','audit','import'].forEach(t => document.getElementById(`tab-${t}`).classList.toggle('hidden', t !== name));
       await syncCategories();
       if (name === 'books') loadBooks(); if (name === 'cats') loadCategories(); if (name === 'orders') loadOrdersCenter();
+      if (name === 'affiliate') loadAffiliateTab();
       if (name === 'wishes') loadWishes(); if (name === 'showcase') loadShowcase(); if (name === 'coupons') loadCoupons(); if (name === 'audit') loadAudit();
     };
 
@@ -405,20 +454,6 @@
       };
       ['mousemove', 'mousedown', 'keydown', 'scroll', 'touchstart'].forEach(evt => window.addEventListener(evt, resetIdleTimer, { passive: true }));
       resetIdleTimer();
-
-      supabase.channel('sibyl-admin-live')
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'orders' }, (payload) => {
-          if (payload.eventType === 'INSERT') uiToast(`收到新訂單：${payload.new.order_no || ''}`, 'info');
-          if (!document.getElementById('tab-orders').classList.contains('hidden')) loadOrdersCenter();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'books' }, () => {
-          if (!document.getElementById('tab-books').classList.contains('hidden')) loadBooks();
-        })
-        .on('postgres_changes', { event: '*', schema: 'public', table: 'book_categories' }, async () => {
-          await syncCategories();
-          if (!document.getElementById('tab-cats').classList.contains('hidden')) loadCategories();
-        })
-        .subscribe();
     }
 
     async function loadBooks() { const { data } = await supabase.from('books').select('*').order('sort_weight', { ascending: true }); allBooks = data || []; renderBooksTable(); }
@@ -460,9 +495,7 @@
     window.updateCat = async (id, patch) => {
       const { error } = await supabase.from('book_categories').update(patch).eq('id', id);
       if (error) return uiToast('分類更新失敗：'+error.message,'error');
-      await syncCategories(); await loadCategories();
-      if (!document.getElementById('tab-orders').classList.contains('hidden')) await loadOrdersCenter();
-      uiToast('分類已同步更新');
+      await syncCategories(); await loadCategories(); uiToast('分類已同步更新');
     };
     window.deleteCat = async (id) => { if (!(await uiConfirm('確定刪除此分類？'))) return; await supabase.from('book_categories').delete().eq('id', id); await syncCategories(); loadCategories(); };
 
@@ -487,7 +520,6 @@
       document.getElementById('ed-lf-enabled').checked = Boolean(b.limited_free_enabled);
       document.getElementById('ed-lf-start').value = toLocalInput(b.limited_free_start); document.getElementById('ed-lf-end').value = toLocalInput(b.limited_free_end);
       renderGallery();
-      // 打開編輯時隱藏手機底部導覽列，避免遮擋儲存按鈕
       const abn = document.getElementById('admin-bottom-nav'); if (abn) abn.style.display = 'none';
       document.getElementById('edit-modal').classList.remove('hidden');
     };
@@ -585,21 +617,94 @@
       uiToast(r.ok ? `已寄出 ${r.sent_count} 封` : r.message, r.ok ? 'success' : 'error');
     };
 
+    // ================= 買家推廣（參數／碼／匯款／佣金） =================
+    async function loadAffiliateTab() {
+      const { data: settings } = await supabase.from('affiliate_settings').select('key,value');
+      const sm = {}; (settings||[]).forEach(r => sm[r.key] = r.value);
+      document.getElementById('aff-enabled').checked = String(sm.enabled ?? 'true') === 'true';
+      document.getElementById('aff-disc').value = sm.discount_rate ?? 10;
+      document.getElementById('aff-comm').value = sm.commission_rate ?? 20;
+      document.getElementById('aff-thresh').value = sm.payout_threshold ?? 500;
+      document.getElementById('aff-cool').value = sm.cooling_days ?? 14;
+
+      const { data: codes } = await supabase.from('affiliate_codes').select('*').order('created_at', { ascending: false });
+      document.getElementById('aff-codes-table').innerHTML = (codes && codes.length)
+        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">推廣碼</th><th class="p-2">買家信箱</th><th class="p-2">來源</th><th class="p-2">狀態</th><th class="p-2">操作</th></tr></thead><tbody>${codes.map(c=>`<tr class="border-b"><td class="p-2 font-mono font-bold">${esc(c.code)}</td><td class="p-2">${esc(c.owner_email)}</td><td class="p-2">${esc(c.source)}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full ${c.status==='active'?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-700'}">${esc(c.status)}</span></td><td class="p-2"><button onclick="toggleAffCode('${c.id}','${c.status==='active'?'disabled':'active'}')" class="underline font-bold">${c.status==='active'?'停用':'啟用'}</button></td></tr>`).join('')}</tbody></table>`
+        : '<p class="text-[#8A7461] p-2">尚無推廣碼紀錄（首次執行 SQL 建表後會自動顯示）。</p>';
+
+      const { data: payouts } = await supabase.from('affiliate_payouts').select('*').order('applied_at', { ascending: false });
+      document.getElementById('aff-payouts-table').innerHTML = (payouts && payouts.length)
+        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">申請人</th><th class="p-2">金額</th><th class="p-2">銀行帳戶</th><th class="p-2">狀態</th><th class="p-2">操作</th></tr></thead><tbody>${payouts.map(p=>`<tr class="border-b"><td class="p-2">${esc(p.owner_email)}</td><td class="p-2 font-bold">NT$${p.amount}</td><td class="p-2">${esc(p.bank)} / ${esc(p.account)} (${esc(p.account_name)})</td><td class="p-2">${esc(p.status)}</td><td class="p-2 flex gap-2">${p.status==='pending'?`<button onclick="decidePayout('${p.id}','paid')" class="px-2.5 py-1 rounded-full bg-emerald-700 text-white font-bold">已匯款</button><button onclick="decidePayout('${p.id}','rejected')" class="px-2.5 py-1 rounded-full bg-rose-700 text-white font-bold">退回</button>`:'—'}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="text-[#8A7461] p-2">目前沒有匯款申請。</p>';
+
+      const { data: comms } = await supabase.from('affiliate_commissions').select('*').order('created_at', { ascending: false }).limit(100);
+      document.getElementById('aff-comms-table').innerHTML = (comms && comms.length)
+        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">單號</th><th class="p-2">推廣碼</th><th class="p-2">實付</th><th class="p-2">分潤</th><th class="p-2">狀態</th><th class="p-2">操作</th></tr></thead><tbody>${comms.map(cm=>`<tr class="border-b"><td class="p-2 font-mono">${esc(cm.order_no)}</td><td class="p-2 font-mono">${esc(cm.code)}</td><td class="p-2">NT$${cm.paid_amount}</td><td class="p-2 font-bold text-[#8B5E3C]">NT$${cm.commission_amount}</td><td class="p-2">${esc(cm.status)}</td><td class="p-2 flex gap-2">${cm.status==='pending'?`<button onclick="updateCommStatus('${cm.id}','confirmed')" class="underline text-emerald-700 font-bold">確認</button><button onclick="updateCommStatus('${cm.id}','clawed_back')" class="underline text-rose-700 font-bold">駁回扣回</button>`:'—'}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="text-[#8A7461] p-2">尚無佣金明細。</p>';
+    }
+
+    window.saveAffiliateSettings = async () => {
+      const rows = [
+        { key: 'enabled', value: String(document.getElementById('aff-enabled').checked) },
+        { key: 'discount_rate', value: String(document.getElementById('aff-disc').value || 10) },
+        { key: 'commission_rate', value: String(document.getElementById('aff-comm').value || 20) },
+        { key: 'payout_threshold', value: String(document.getElementById('aff-thresh').value || 500) },
+        { key: 'cooling_days', value: String(document.getElementById('aff-cool').value || 14) }
+      ];
+      const { error } = await supabase.from('affiliate_settings').upsert(rows, { onConflict: 'key' });
+      if (error) return uiToast('儲存失敗：' + error.message, 'error');
+      uiToast('推廣參數已儲存');
+    };
+
+    window.manualCreateAffCode = async () => {
+      const email = await uiPrompt('輸入推廣者信箱'); if (!email) return;
+      const code = (await uiPrompt('輸入推廣碼（英文大寫，如 SIBYL-VIP）', 'SIBYL-' + genRandomCode().slice(-4))) || '';
+      if (!code.trim()) return;
+      const cleanEmail = email.trim().toLowerCase();
+      const { error } = await supabase.from('affiliate_codes').insert({
+        code: code.trim().toUpperCase(),
+        owner_email: cleanEmail,
+        owner_dedup_email: cleanEmail,
+        status: 'active',
+        source: 'manual'
+      });
+      if (error) return uiToast('建立失敗：' + error.message, 'error');
+      uiToast('已建立推廣碼'); loadAffiliateTab();
+    };
+    window.toggleAffCode = async (id, next) => { await supabase.from('affiliate_codes').update({ status: next }).eq('id', id); loadAffiliateTab(); };
+    window.updateCommStatus = async (id, next) => { await supabase.from('affiliate_commissions').update({ status: next }).eq('id', id); loadAffiliateTab(); };
+    window.decidePayout = async (id, decision) => {
+      let reject_reason = '';
+      if (decision === 'rejected') {
+        reject_reason = await uiPrompt('請輸入退回原因（必填）');
+        if (!reject_reason || !reject_reason.trim()) return uiToast('退回必須填寫原因', 'warning');
+      } else if (!(await uiConfirm('確認已完成線下匯款？系統將標記已匯款並寄信通知推廣者。'))) return;
+      const r = await fetch(GAS_API_URL, {
+        method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'admin_payout_action', payout_id: id, decision, reject_reason, actor_email: currentAdminEmail })
+      }).then(x => x.json());
+      if (r.ok) { uiToast(decision === 'paid' ? '已標記匯款並通知' : '已退回並通知'); loadAffiliateTab(); }
+      else uiToast(r.message || '操作失敗', 'error');
+    };
+
+    // ================= 許願池 / 分享牆 / 折扣碼 / 紀錄 / CSV =================
     async function loadWishes() { const { data } = await supabase.from('book_wishes').select('*').order('created_at', { ascending: false }); document.getElementById('wishes-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間</th><th class="p-2">對應工具</th><th class="p-2">許願內容</th><th class="p-2">信箱</th><th class="p-2">已處理</th></tr></thead><tbody>${(data||[]).map(w=>`<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(w.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2 font-bold">${esc(w.book_title||'不指定')}</td><td class="p-2">${esc(w.content)}</td><td class="p-2">${esc(w.contact_email||'—')}</td><td class="p-2"><input type="checkbox" ${w.is_resolved?'checked':''} onchange="supabase.from('book_wishes').update({is_resolved:this.checked}).eq('id','${w.id}')"/></td></tr>`).join('')}</tbody></table>`; }
 
     async function loadShowcase() {
       const { data, error } = await supabase.from('showcase_submissions').select('*, books(title, slug)').order('created_at', { ascending: false });
       if (error) { document.getElementById('showcase-table').innerHTML = `<p class="text-red-700 p-3">讀取失敗：${esc(error.message)}</p>`; return; }
       if (!data || !data.length) { document.getElementById('showcase-table').innerHTML = `<p class="text-[#8A7461] p-4 text-center">目前沒有分享牆投稿紀錄。</p>`; return; }
-      document.getElementById('showcase-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">投稿信箱</th><th class="p-2">對應工具書</th><th class="p-2">成品連結</th><th class="p-2">狀態</th><th class="p-2">已發折扣碼</th><th class="p-2">操作</th></tr></thead><tbody>${data.map(s=>`<tr class="border-b"><td class="p-2">${esc(s.email)}</td><td class="p-2 font-bold">${esc((s.books&&s.books.title)||'—')}</td><td class="p-2"><a href="${esc(s.post_url)}" target="_blank" class="underline text-[#8B5E3C] font-bold">開啟查看</a></td><td class="p-2"><span class="px-2 py-0.5 rounded-full ${s.review_status==='approved'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${esc(s.review_status)}</span></td><td class="p-2 font-mono font-bold">${esc(s.discount_code_issued||'尚未發送')}</td><td class="p-2 flex flex-wrap gap-1.5">${s.review_status==='pending'?`<button onclick="approveShowcaseOnly('${s.id}')" class="px-2.5 py-1 rounded-full bg-[#3B2A20] text-white font-bold">1. 核准上架</button>`:(!s.discount_code_issued?`<button onclick="issueShowcaseCoupon('${s.id}','${esc(s.email)}')" class="px-2.5 py-1 rounded-full bg-[#8B5E3C] text-white font-bold">2. 產生並寄折扣碼</button>`:`<span class="text-emerald-700 font-bold">已完成</span>`)}<button onclick="deleteShowcase('${s.id}')" class="px-2 py-1 text-red-700 underline">刪</button></td></tr>`).join('')}</tbody></table>`;
+      document.getElementById('showcase-table').innerHTML = `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">投稿信箱</th><th class="p-2">對應工具書</th><th class="p-2">成品連結</th><th class="p-2">已轉發</th><th class="p-2">狀態</th><th class="p-2">已發折扣碼</th><th class="p-2">操作</th></tr></thead><tbody>${data.map(s=>`<tr class="border-b"><td class="p-2">${esc(s.email)}</td><td class="p-2 font-bold">${esc((s.books&&s.books.title)||'—')}</td><td class="p-2"><a href="${esc(s.post_url)}" target="_blank" class="underline text-[#8B5E3C] font-bold">開啟查看</a></td><td class="p-2"><input type="checkbox" ${s.is_reposted?'checked':''} onchange="toggleReposted('${s.id}',this.checked)"/></td><td class="p-2"><span class="px-2 py-0.5 rounded-full ${s.review_status==='approved'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${esc(s.review_status)}</span></td><td class="p-2 font-mono font-bold">${esc(s.discount_code_issued||'尚未發送')}</td><td class="p-2 flex flex-wrap gap-1.5">${s.review_status==='pending'?`<button onclick="approveShowcaseOnly('${s.id}')" class="px-2.5 py-1 rounded-full bg-[#3B2A20] text-white font-bold">1. 核准上架</button>`:(!s.discount_code_issued?`<button onclick="issueShowcaseCoupon('${s.id}','${esc(s.email)}',${Boolean(s.is_reposted)})" class="px-2.5 py-1 rounded-full bg-[#8B5E3C] text-white font-bold">2. 產生並寄折扣碼</button>`:`<span class="text-emerald-700 font-bold">已完成</span>`)}<button onclick="deleteShowcase('${s.id}')" class="px-2 py-1 text-red-700 underline">刪</button></td></tr>`).join('')}</tbody></table>`;
     }
+    window.toggleReposted = async (id, checked) => { await supabase.from('showcase_submissions').update({ is_reposted: checked }).eq('id', id); loadShowcase(); };
     window.approveShowcaseOnly = async (id) => {
       if (!(await uiConfirm('確認核准上架到分享牆？（上架後再決定何時發送隨機折扣碼）'))) return;
-      const { error } = await supabase.from('showcase_submissions').update({ review_status: 'approved' }).eq('id', id);
+      const { error } = await supabase.from('showcase_submissions').update({ review_status: 'approved', approved_at: new Date().toISOString() }).eq('id', id);
       if (error) return uiToast('核准失敗：' + error.message, 'error');
-      uiToast('已核准上架，現在可按「產生並寄折扣碼」'); loadShowcase();
+      uiToast('已核准上架'); loadShowcase();
     };
-    window.issueShowcaseCoupon = async (id, email) => {
+    window.issueShowcaseCoupon = async (id, email, isReposted) => {
+      if (!isReposted) return uiToast('請先勾選「已轉發」曝光後再發送折扣碼', 'warning');
       if (!(await uiConfirm(`確定要產生一組隨機折扣碼，並寄送到 ${email} 嗎？`))) return;
       const r = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'approve_showcase', submission_id: id }) }).then(x => x.json());
       if (r.ok) { uiToast(`已寄出隨機折扣碼：${r.code}`); loadShowcase(); return; }
