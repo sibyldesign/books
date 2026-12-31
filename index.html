@@ -470,6 +470,7 @@
         <button data-nav="search" onclick="navigate('search')">搜尋</button>
         <button data-nav="showcase" onclick="navigate('showcase')">分享牆</button>
         <button data-nav="wish" onclick="navigate('wish')">許願區</button>
+        <button data-nav="affiliate" onclick="navigate('affiliate')">推廣專區</button>
         <button class="nav-cart" onclick="navigate('cart')">
           <i class="fa-solid fa-bag-shopping"></i>
           <span id="cart-count" class="cart-badge">0</span>
@@ -1058,6 +1059,47 @@
     <section id="page-cart" class="hidden wrap fade-up" style="padding:30px 16px;">
       <h2 style="font-size:24px;font-weight:800;margin:0 0 16px;">購物車</h2>
       <div id="cart-body"></div>
+    </section>
+
+    <!-- 11. 推廣專區 -->
+    <section id="page-affiliate" class="hidden wrap fade-up" style="padding:30px 16px;">
+      <div class="section-head"><h2>推廣專區</h2><p>朋友折 5%，你拿最高 15% 分潤。每月 10 日結算，滿 NT$500 可申請撥款（扣轉帳費 NT$15）</p></div>
+      <div id="aff-login" class="card" style="max-width:520px;margin:0 auto;padding:24px;display:flex;flex-direction:column;gap:12px;">
+        <strong>用購買信箱登入</strong>
+        <input id="aff-email" type="email" class="input" placeholder="購買工具書的信箱" autocomplete="email" />
+        <button type="button" id="aff-otp-btn" class="btn-primary" onclick="affRequestCode()">寄登入連結到信箱</button>
+        <p style="font-size:12px;color:var(--muted);margin:0;">點信裡的連結就會自動登入推廣專區，不用密碼。</p>
+        <p id="aff-login-msg" style="font-size:13px;margin:0;"></p>
+      </div>
+      <div id="aff-dash" class="hidden" style="max-width:860px;margin:0 auto;display:flex;flex-direction:column;gap:16px;">
+        <div class="card" style="padding:20px;">
+          <div style="display:flex;justify-content:space-between;flex-wrap:wrap;gap:10px;"><strong>我的專屬碼</strong><button type="button" class="btn-soft" onclick="affLogout()">登出</button></div>
+          <p style="font-size:22px;font-weight:900;margin:10px 0;" id="aff-my-code">—</p>
+          <p style="word-break:break-all;font-size:13px;" id="aff-my-link">—</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;"><button type="button" class="btn-primary" style="width:auto;padding:10px 18px;" onclick="copyText(document.getElementById('aff-my-link').textContent,'專屬連結已複製')">複製專屬連結</button>
+          <button type="button" class="btn-soft" onclick="copyText(document.getElementById('aff-my-code').textContent,'專屬碼已複製')">複製專屬碼</button></div>
+          <p style="font-size:12px;color:var(--muted);">分享時記得標明「有分潤」。</p>
+        </div>
+        <div class="card" style="padding:20px;" id="aff-summary"></div>
+        <div class="card" style="padding:20px;">
+          <strong>收款資料（銀行轉帳為主，不用加 LINE 好友）</strong>
+          <div style="display:flex;flex-direction:column;gap:10px;margin-top:12px;">
+            <input id="aff-pay-name" class="input" placeholder="收款人姓名（與帳戶同名）" />
+            <select id="aff-pay-method" class="input"><option value="bank">銀行／郵局轉帳</option><option value="jkopay">街口支付（396）</option><option value="ipass">一卡通 iPASS MONEY（391）</option><option value="easywallet">悠遊付（390）</option></select>
+            <input id="aff-pay-bank" class="input" placeholder="銀行名稱＋代碼（電子支付可填名稱）" />
+            <input id="aff-pay-account" class="input" placeholder="帳號（已存過會顯示遮罩，要改再重填完整帳號）" autocomplete="off" />
+            <input id="aff-line-id" class="input" placeholder="LINE ID（選填，只作聯繫備註）" />
+            <button type="button" id="aff-save-btn" class="btn-soft" onclick="affSavePayoutInfo()">儲存收款資料</button>
+            <p id="aff-pay-msg" style="font-size:13px;margin:0;"></p>
+          </div>
+        </div>
+        <div class="card" style="padding:20px;">
+          <strong>申請撥款</strong><p id="aff-apply-info" style="font-size:14px;"></p>
+          <button type="button" id="aff-apply-btn" class="btn-primary" onclick="affApplyPayout()">申請撥款</button>
+          <div id="aff-payouts" style="margin-top:12px;font-size:13px;"></div>
+        </div>
+        <div class="card" style="padding:20px;overflow-x:auto;"><strong>佣金明細</strong><div id="aff-comms" style="margin-top:10px;font-size:13px;"></div></div>
+      </div>
     </section>
   </main>
 
@@ -2056,7 +2098,108 @@ window.buyNow = (slugOrArr) => {
       box.innerHTML = `<div style="text-align:center;margin-bottom:16px;"><div style="font-size:12px;font-weight:800;color:var(--accent);">測驗結果</div><h3 style="font-size:20px;font-weight:800;margin:4px 0 6px;">這組最適合現在的你</h3><p style="font-size:13.5px;color:var(--ink-2);margin:0;">${cfg.why}</p></div><div style="display:flex;flex-direction:column;gap:10px;">${cardHtml(mainBook, a3==='A'?'先免費試一本':'主推工具書', true)}${relBooks.map(r=>cardHtml(r,'相關推薦',false)).join('')}${cardHtml(freeBook,'免費入口',false)}</div><div class="btn-row" style="margin-top:18px;"><button type="button" class="btn-soft" onclick="initQuiz()">重新測一次</button><button type="button" class="btn-primary" onclick="navigate('catalog')">直接逛全部</button></div><p style="text-align:center;font-size:11.5px;color:var(--muted);margin:14px 0 0;">Sibyl x Muse 工具書，貼上就能用</p>`;
     }
 
-    const ALL_PAGES = ['home','video','catalog','detail','notfound','showcase','wish','cart','fav','search'];
+
+    // ===== 推廣專區 =====
+    let affPortalData = null;
+    const affGas = async (payload) => {
+      const res = await fetch(GAS_API_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'}, body: JSON.stringify(payload) });
+      const txt = await res.text();
+      try { return JSON.parse(txt); } catch(e) { throw new Error('後端回應不是 JSON（HTTP '+res.status+'），推廣專區後端可能尚未部署'); }
+    };
+    const affMsg = (id, t, ok) => { const el=document.getElementById(id); if(el){ el.textContent=t; el.style.color=ok?'var(--ok,#2e7d32)':'var(--err,#c0392b)'; } };
+    window.affRequestCode = async () => {
+      const email=document.getElementById('aff-email').value.trim().toLowerCase();
+      if(!/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email)) return affMsg('aff-login-msg','請輸入正確信箱');
+      const btn=document.getElementById('aff-otp-btn'); btn.disabled=true;
+      try { const r=await affGas({action:'request_affiliate_login',email});
+        affMsg('aff-login-msg', r.ok?'登入連結已寄出，請到信箱點連結進專區':(r.message||'寄送失敗'), r.ok);
+        if(r.ok) localStorage.setItem('sibyl_aff_email',email);
+      } catch(e){ affMsg('aff-login-msg','寄送失敗：'+e.message+'。請稍後再試或聯繫官方 LINE'); }
+      finally{ btn.disabled=false; }
+    };
+    window.loadAffiliatePortal = async () => {
+      const urlToken=new URLSearchParams(location.search).get('portal_token');
+      if(urlToken){ localStorage.setItem('sibyl_aff_token',urlToken); }
+      const token=urlToken||localStorage.getItem('sibyl_aff_token');
+      if(!token) return;
+      try { const r=await affGas({action:'get_affiliate_portal',token,portal_token:token});
+        if(r.ok) renderAffPortal(r.data||r);
+        else { localStorage.removeItem('sibyl_aff_token'); affMsg('aff-login-msg',r.message||'登入連結失效，請重新寄送'); }
+      } catch(e){ affMsg('aff-login-msg','載入專區失敗：'+e.message); }
+    };
+    window.affLogout = () => { localStorage.removeItem('sibyl_aff_token'); affPortalData=null;
+      document.getElementById('aff-dash').classList.add('hidden'); document.getElementById('aff-login').classList.remove('hidden'); };
+    function renderAffPortal(d){
+      const stats=d.stats||{};
+      affPortalData=Object.assign({},d,stats);
+      document.getElementById('aff-login').classList.add('hidden');
+      document.getElementById('aff-dash').classList.remove('hidden');
+      const code=d.code||stats.code||''; const link=d.link||stats.link||('https://books.heysibyl.com/?ref='+code);
+      document.getElementById('aff-my-code').textContent=code||'—';
+      document.getElementById('aff-my-link').textContent=link;
+      const cnt=Number(stats.confirmed_count_month??stats.confirmed_count??stats.month_count??d.confirmed_count??0);
+      const tier=Number(stats.tier_rate??d.tier_rate??(cnt>=16?15:cnt>=6?12:8));
+      const nextTxt = cnt>=16?'已是最高階 15%':cnt>=6?('再 '+(16-cnt)+' 筆升 15%（整月一起升級）'):('再 '+(6-cnt)+' 筆升 12%（整月一起升級）');
+      const payable=Number(stats.payable_amount??stats.payable??stats.balance??d.payable_amount??0);
+      const est=Number(stats.estimated_amount??stats.estimated??d.estimated_amount??0);
+      const showcases=d.showcases||stats.showcases||[];
+      document.getElementById('aff-summary').innerHTML =
+        '<strong>本月進度</strong><p style="font-size:14px;line-height:1.9;">確認筆數：<b>'+cnt+'</b> 筆｜目前階梯：<b>'+tier+'%</b>｜'+esc(nextTxt)+
+        '<br>預估佣金：NT$'+est+'｜可撥餘額：<b>NT$'+payable+'</b>'+(showcases.length?'<br>分享牆投稿：'+showcases.length+' 件':'')+
+        '<br><span style="color:var(--muted);font-size:12px;">冷卻 14 天無退款轉已確認，每月 10 日結算上月。</span></p>';
+      const pi=d.payout_info||stats.payout_info||{};
+      document.getElementById('aff-pay-name').value=pi.account_name||pi.payout_name||d.account_name||d.owner_name||'';
+      document.getElementById('aff-pay-method').value=pi.payout_method||'bank';
+      document.getElementById('aff-pay-bank').value=pi.bank||pi.bank_name||d.bank||'';
+      document.getElementById('aff-pay-account').value='';
+      const last5=pi.account_last5||d.account_last5||'';
+      document.getElementById('aff-pay-account').placeholder=last5?('已存帳號 ****'+last5+'，申請撥款時請重填完整帳號確認'):'完整帳號（申請撥款必填）';
+      document.getElementById('aff-line-id').value=pi.line_id||d.line_id||'';
+      if(d.email) localStorage.setItem('sibyl_aff_email',d.email);
+      const fee=Number(stats.transfer_fee??d.transfer_fee??15), thresh=Number(stats.payout_threshold??d.payout_threshold??500);
+      document.getElementById('aff-apply-info').textContent = payable>=thresh
+        ? ('可申請 NT$'+payable+'，扣轉帳費 NT$'+fee+'，實匯 NT$'+Math.max(0,payable-fee)+'（每月 15 日轉帳）。申請前請填好上方收款資料。')
+        : ('可撥 NT$'+payable+'，滿 NT$'+thresh+' 才能申請，還差 NT$'+(thresh-payable));
+      document.getElementById('aff-apply-btn').disabled = payable<thresh;
+      const payouts=d.payouts||stats.payouts||[];
+      document.getElementById('aff-payouts').innerHTML = payouts.length
+        ? payouts.map(x=>'<div>申請 NT$'+Number(x.amount_gross??x.amount??0)+'｜實匯 NT$'+Number(x.amount_net??0)+'｜狀態：'+esc(x.status||'')+(x.reject_reason?'｜退回原因：'+esc(x.reject_reason):'')+'</div>').join('')
+        : '尚無撥款申請紀錄。';
+      const comms=d.commissions||stats.commissions||[];
+      document.getElementById('aff-comms').innerHTML = comms.length
+        ? '<table style="width:100%;border-collapse:collapse;"><thead><tr><th style="text-align:left;padding:6px;">單號</th><th style="text-align:left;padding:6px;">含稅實收</th><th style="text-align:left;padding:6px;">未稅／平台費／基數</th><th style="text-align:left;padding:6px;">比例</th><th style="text-align:left;padding:6px;">佣金</th><th style="text-align:left;padding:6px;">狀態</th><th style="text-align:left;padding:6px;">冷卻到期</th></tr></thead><tbody>'
+          + comms.map(cm=>'<tr style="border-top:1px solid var(--line);"><td style="padding:6px;">'+esc(cm.order_no||cm.order_id||'—')+'</td><td style="padding:6px;">NT$'+Number(cm.paid_amount_incl_tax??cm.paid_amount??0)+'</td><td style="padding:6px;">NT$'+Number(cm.untaxed_amount??0)+'／-NT$'+Number(cm.gateway_fee_amount??0)+'／NT$'+Number(cm.commission_base??0)+'</td><td style="padding:6px;">'+esc(cm.tier_rate??cm.rate??'—')+'%</td><td style="padding:6px;"><b>NT$'+Number(cm.commission_amount??0)+'</b></td><td style="padding:6px;">'+esc(cm.status||'')+'</td><td style="padding:6px;">'+esc(cm.cooling_until||cm.confirmed_at||'—')+'</td></tr>').join('')
+          + '</tbody></table>'
+        : '尚無佣金明細。朋友用你的碼或連結購買後會出現在這裡。';
+    }
+    window.affSavePayoutInfo = async () => {
+      // 後端無獨立存收款 action：先存在本機，申請撥款時一併送 apply_affiliate_payout
+      const info={account_name:document.getElementById('aff-pay-name').value.trim(),
+        payout_method:document.getElementById('aff-pay-method').value,
+        bank:document.getElementById('aff-pay-bank').value.trim(),
+        line_id:document.getElementById('aff-line-id').value.trim()};
+      if(!info.account_name||!info.bank) return affMsg('aff-pay-msg','姓名與銀行／支付名稱必填');
+      localStorage.setItem('sibyl_aff_payout_info',JSON.stringify(info));
+      affMsg('aff-pay-msg','已記住收款資料，申請撥款時會一併送出審核',true);
+    };
+    window.affApplyPayout = async () => {
+      const email=(affPortalData&&affPortalData.email)||localStorage.getItem('sibyl_aff_email')||document.getElementById('aff-email').value.trim().toLowerCase();
+      const bank=document.getElementById('aff-pay-bank').value.trim();
+      const account=document.getElementById('aff-pay-account').value.replace(/[\s-]/g,'');
+      const account_name=document.getElementById('aff-pay-name').value.trim();
+      if(!email||!bank||!account||!account_name) return alert('申請前請填好：信箱、銀行、完整帳號、收款人姓名');
+      if(!confirm('確定申請撥款？實匯＝總額－轉帳費 NT$15，審核通過每月 15 日轉帳。')) return;
+      const btn=document.getElementById('aff-apply-btn'); btn.disabled=true;
+      try{ const r=await affGas({action:'apply_affiliate_payout',email,bank,account,account_name,
+          token:localStorage.getItem('sibyl_aff_token')||'',portal_token:localStorage.getItem('sibyl_aff_token')||'',
+          code:(affPortalData&&affPortalData.code)||'',line_id:document.getElementById('aff-line-id').value.trim(),
+          payout_method:document.getElementById('aff-pay-method').value});
+        alert(r.ok?'申請已送出，審核通過後每月 15 日轉帳，會寄信通知。':(r.message||'申請失敗'));
+        if(r.ok) loadAffiliatePortal();
+      }catch(e){ alert('申請失敗：'+e.message); } finally{ btn.disabled=false; }
+    };
+
+    const ALL_PAGES = ['home','video','catalog','detail','notfound','showcase','wish','cart','fav','search','affiliate'];
     window.navigate = (page) => {
       ALL_PAGES.forEach(p => {
         const el = document.getElementById(`page-${p}`);
@@ -2071,11 +2214,13 @@ window.buyNow = (slugOrArr) => {
         const url = new URL(location.href);
         url.searchParams.set('tab', page);
         if (page !== 'catalog') url.searchParams.delete('cat');
+        if (page !== 'affiliate') url.searchParams.delete('portal_token');
         history.replaceState(null, '', url.pathname + url.search + (page === 'video' ? location.hash : ''));
       }
       if (page === 'fav') renderFavPage();
       if (page === 'search') runSearch();
       if (page === 'showcase') loadShowcaseWall();
+      if (page === 'affiliate') loadAffiliatePortal();
       updateBadges();
       setTimeout(observeReveals, 60);
     };
@@ -2087,6 +2232,7 @@ window.buyNow = (slugOrArr) => {
       const hashRaw = location.hash.replace('#', '').trim();
       const catKeys = new Set(CATS.map(c => String(c.k || '').toUpperCase()));
 
+      if (hashRaw.toLowerCase() === 'affiliate' || p.get('portal_token')) { navigate('affiliate'); return; }
       if (hashRaw.toLowerCase() === 'shopee' || hashRaw.toLowerCase() === 'reels' || hashRaw.toLowerCase() === 'pro') {
         navigate('video');
         switchVideoTab(hashRaw.toLowerCase());
