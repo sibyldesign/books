@@ -96,6 +96,7 @@
           <option value="">全部狀態</option><option value="draft">draft 草稿</option><option value="published">published 上架中</option><option value="unpublished">unpublished 已下架</option>
         </select>
         <span class="text-xs text-[#8A7461]">顯示 <strong id="books-count">0</strong> 本</span>
+        <button onclick="openCreateBookModal()" class="px-4 py-2 rounded-full bg-[#3B2A20] text-white text-xs font-bold shrink-0">＋ 手動新增商品</button>
       </div>
       <div class="flex flex-wrap gap-2 items-center bg-[#EFE3D3] p-3 rounded-2xl border border-[#E3D2BE] text-xs">
         <label class="flex items-center gap-1.5 font-bold"><input type="checkbox" onchange="toggleAllBooks(this.checked)" /> 全選</label>
@@ -291,7 +292,11 @@
         <h3 class="font-bold text-base">編輯工具書：<span id="ed-slug-label" class="font-mono text-[#8B5E3C]"></span></h3>
         <button onclick="closeEditModal()" class="text-sm font-bold text-[#8A7461]">關閉 ✕</button>
       </div>
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+     <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+        <div id="ed-slug-input-wrap" class="hidden md:col-span-3">
+          <label class="font-bold block mb-1">網址代碼 slug *（小寫英文、數字、連字號，建立後不可改）</label>
+          <input id="ed-slug-input" placeholder="例如：ig-story-pack" oninput="this.value=this.value.toLowerCase().replace(/[^a-z0-9-]/g,'')" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE] font-mono bg-white" />
+        </div>
         <div><label class="font-bold block mb-1">標題 *</label><input id="ed-title" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
         <div><label class="font-bold block mb-1">分類 *</label><select id="ed-category" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE] bg-white"></select></div>
         <div><label class="font-bold block mb-1">排序權重</label><input id="ed-sort" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
@@ -526,63 +531,139 @@
 
     const toLocalInput = (iso) => iso ? new Date(new Date(iso).getTime() + 8 * 3600 * 1000).toISOString().slice(0, 16) : '';
     const fromTaipeiInput = (val) => val ? new Date(val + '+08:00').toISOString() : null;
-    window.openEdit = async (id) => {
-      const b = allBooks.find(x => x.id === id); if (!b) return; editingBook = b;
-      editingGallery = Array.isArray(b.gallery_urls) && b.gallery_urls.length ? [...b.gallery_urls] : (b.cover_url ? [b.cover_url] : []);
-      document.getElementById('ed-slug-label').textContent = b.slug; document.getElementById('ed-title').value = b.title || '';
+    let isCreatingBook = false;
+
+    window.openCreateBookModal = async () => {
+      isCreatingBook = true;
+      editingBook = null;
+      editingGallery = [];
+      document.getElementById('ed-slug-label').textContent = '（新增中）';
+      document.getElementById('ed-slug-input-wrap').classList.remove('hidden');
+      document.getElementById('ed-slug-input').value = '';
+      document.getElementById('ed-title').value = '';
       const { data: catOpts } = await supabase.from('book_categories').select('cat_key,label').order('sort_order', { ascending: true });
-      const sel = document.getElementById('ed-category'), curCat = b.category || '';
-      sel.innerHTML = (!(catOpts||[]).some(c=>c.cat_key===curCat) && curCat ? `<option value="${esc(curCat)}" selected>${esc(curCat)}</option>` : '') + (catOpts||[]).map(c=>`<option value="${esc(c.cat_key)}" ${curCat===c.cat_key?'selected':''}>${esc(c.label)} (${esc(c.cat_key)})</option>`).join('');
-      document.getElementById('ed-sort').value = b.sort_weight ?? 100; document.getElementById('ed-price').value = b.price ?? 0; document.getElementById('ed-compare').value = b.compare_price ?? 0;
-      document.getElementById('ed-download').value = b.download_url || ''; document.getElementById('ed-version').value = b.version || 'v1.0';
-      document.getElementById('ed-badge-type').value = b.badge_type || '';
-      document.getElementById('ed-badge-text').value = b.badge_text || '';
-      updateBadgePreviewIcon(b.badge_type || '');
-      document.getElementById('ed-pain').value = b.pain_point || ''; document.getElementById('ed-deliver').value = b.deliverables || '';
-      document.getElementById('ed-fit').value = b.fit_for || ''; document.getElementById('ed-notfit').value = b.not_fit_for || ''; document.getElementById('ed-faq').value = b.faq_text || '';
+      document.getElementById('ed-category').innerHTML = (catOpts || []).filter(c => c.cat_key !== 'ALL').map(c => `<option value="${esc(c.cat_key)}">${esc(c.label)} (${esc(c.cat_key)})</option>`).join('');
+      document.getElementById('ed-sort').value = 100;
+      document.getElementById('ed-price').value = 399;
+      document.getElementById('ed-compare').value = 0;
+      document.getElementById('ed-download').value = '';
+      document.getElementById('ed-version').value = 'v1.0';
+      document.getElementById('ed-badge-type').value = '';
+      document.getElementById('ed-badge-text').value = '';
+      updateBadgePreviewIcon('');
+      document.getElementById('ed-pain').value = '';
+      document.getElementById('ed-deliver').value = '';
+      document.getElementById('ed-fit').value = '';
+      document.getElementById('ed-notfit').value = '';
+      document.getElementById('ed-faq').value = '';
       syncMd('ed-pain', 'pv-pain');
-      document.getElementById('ed-status').innerHTML = (b.visibility_status==='published'?['published','unpublished']:['draft','published','unpublished']).map(s=>`<option value="${s}" ${b.visibility_status===s?'selected':''}>${s}</option>`).join('');
-      document.getElementById('ed-lf-enabled').checked = Boolean(b.limited_free_enabled);
-      document.getElementById('ed-lf-start').value = toLocalInput(b.limited_free_start); document.getElementById('ed-lf-end').value = toLocalInput(b.limited_free_end);
+      document.getElementById('ed-status').innerHTML = ['draft','published','unpublished'].map(s => `<option value="${s}">${s}</option>`).join('');
+      document.getElementById('ed-lf-enabled').checked = false;
+      document.getElementById('ed-lf-start').value = '';
+      document.getElementById('ed-lf-end').value = '';
       renderGallery();
       const abn = document.getElementById('admin-bottom-nav'); if (abn) abn.style.display = 'none';
       document.getElementById('edit-modal').classList.remove('hidden');
     };
+
+    window.openEdit = async (id) => {
+      const b = allBooks.find(x => x.id === id); if (!b) return;
+      isCreatingBook = false;
+      editingBook = b;
+      editingGallery = Array.isArray(b.gallery_urls) && b.gallery_urls.length ? [...b.gallery_urls] : (b.cover_url ? [b.cover_url] : []);
+      document.getElementById('ed-slug-input-wrap').classList.add('hidden');
+      document.getElementById('ed-slug-label').textContent = b.slug;
+      document.getElementById('ed-title').value = b.title || '';
+      const { data: catOpts } = await supabase.from('book_categories').select('cat_key,label').order('sort_order', { ascending: true });
+      const sel = document.getElementById('ed-category'), curCat = b.category || '';
+      sel.innerHTML = (!(catOpts||[]).some(c=>c.cat_key===curCat) && curCat ? `<option value="${esc(curCat)}" selected>${esc(curCat)}</option>` : '') + (catOpts||[]).map(c=>`<option value="${esc(c.cat_key)}" ${curCat===c.cat_key?'selected':''}>${esc(c.label)} (${esc(c.cat_key)})</option>`).join('');
+      document.getElementById('ed-sort').value = b.sort_weight ?? 100;
+      document.getElementById('ed-price').value = b.price ?? 0;
+      document.getElementById('ed-compare').value = b.compare_price ?? 0;
+      document.getElementById('ed-download').value = b.download_url || '';
+      document.getElementById('ed-version').value = b.version || 'v1.0';
+      document.getElementById('ed-badge-type').value = b.badge_type || '';
+      document.getElementById('ed-badge-text').value = b.badge_text || '';
+      updateBadgePreviewIcon(b.badge_type || '');
+      document.getElementById('ed-pain').value = b.pain_point || '';
+      document.getElementById('ed-deliver').value = b.deliverables || '';
+      document.getElementById('ed-fit').value = b.fit_for || '';
+      document.getElementById('ed-notfit').value = b.not_fit_for || '';
+      document.getElementById('ed-faq').value = b.faq_text || '';
+      syncMd('ed-pain', 'pv-pain');
+      document.getElementById('ed-status').innerHTML = (b.visibility_status==='published'?['published','unpublished']:['draft','published','unpublished']).map(s=>`<option value="${s}" ${b.visibility_status===s?'selected':''}>${s}</option>`).join('');
+      document.getElementById('ed-lf-enabled').checked = Boolean(b.limited_free_enabled);
+      document.getElementById('ed-lf-start').value = toLocalInput(b.limited_free_start);
+      document.getElementById('ed-lf-end').value = toLocalInput(b.limited_free_end);
+      renderGallery();
+      const abn = document.getElementById('admin-bottom-nav'); if (abn) abn.style.display = 'none';
+      document.getElementById('edit-modal').classList.remove('hidden');
+    };
+
     window.closeEditModal = () => {
       document.getElementById('edit-modal').classList.add('hidden');
       const abn = document.getElementById('admin-bottom-nav'); if (abn) abn.style.display = '';
     };
+
     window.uploadBookImages = async (input) => {
-      if (!editingBook || !input.files.length) return;
+      if (!input.files.length) return;
+      const folder = editingBook ? editingBook.slug : (document.getElementById('ed-slug-input').value.trim() || 'new-book');
       for (const file of input.files) {
-        const path = `${editingBook.slug}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'')}`;
+        const path = `${folder}/${Date.now()}-${file.name.replace(/[^a-zA-Z0-9._-]/g,'')}`;
         const { error } = await supabase.storage.from('book-images').upload(path, file);
         if (error) { uiToast('上傳失敗：'+error.message,'error'); continue; }
         editingGallery.push(supabase.storage.from('book-images').getPublicUrl(path).data.publicUrl);
       }
       input.value = ''; renderGallery();
     };
-    function renderGallery() { document.getElementById('ed-gallery-list').innerHTML = editingGallery.map((url, idx) => `<div class="p-2 bg-white rounded-xl border border-[#E3D2BE] flex flex-col items-center gap-1"><img src="${esc(url)}" class="w-20 h-20 object-cover rounded-lg"/><div class="flex gap-1 text-[10px]">${idx===0?'<span class="font-bold text-[#8B5E3C]">封面</span>':`<button onclick="moveImg(${idx},-1)">←</button>`}${idx<editingGallery.length-1?`<button onclick="moveImg(${idx},1)">→</button>`:''}<button onclick="delImg(${idx})" class="text-red-700 ml-1">刪</button></div></div>`).join('') || '<span class="text-[#8A7461]">尚未上傳圖片</span>'; }
+
+    function renderGallery() {
+      document.getElementById('ed-gallery-list').innerHTML = editingGallery.map((url, idx) => `<div class="p-2 bg-white rounded-xl border border-[#E3D2BE] flex flex-col items-center gap-1"><img src="${esc(url)}" class="w-20 h-20 object-cover rounded-lg"/><div class="flex gap-1 text-[10px]">${idx===0?'<span class="font-bold text-[#8B5E3C]">封面</span>':`<button onclick="moveImg(${idx},-1)">←</button>`}${idx<editingGallery.length-1?`<button onclick="moveImg(${idx},1)">→</button>`:''}<button onclick="delImg(${idx})" class="text-red-700 ml-1">刪</button></div></div>`).join('') || '<span class="text-[#8A7461]">尚未上傳圖片</span>';
+    }
     window.moveImg = (i, dir) => { const j = i + dir; [editingGallery[i], editingGallery[j]] = [editingGallery[j], editingGallery[i]]; renderGallery(); };
     window.delImg = (i) => { editingGallery.splice(i, 1); renderGallery(); };
+
     window.saveBookEdit = async () => {
-      if (!editingBook) return;
+      const priceVal = parseInt(document.getElementById('ed-price').value || '0', 10);
       const patch = {
-        title: document.getElementById('ed-title').value.trim(), category: document.getElementById('ed-category').value,
-        sort_weight: parseInt(document.getElementById('ed-sort').value||'100',10), price: parseInt(document.getElementById('ed-price').value||'0',10),
-        compare_price: parseInt(document.getElementById('ed-compare').value||'0',10), visibility_status: document.getElementById('ed-status').value,
-        cover_url: editingGallery[0]||'', gallery_urls: editingGallery, download_url: document.getElementById('ed-download').value.trim(),
-        version: document.getElementById('ed-version').value.trim(),
+        title: document.getElementById('ed-title').value.trim(),
+        category: document.getElementById('ed-category').value,
+        sort_weight: parseInt(document.getElementById('ed-sort').value || '100', 10),
+        price: priceVal,
+        is_free: priceVal === 0,
+        compare_price: parseInt(document.getElementById('ed-compare').value || '0', 10),
+        visibility_status: document.getElementById('ed-status').value,
+        cover_url: editingGallery[0] || '',
+        gallery_urls: editingGallery,
+        download_url: document.getElementById('ed-download').value.trim(),
+        version: document.getElementById('ed-version').value.trim() || 'v1.0',
         badge_type: document.getElementById('ed-badge-type').value,
         badge_text: document.getElementById('ed-badge-text').value.trim(),
         pain_point: document.getElementById('ed-pain').value,
-        deliverables: document.getElementById('ed-deliver').value, fit_for: document.getElementById('ed-fit').value, not_fit_for: document.getElementById('ed-notfit').value,
-        faq_text: document.getElementById('ed-faq').value, limited_free_enabled: document.getElementById('ed-lf-enabled').checked,
-        limited_free_start: fromTaipeiInput(document.getElementById('ed-lf-start').value), limited_free_end: fromTaipeiInput(document.getElementById('ed-lf-end').value)
+        deliverables: document.getElementById('ed-deliver').value,
+        fit_for: document.getElementById('ed-fit').value,
+        not_fit_for: document.getElementById('ed-notfit').value,
+        faq_text: document.getElementById('ed-faq').value,
+        limited_free_enabled: document.getElementById('ed-lf-enabled').checked,
+        limited_free_start: fromTaipeiInput(document.getElementById('ed-lf-start').value),
+        limited_free_end: fromTaipeiInput(document.getElementById('ed-lf-end').value)
       };
-      const { error } = await supabase.from('books').update(patch).eq('id', editingBook.id);
-      if (error) return uiToast('儲存失敗：'+error.message,'error');
-      uiToast('已儲存'); closeEditModal(); loadBooks();
+
+      if (isCreatingBook) {
+        const slug = document.getElementById('ed-slug-input').value.trim().toLowerCase();
+        if (!slug || !patch.title) return uiToast('slug 與標題為必填', 'warning');
+        if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug)) return uiToast('slug 格式錯誤（只能小寫英文、數字、連字號）', 'warning');
+        const { error } = await supabase.from('books').insert({ slug, ...patch, is_sponsored: false });
+        if (error) return uiToast('新增失敗：' + error.message, 'error');
+        uiToast('已新增商品！');
+      } else {
+        if (!editingBook) return;
+        const { error } = await supabase.from('books').update(patch).eq('id', editingBook.id);
+        if (error) return uiToast('儲存失敗：' + error.message, 'error');
+        uiToast('已儲存');
+      }
+      closeEditModal();
+      loadBooks();
     };
 
     const bookMatchesCat = (b, cat) => cat === 'ALL' ? true : cat === 'FREE' ? Boolean(b.is_free || b.limited_free_enabled) : String(b.category || '').toUpperCase().includes(cat);
