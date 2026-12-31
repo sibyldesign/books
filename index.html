@@ -1696,8 +1696,6 @@ window.buyNow = (slugOrArr) => {
       bar.classList.remove('hidden'); navigate('detail'); window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
-    window.addCart = (slug) => { if (!cartSlugs.includes(slug)) { cartSlugs.push(slug); localStorage.setItem('sibyl_books_cart_slugs', JSON.stringify(cartSlugs)); } updateCartUI(true); };
-    window.buyNow = (slug) => { addCart(slug); navigate('cart'); };
     window.removeCart = (slug) => {
   const target = String(slug || '').trim().toLowerCase();
   cartSlugs = cartSlugs.filter(s => String(s || '').trim().toLowerCase() !== target);
@@ -1813,19 +1811,65 @@ window.buyNow = (slugOrArr) => {
     </form>`;
 
       document.getElementById('co-apply-btn')?.addEventListener('click', async () => {
-        const code = document.getElementById('co-coupon').value.trim().toUpperCase();
-        const email = document.getElementById('co-email').value.trim();
+        const code = (document.getElementById('co-coupon')?.value || '').trim().toUpperCase();
+        const email = (document.getElementById('co-email')?.value || '').trim();
         const cMsg = document.getElementById('co-coupon-msg');
-        if (!code) { cMsg.textContent = '請先輸入折扣碼'; return; }
-        cMsg.textContent = '驗證折扣碼中…';
+        const discRow = document.getElementById('co-discount-row');
+        const discVal = document.getElementById('co-discount-val');
+        const finalEl = document.getElementById('co-final-total');
+
+        if (!code) {
+          cMsg.style.color = 'var(--err)';
+          cMsg.textContent = '請先輸入折扣碼或推廣專屬碼';
+          return;
+        }
+        cMsg.style.color = 'var(--accent)';
+        cMsg.textContent = '驗證優惠碼中…';
         try {
-          const res = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'preview_checkout', slugs: cartSlugs, coupon_code: code, email }) }).then(r => r.json());
-          if (!res.ok) { cMsg.style.color = 'var(--err)'; cMsg.textContent = res.message || '折扣碼無法使用'; document.getElementById('co-discount-row').classList.add('hidden'); document.getElementById('co-final-total').textContent = `NT$${sum}`; return; }
-          cMsg.style.color = 'var(--accent)'; cMsg.textContent = `已套用！折抵 NT$${res.coupon_discount + res.bundle_discount}`;
-          document.getElementById('co-discount-row').classList.remove('hidden');
-          document.getElementById('co-discount-val').textContent = `-NT$${res.coupon_discount + res.bundle_discount}`;
-          document.getElementById('co-final-total').textContent = `NT$${res.final_total}`;
-        } catch (e) { cMsg.textContent = '驗證失敗，請稍後再試'; }
+          const res = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'preview_checkout',
+              slugs: cartSlugs,
+              coupon_code: code,
+              promo_code: code,
+              email
+            })
+          }).then(r => r.json());
+
+          if (!res || !res.ok) {
+            cMsg.style.color = 'var(--err)';
+            cMsg.textContent = (res && res.message) || '此優惠碼無效、已停用或不可自己使用';
+            discRow?.classList.add('hidden');
+            if (finalEl) finalEl.textContent = `NT$${sum}`;
+            return;
+          }
+
+          const cDisc = Number(res.coupon_discount ?? res.promo_discount ?? 0) || 0;
+          const bDisc = Number(res.bundle_discount ?? 0) || 0;
+          const totalDisc = cDisc + bDisc;
+          const finalAmt = res.final_total !== undefined ? Number(res.final_total) : Math.max(0, sum - totalDisc);
+          const usedLabel = res.discount_type === 'affiliate'
+            ? `已套用推廣專屬碼（朋友折 ${Math.round((res.discount_rate ?? 0.05) * 100)}%）`
+            : res.discount_type === 'single_coupon'
+              ? '已套用單次折扣碼'
+              : '已套用優惠';
+
+          cMsg.style.color = 'var(--accent)';
+          cMsg.textContent = totalDisc > 0
+            ? `${usedLabel}！折抵 NT$${totalDisc}`
+            : `${usedLabel}！`;
+
+          if (discRow && discVal) {
+            discRow.classList.toggle('hidden', totalDisc <= 0);
+            discVal.textContent = `-NT$${totalDisc}`;
+          }
+          if (finalEl) finalEl.textContent = `NT$${finalAmt}`;
+        } catch (e) {
+          cMsg.style.color = 'var(--err)';
+          cMsg.textContent = '驗證失敗，請稍後再試';
+        }
       });
 
       document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
@@ -1865,7 +1909,7 @@ window.buyNow = (slugOrArr) => {
       msg.style.color = 'var(--accent)'; msg.textContent = '收到你的許願了！謝謝你提供想法。';
       document.getElementById('wish-content').value = ''; document.getElementById('wish-email').value = ''; sel.value = '';
     });
-
+    
     document.getElementById('showcase-form')?.addEventListener('submit', async (e) => {
       e.preventDefault();
       const btn = document.getElementById('sc-btn'), msg = document.getElementById('sc-msg');
