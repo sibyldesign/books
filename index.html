@@ -1789,6 +1789,21 @@ window.buyNow = (slugOrArr) => {
       <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">購買人姓名（開立電子發票必填）*</label><input id="co-name" class="input" placeholder="請填寫真實姓名，例如：王小美" required /></div>
       <div><label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">收工具書與發票信箱 *</label><input id="co-email" type="email" class="input" placeholder="例如：example@gmail.com" required /></div>
       <div>
+        <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">電子發票開立方式 *</label>
+        <select id="co-inv-type" class="input" onchange="window.toggleInvFields(this.value)">
+          <option value="email">會員載具（寄送至上方信箱，預設）</option>
+          <option value="mobile_barcode">手機條碼載具</option>
+          <option value="company">公司統編（三聯式電子發票）</option>
+        </select>
+        <div id="co-inv-mobile-wrap" class="hidden" style="margin-top:8px;">
+          <input id="co-inv-carrier" class="input" placeholder="請輸入手機條碼，例如：/ABC1234" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()" />
+        </div>
+        <div id="co-inv-company-wrap" class="hidden" style="margin-top:8px;display:flex;flex-direction:column;gap:8px;">
+          <input id="co-inv-ubn" class="input" placeholder="請輸入 8 碼統一編號" maxlength="8" inputmode="numeric" oninput="this.value=this.value.replace(/\D/g,'')" />
+          <input id="co-inv-title" class="input" placeholder="請輸入公司抬頭" />
+        </div>
+      </div>
+      <div>
         <label style="font-size:12.5px;font-weight:700;display:block;margin-bottom:5px;color:var(--ink-2);">折扣碼（選填）</label>
         <div style="display:flex;gap:8px;">
           <input id="co-coupon" class="input" placeholder="輸入折扣碼，例如：SIBYL100" style="flex:1;text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()" />
@@ -1880,12 +1895,51 @@ window.buyNow = (slugOrArr) => {
         }
       });
 
+      window.toggleInvFields = (val) => {
+        document.getElementById('co-inv-mobile-wrap')?.classList.toggle('hidden', val !== 'mobile_barcode');
+        document.getElementById('co-inv-company-wrap')?.classList.toggle('hidden', val !== 'company');
+      };
+      
       document.getElementById('checkout-form')?.addEventListener('submit', async (e) => {
         e.preventDefault();
         const btn = document.getElementById('co-btn'), msg = document.getElementById('co-msg');
+        const invType = document.getElementById('co-inv-type')?.value || 'email';
+        const invCarrier = (document.getElementById('co-inv-carrier')?.value || '').trim().toUpperCase();
+        const invUbn = (document.getElementById('co-inv-ubn')?.value || '').trim();
+        const invTitle = (document.getElementById('co-inv-title')?.value || '').trim();
+
+        if (invType === 'mobile_barcode' && !/^\/[0-9A-Z.+-]{7}$/.test(invCarrier)) {
+          msg.style.color = 'var(--err)';
+          msg.textContent = '手機條碼格式不正確（需為 / 開頭共 8 碼）';
+          return;
+        }
+        if (invType === 'company' && (!/^\d{8}$/.test(invUbn) || !invTitle)) {
+          msg.style.color = 'var(--err)';
+          msg.textContent = '請輸入正確的 8 碼統一編號與公司抬頭';
+          return;
+        }
+
+        const invoice_info = {
+          carrier_type: invType,
+          mobile_barcode: invType === 'mobile_barcode' ? invCarrier : null,
+          company_tax_id: invType === 'company' ? invUbn : null,
+          company_title: invType === 'company' ? invTitle : null
+        };
+
         btn.disabled = true; msg.style.color = 'var(--muted)'; msg.textContent = '正在核對金額並建立付款表單…';
         try {
-          const ord = await fetch(GAS_API_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify({ action: 'create_order', slugs: cartSlugs, buyer_name: document.getElementById('co-name').value.trim(), email: document.getElementById('co-email').value.trim(), coupon_code: document.getElementById('co-coupon').value.trim().toUpperCase() }) }).then(r => r.json());
+          const ord = await fetch(GAS_API_URL, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'create_order',
+              slugs: cartSlugs,
+              buyer_name: document.getElementById('co-name').value.trim(),
+              email: document.getElementById('co-email').value.trim(),
+              coupon_code: document.getElementById('co-coupon').value.trim().toUpperCase(),
+              invoice_info
+            })
+          }).then(r => r.json());
           if (!ord.ok) { msg.style.color = 'var(--err)'; msg.textContent = ord.message || '建單失敗'; btn.disabled = false; return; }
           if (ord.gateway && ord.gateway.url) {
             cartSlugs = [];
