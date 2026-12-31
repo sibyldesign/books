@@ -160,39 +160,64 @@
       </div>
     </section>
 
-    <!-- 買家推廣（參數設定＋碼管理＋匯款審核＋佣金明細） -->
+    <!-- 買家推廣（v2 拍板：5% 折／8%・12%・15% 三階／滿 500 撥款扣 15 轉帳費／B 案基數） -->
     <section id="tab-affiliate" class="hidden space-y-5">
+      <div class="bg-[#EFE3D3] p-4 rounded-2xl border border-[#E3D2BE] text-xs leading-relaxed text-[#3B2A20] space-y-1">
+        <p class="font-bold">白話規則提醒（與邀請信、月結信一致）</p>
+        <p>• <strong>冷卻天數</strong>：退款期過了才算真的賺到（預設 14 天內退款會取消佣金）。</p>
+        <p>• <strong>來源標記</strong>：<code>order_auto</code>＝付費訂單自動建；<code>manual</code>＝手動建給未購買者；<code>purchase</code>＝v1 舊資料。</p>
+        <p>• <strong>佣金基數（拍板 B 案）</strong>：折扣後含稅實收 ÷ 1.05 ＝未稅金額，再扣平台手續費（實收 × 4%），最後乘當月確認筆數階梯（1–5 筆 8%、6–15 筆 12%、16 筆以上 15%，整月適用最高階）。</p>
+        <p>• <strong>撥款節奏</strong>：每月 10 日結算上月並寄月結信；滿 NT$500 可申請，每月 15 日銀行轉帳，<strong>轉帳費 NT$15 從撥款金額扣除</strong>（例滿 500 實匯 485）。</p>
+      </div>
+
       <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
-          <h2 class="font-bold text-sm">買家推廣參數設定（改完新訂單生效，舊佣金不重算）</h2>
+          <h2 class="font-bold text-sm">買家推廣參數設定（v2，改參數只影響之後結算月份，舊月不回溯）</h2>
           <label class="inline-flex items-center gap-2 text-xs font-bold cursor-pointer">
             <input id="aff-enabled" type="checkbox" /> 推廣功能總開關
           </label>
         </div>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
-          <div><label class="font-bold block mb-1">朋友折扣率 (%)</label><input id="aff-disc" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
-          <div><label class="font-bold block mb-1">買家分潤率 (%)</label><input id="aff-comm" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
-          <div><label class="font-bold block mb-1">匯款門檻 (NT$)</label><input id="aff-thresh" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">朋友折扣率 (%)</label><input id="aff-disc" type="number" step="0.1" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">一階上限筆數 (1–N)</label><input id="aff-t1-max" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">一階分潤率 (%)</label><input id="aff-t1-rate" type="number" step="0.1" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">二階上限筆數 (6–N)</label><input id="aff-t2-max" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">二階分潤率 (%)</label><input id="aff-t2-rate" type="number" step="0.1" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">三階分潤率 (%)</label><input id="aff-t3-rate" type="number" step="0.1" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">撥款門檻 (NT$)</label><input id="aff-thresh" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">轉帳費扣除 (NT$)</label><input id="aff-transfer-fee" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
           <div><label class="font-bold block mb-1">冷卻天數</label><input id="aff-cool" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">金流手續費預估 (%)</label><input id="aff-gw-rate" type="number" step="0.1" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">每月結算日</label><input id="aff-settle-day" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
+          <div><label class="font-bold block mb-1">建議撥款日</label><input id="aff-payout-day" type="number" class="w-full px-3 py-2 rounded-xl border border-[#E3D2BE]" /></div>
         </div>
-        <div class="flex justify-end"><button onclick="saveAffiliateSettings()" class="px-5 py-2 rounded-full bg-[#8B5E3C] text-white text-xs font-bold">儲存參數</button></div>
+        <div class="flex justify-end"><button onclick="saveAffiliateSettings()" class="px-5 py-2 rounded-full bg-[#8B5E3C] text-white text-xs font-bold">儲存 v2 參數</button></div>
       </div>
 
       <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <h2 class="font-bold text-sm">推廣者與專屬碼列表</h2>
-          <button onclick="manualCreateAffCode()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">＋ 手動建碼</button>
+          <div class="flex flex-wrap gap-2">
+            <input id="aff-search" oninput="renderAffCodes()" placeholder="搜尋信箱／推廣碼／來源..." class="px-3 py-1.5 rounded-xl border border-[#E3D2BE] text-xs" />
+            <button onclick="manualCreateAffCode()" class="px-4 py-1.5 rounded-full bg-[#3B2A20] text-white text-xs font-bold">＋ 手動建碼</button>
+          </div>
         </div>
         <div id="aff-codes-table" class="overflow-x-auto text-xs"></div>
       </div>
 
       <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
-        <h2 class="font-bold text-sm">匯款申請審核</h2>
+        <div class="flex justify-between items-center">
+          <h2 class="font-bold text-sm">匯款申請審核（轉帳金額＝實匯金額，已扣轉帳費 NT$15）</h2>
+          <button onclick="exportPayoutsCSV()" class="px-3 py-1.5 rounded-full bg-[#EFE3D3] text-xs font-bold">匯出撥款清單 CSV</button>
+        </div>
         <div id="aff-payouts-table" class="overflow-x-auto text-xs"></div>
       </div>
 
       <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
-        <h2 class="font-bold text-sm">佣金明細</h2>
+        <div class="flex justify-between items-center">
+          <h2 class="font-bold text-sm">佣金明細（拍板 B 案）</h2>
+          <button onclick="exportCommsCSV()" class="px-3 py-1.5 rounded-full bg-[#EFE3D3] text-xs font-bold">匯出對帳 CSV</button>
+        </div>
         <div id="aff-comms-table" class="overflow-x-auto text-xs"></div>
       </div>
     </section>
@@ -586,11 +611,12 @@
       loadOrdersCenter();
     };
     window.saveVersionInfo = async () => { if (!selectedOrderBookId) return; await supabase.from('books').update({ version: document.getElementById('ver-num').value.trim(), download_url: document.getElementById('ver-url').value.trim() }).eq('id', selectedOrderBookId); uiToast('版本資訊已儲存'); loadBooks(); };
+    
     function renderOrderCards() {
       const bookMap = new Map(allBooks.map(b=>[b.id,b]));
       const list = allOrders.filter(o => { const items = o.order_items||[]; if (selectedOrderBookId) return items.some(it=>it.book_id===selectedOrderBookId); if (selectedOrderCat!=='ALL') return items.some(it=>{ const bk=bookMap.get(it.book_id); return bk&&bookMatchesCat(bk,selectedOrderCat); }); return true; });
       document.getElementById('orders-count').textContent = list.length;
-      document.getElementById('orders-card-list').innerHTML = list.map(o => `<div class="p-4 rounded-2xl border border-[#E3D2BE] bg-[#FFFDF8] flex flex-wrap justify-between items-start gap-4"><div class="flex gap-3 items-start flex-1 min-w-[260px]"><input type="checkbox" class="mail-target-chk mt-1.5" value="${esc(o.email)}" onchange="updateMailCount()"/><div class="space-y-1.5"><div class="flex flex-wrap items-center gap-2"><strong class="text-sm">${esc(o.buyer_name||'未填姓名')}</strong><span class="text-[#8A7461] text-xs">${esc(o.email)}</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${o.payment_status==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${o.payment_status==='paid'?'已付款':'待付款'}</span></div><div class="text-xs text-[#8A7461]">下單 ${new Date(o.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</div><div class="text-xs">PayUni 序號：<strong>${esc(o.payuni_trade_no||'—')}</strong> 單號：<strong>${esc(o.order_no)}</strong> 金額：<strong>NT$${o.total_amount}</strong></div><div class="text-[11px] text-[#8B5E3C] font-bold">購買項目：${(o.order_items||[]).map(it=>esc(it.book_title)).join('、')||'無'}</div></div></div><div class="flex flex-col gap-1.5 w-[108px]"><button onclick="toggleOrderPay('${o.id}','${o.payment_status==='paid'?'pending':'paid'}')" class="w-full py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[#8B5E3C] text-xs font-bold">${o.payment_status==='paid'?'改未付款':'改已付款'}</button><button onclick="editOrderEmail('${o.id}','${esc(o.email)}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">改信箱</button><button onclick="editOrderField('${o.id}','payuni_trade_no','輸入 PayUni 序號')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">PayUni 單號</button><button onclick="editOrderInvoice('${o.id}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">發票號碼</button><button onclick="deleteOrder('${o.id}')" class="w-full py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">刪除</button></div></div>`).join('') || '<p class="text-[#8A7461]">無符合訂單。</p>';
+      document.getElementById('orders-card-list').innerHTML = list.map(o => `<div class="p-4 rounded-2xl border border-[#E3D2BE] bg-[#FFFDF8] flex flex-wrap justify-between items-start gap-4"><div class="flex gap-3 items-start flex-1 min-w-[260px]"><input type="checkbox" class="mail-target-chk mt-1.5" value="${esc(o.email)}" onchange="updateMailCount()"/><div class="space-y-1.5"><div class="flex flex-wrap items-center gap-2"><strong class="text-sm">${esc(o.buyer_name||'未填姓名')}</strong><span class="text-[#8A7461] text-xs">${esc(o.email)}</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${o.payment_status==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${o.payment_status==='paid'?'已付款':'待付款'}</span></div><div class="text-xs text-[#8A7461]">下單 ${new Date(o.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</div><div class="text-xs">PayUni 序號：<strong>${esc(o.payuni_trade_no||'—')}</strong> 單號：<strong>${esc(o.order_no)}</strong> 金額：<strong>NT$${o.total_amount}</strong></div>${o.affiliate_code ? `<div class="text-xs text-[#8B5E3C]">推廣碼：<strong>${esc(o.affiliate_code)}</strong>｜折抵 NT$${o.discount_amount || 0}</div>` : ''}<div class="text-[11px] text-[#8B5E3C] font-bold">購買項目：${(o.order_items||[]).map(it=>esc(it.book_title)).join('、')||'無'}</div></div></div><div class="flex flex-col gap-1.5 w-[108px]"><button onclick="toggleOrderPay('${o.id}','${o.payment_status==='paid'?'pending':'paid'}')" class="w-full py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[#8B5E3C] text-xs font-bold">${o.payment_status==='paid'?'改未付款':'改已付款'}</button><button onclick="editOrderEmail('${o.id}','${esc(o.email)}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">改信箱</button><button onclick="editOrderField('${o.id}','payuni_trade_no','輸入 PayUni 序號')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">PayUni 單號</button><button onclick="editOrderInvoice('${o.id}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">發票號碼</button><button onclick="deleteOrder('${o.id}')" class="w-full py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">刪除</button></div></div>`).join('') || '<p class="text-[#8A7461]">無符合訂單。</p>';
     }
     window.toggleAllOrders = (c) => { document.querySelectorAll('.mail-target-chk').forEach(x => x.checked = c); updateMailCount(); };
     window.updateMailCount = () => { document.getElementById('mail-selected-count').textContent = document.querySelectorAll('.mail-target-chk:checked').length; };
@@ -617,43 +643,103 @@
       uiToast(r.ok ? `已寄出 ${r.sent_count} 封` : r.message, r.ok ? 'success' : 'error');
     };
 
-    // ================= 買家推廣（參數／碼／匯款／佣金） =================
+    // ================= 買家推廣（v2：三階段／搜尋／B 案明細／扣 NT$15 轉帳費／CSV） =================
+    let affCodesCache = [], affPayoutsCache = [], affCommsCache = [], affTransferFee = 15;
+
     async function loadAffiliateTab() {
       const { data: settings } = await supabase.from('affiliate_settings').select('key,value');
-      const sm = {}; (settings||[]).forEach(r => sm[r.key] = r.value);
-      document.getElementById('aff-enabled').checked = String(sm.enabled ?? 'true') === 'true';
-      document.getElementById('aff-disc').value = sm.discount_rate ?? 10;
-      document.getElementById('aff-comm').value = sm.commission_rate ?? 20;
+      const sm = {}; (settings || []).forEach(r => sm[r.key] = r.value);
+      const pctShow = (v, def) => {
+        const n = Number(v ?? def);
+        return n < 1 ? Math.round(n * 1000) / 10 : n;
+      };
+      affTransferFee = Number(sm.transfer_fee ?? 15);
+      document.getElementById('aff-enabled').checked = String(sm.affiliate_enabled ?? sm.enabled ?? 'true') === 'true';
+      document.getElementById('aff-disc').value = pctShow(sm.friend_discount_rate, 0.05);
+      document.getElementById('aff-t1-max').value = sm.tier_1_max ?? 5;
+      document.getElementById('aff-t1-rate').value = pctShow(sm.tier_1_rate, 0.08);
+      document.getElementById('aff-t2-max').value = sm.tier_2_max ?? 15;
+      document.getElementById('aff-t2-rate').value = pctShow(sm.tier_2_rate, 0.12);
+      document.getElementById('aff-t3-rate').value = pctShow(sm.tier_3_rate, 0.15);
       document.getElementById('aff-thresh').value = sm.payout_threshold ?? 500;
+      document.getElementById('aff-transfer-fee').value = affTransferFee;
       document.getElementById('aff-cool').value = sm.cooling_days ?? 14;
+      document.getElementById('aff-gw-rate').value = pctShow(sm.gateway_fee_rate, 0.04);
+      document.getElementById('aff-settle-day').value = sm.settlement_day ?? 10;
+      document.getElementById('aff-payout-day').value = sm.payout_day ?? 15;
 
       const { data: codes } = await supabase.from('affiliate_codes').select('*').order('created_at', { ascending: false });
-      document.getElementById('aff-codes-table').innerHTML = (codes && codes.length)
-        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">推廣碼</th><th class="p-2">買家信箱</th><th class="p-2">來源</th><th class="p-2">狀態</th><th class="p-2">操作</th></tr></thead><tbody>${codes.map(c=>`<tr class="border-b"><td class="p-2 font-mono font-bold">${esc(c.code)}</td><td class="p-2">${esc(c.owner_email)}</td><td class="p-2">${esc(c.source)}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full ${c.status==='active'?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-700'}">${esc(c.status)}</span></td><td class="p-2"><button onclick="toggleAffCode('${c.id}','${c.status==='active'?'disabled':'active'}')" class="underline font-bold">${c.status==='active'?'停用':'啟用'}</button></td></tr>`).join('')}</tbody></table>`
-        : '<p class="text-[#8A7461] p-2">尚無推廣碼紀錄（首次執行 SQL 建表後會自動顯示）。</p>';
+      affCodesCache = codes || [];
+      renderAffCodes();
 
       const { data: payouts } = await supabase.from('affiliate_payouts').select('*').order('applied_at', { ascending: false });
-      document.getElementById('aff-payouts-table').innerHTML = (payouts && payouts.length)
-        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">申請人</th><th class="p-2">金額</th><th class="p-2">銀行帳戶</th><th class="p-2">狀態</th><th class="p-2">操作</th></tr></thead><tbody>${payouts.map(p=>`<tr class="border-b"><td class="p-2">${esc(p.owner_email)}</td><td class="p-2 font-bold">NT$${p.amount}</td><td class="p-2">${esc(p.bank)} / ${esc(p.account)} (${esc(p.account_name)})</td><td class="p-2">${esc(p.status)}</td><td class="p-2 flex gap-2">${p.status==='pending'?`<button onclick="decidePayout('${p.id}','paid')" class="px-2.5 py-1 rounded-full bg-emerald-700 text-white font-bold">已匯款</button><button onclick="decidePayout('${p.id}','rejected')" class="px-2.5 py-1 rounded-full bg-rose-700 text-white font-bold">退回</button>`:'—'}</td></tr>`).join('')}</tbody></table>`
+      affPayoutsCache = payouts || [];
+      document.getElementById('aff-payouts-table').innerHTML = affPayoutsCache.length
+        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">申請人</th><th class="p-2">佣金總額</th><th class="p-2">轉帳費</th><th class="p-2">實匯金額</th><th class="p-2">銀行帳戶</th><th class="p-2">狀態</th><th class="p-2">操作</th></tr></thead><tbody>${affPayoutsCache.map(p => {
+            const gross = Number(p.amount_gross ?? p.amount ?? 0);
+            const fee = Number(p.transfer_fee ?? affTransferFee);
+            const net = Number(p.amount_net ?? Math.max(0, gross - fee));
+            const acct = p.account ? `${esc(p.bank || '')} / ${esc(p.account)} (${esc(p.account_name || '')})` : `末五碼 ${esc(p.account_last5 || '—')}`;
+            const st = p.status || 'pending';
+            return `<tr class="border-b"><td class="p-2">${esc(p.owner_email || p.promoter_id || '—')}</td><td class="p-2">NT$${gross}</td><td class="p-2 text-rose-700">-NT$${fee}</td><td class="p-2 font-bold text-[#8B5E3C]">NT$${net}</td><td class="p-2">${acct}</td><td class="p-2">${esc(st)}</td><td class="p-2 flex gap-2">${(st==='pending'||st==='pending_review')?`<button onclick="decidePayout('${p.id}','paid')" class="px-2.5 py-1 rounded-full bg-emerald-700 text-white font-bold">已匯款</button><button onclick="decidePayout('${p.id}','rejected')" class="px-2.5 py-1 rounded-full bg-rose-700 text-white font-bold">退回</button>`:'—'}</td></tr>`;
+          }).join('')}</tbody></table>`
         : '<p class="text-[#8A7461] p-2">目前沒有匯款申請。</p>';
 
-      const { data: comms } = await supabase.from('affiliate_commissions').select('*').order('created_at', { ascending: false }).limit(100);
-      document.getElementById('aff-comms-table').innerHTML = (comms && comms.length)
-        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">單號</th><th class="p-2">推廣碼</th><th class="p-2">實付</th><th class="p-2">分潤</th><th class="p-2">狀態</th><th class="p-2">操作</th></tr></thead><tbody>${comms.map(cm=>`<tr class="border-b"><td class="p-2 font-mono">${esc(cm.order_no)}</td><td class="p-2 font-mono">${esc(cm.code)}</td><td class="p-2">NT$${cm.paid_amount}</td><td class="p-2 font-bold text-[#8B5E3C]">NT$${cm.commission_amount}</td><td class="p-2">${esc(cm.status)}</td><td class="p-2 flex gap-2">${cm.status==='pending'?`<button onclick="updateCommStatus('${cm.id}','confirmed')" class="underline text-emerald-700 font-bold">確認</button><button onclick="updateCommStatus('${cm.id}','clawed_back')" class="underline text-rose-700 font-bold">駁回扣回</button>`:'—'}</td></tr>`).join('')}</tbody></table>`
+      const { data: comms } = await supabase.from('affiliate_commissions').select('*').order('created_at', { ascending: false }).limit(200);
+      affCommsCache = comms || [];
+      document.getElementById('aff-comms-table').innerHTML = affCommsCache.length
+        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">單號</th><th class="p-2">推廣碼</th><th class="p-2">含稅實收</th><th class="p-2">未稅 / 平台費 / 基數</th><th class="p-2">分潤</th><th class="p-2">狀態</th><th class="p-2">操作</th></tr></thead><tbody>${affCommsCache.map(cm => {
+            const paid = Number(cm.paid_amount_incl_tax ?? cm.paid_amount ?? 0);
+            const untaxed = Number(cm.untaxed_amount ?? 0);
+            const gw = Number(cm.gateway_fee_amount ?? 0);
+            const base = Number(cm.commission_base ?? 0);
+            const detail = untaxed ? `NT$${untaxed} / -NT$${gw} / NT$${base}` : '—';
+            return `<tr class="border-b"><td class="p-2 font-mono">${esc(cm.order_no || cm.order_id || '—')}</td><td class="p-2 font-mono">${esc(cm.code)}</td><td class="p-2">NT$${paid}</td><td class="p-2 text-[#8A7461]">${detail}</td><td class="p-2 font-bold text-[#8B5E3C]">NT$${cm.commission_amount}</td><td class="p-2">${esc(cm.status)}</td><td class="p-2 flex gap-2">${cm.status==='pending'?`<button onclick="updateCommStatus('${cm.id}','confirmed')" class="underline text-emerald-700 font-bold">確認</button><button onclick="updateCommStatus('${cm.id}','clawed_back')" class="underline text-rose-700 font-bold">駁回扣回</button>`:'—'}</td></tr>`;
+          }).join('')}</tbody></table>`
         : '<p class="text-[#8A7461] p-2">尚無佣金明細。</p>';
     }
 
+    window.renderAffCodes = () => {
+      const q = (document.getElementById('aff-search')?.value || '').trim().toLowerCase();
+      const list = affCodesCache.filter(c => !q || [c.code, c.owner_email, c.source].join(' ').toLowerCase().includes(q));
+      document.getElementById('aff-codes-table').innerHTML = list.length
+        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">推廣碼</th><th class="p-2">買家信箱</th><th class="p-2">來源</th><th class="p-2">狀態</th><th class="p-2">操作</th></tr></thead><tbody>${list.map(c=>`<tr class="border-b"><td class="p-2 font-mono font-bold">${esc(c.code)}</td><td class="p-2">${esc(c.owner_email)}</td><td class="p-2">${esc(c.source)}</td><td class="p-2"><span class="px-2 py-0.5 rounded-full ${c.status==='active'?'bg-emerald-100 text-emerald-800':'bg-rose-100 text-rose-700'}">${esc(c.status)}</span></td><td class="p-2"><button onclick="toggleAffCode('${c.id}','${c.status==='active'?'disabled':'active'}')" class="underline font-bold">${c.status==='active'?'停用':'啟用'}</button></td></tr>`).join('')}</tbody></table>`
+        : '<p class="text-[#8A7461] p-2">尚無符合的推廣碼紀錄。</p>';
+    };
+
     window.saveAffiliateSettings = async () => {
+      const toRate = (id, def) => String((Number(document.getElementById(id).value || def) / 100).toFixed(4));
       const rows = [
-        { key: 'enabled', value: String(document.getElementById('aff-enabled').checked) },
-        { key: 'discount_rate', value: String(document.getElementById('aff-disc').value || 10) },
-        { key: 'commission_rate', value: String(document.getElementById('aff-comm').value || 20) },
+        { key: 'affiliate_enabled', value: String(document.getElementById('aff-enabled').checked) },
+        { key: 'friend_discount_rate', value: toRate('aff-disc', 5) },
+        { key: 'tier_1_max', value: String(document.getElementById('aff-t1-max').value || 5) },
+        { key: 'tier_1_rate', value: toRate('aff-t1-rate', 8) },
+        { key: 'tier_2_max', value: String(document.getElementById('aff-t2-max').value || 15) },
+        { key: 'tier_2_rate', value: toRate('aff-t2-rate', 12) },
+        { key: 'tier_3_rate', value: toRate('aff-t3-rate', 15) },
         { key: 'payout_threshold', value: String(document.getElementById('aff-thresh').value || 500) },
-        { key: 'cooling_days', value: String(document.getElementById('aff-cool').value || 14) }
+        { key: 'transfer_fee', value: String(document.getElementById('aff-transfer-fee').value || 15) },
+        { key: 'cooling_days', value: String(document.getElementById('aff-cool').value || 14) },
+        { key: 'gateway_fee_rate', value: toRate('aff-gw-rate', 4) },
+        { key: 'settlement_day', value: String(document.getElementById('aff-settle-day').value || 10) },
+        { key: 'payout_day', value: String(document.getElementById('aff-payout-day').value || 15) }
       ];
       const { error } = await supabase.from('affiliate_settings').upsert(rows, { onConflict: 'key' });
       if (error) return uiToast('儲存失敗：' + error.message, 'error');
-      uiToast('推廣參數已儲存');
+      uiToast('v2 推廣參數已儲存');
+    };
+
+    window.exportPayoutsCSV = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + Papa.unparse(affPayoutsCache)], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'sibyl-affiliate-payouts.csv';
+      a.click();
+    };
+    window.exportCommsCSV = () => {
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(new Blob(['\uFEFF' + Papa.unparse(affCommsCache)], { type: 'text/csv;charset=utf-8;' }));
+      a.download = 'sibyl-affiliate-commissions.csv';
+      a.click();
     };
 
     window.manualCreateAffCode = async () => {
