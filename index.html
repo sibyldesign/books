@@ -1414,25 +1414,33 @@ window.buyNow = (slugOrArr) => {
       pickPro('beauty');
     }
 
-    // ===== 分享牆：自動從 Supabase 撈取已核准的成品（YouTube 內嵌播放器＋不支援連結保留按鈕） =====
+    // ===== 分享牆：自動從 Supabase 撈取已核准的成品（不 JOIN books，改用前台 books 陣列對照書名） =====
     window.loadShowcaseWall = async () => {
       const grid = document.getElementById('showcase-wall-grid');
       if (!grid) return;
       const { data, error } = await supabase
         .from('showcase_submissions')
-        .select('id, post_url, created_at, books(title, slug)')
+        .select('id, book_id, post_url, created_at')
         .eq('review_status', 'approved')
         .order('created_at', { ascending: false });
-      if (error || !data || !data.length) {
+
+      if (error) {
+        grid.innerHTML = `<div class="card" style="padding:22px;text-align:center;color:var(--err);font-size:13.5px;grid-column:1/-1;">分享牆讀取失敗：${esc(error.message)}</div>`;
+        return;
+      }
+      if (!data || !data.length) {
         grid.innerHTML = `<div class="card" style="padding:22px;text-align:center;color:var(--muted);font-size:13.5px;grid-column:1/-1;">目前尚無已核准展示的成品，歡迎成為第一位投稿者！</div>`;
         return;
       }
+
       const getYtId = (u) => {
         const m = String(u || '').match(/(?:youtu\.be\/|youtube\.com\/(?:watch\?v=|shorts\/|embed\/))([A-Za-z0-9_-]{11})/);
         return m ? m[1] : '';
       };
+
       grid.innerHTML = data.map(s => {
-        const title = (s.books && s.books.title) || 'Sibyl x Muse 工具書';
+        const matchedBook = books.find(b => b.id === s.book_id);
+        const title = (matchedBook && matchedBook.title) || 'Sibyl x Muse 工具書';
         const url = safeHttps(s.post_url);
         const ytId = getYtId(url);
         const isIg = /instagram\.com/i.test(url);
@@ -1459,7 +1467,7 @@ window.buyNow = (slugOrArr) => {
         </div>`;
       }).join('');
     };
-
+    
     function buildMiniBookCard(b) {
       const cover = safeHttps(b.cover_url);
       const price = b.is_free ? '免費' : (isSystemBook(b) ? '私訊預約' : `NT$${b.effective_price ?? b.price}`);
