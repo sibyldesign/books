@@ -195,6 +195,7 @@
         <div class="flex justify-end"><button onclick="saveAffiliateSettings()" class="px-5 py-2 rounded-full bg-[#8B5E3C] text-white text-xs font-bold">儲存 v2 參數</button></div>
       </div>
 
+      <!-- 推廣者與專屬碼列表 -->
       <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
         <div class="flex flex-wrap justify-between items-center gap-2">
           <div class="flex items-center gap-3">
@@ -209,6 +210,47 @@
           </div>
         </div>
         <div id="aff-codes-table" class="overflow-x-auto text-xs"></div>
+      </div>
+
+      <!-- 分潤發信中心（A–L 12 封完整模板／快速勾選／預覽／紀錄） -->
+      <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
+        <div class="flex flex-wrap justify-between items-center gap-2">
+          <h2 class="font-bold text-sm">分潤發信中心</h2>
+          <span class="text-xs text-[#8A7461]">已勾選 <strong id="mc-sel-count">0</strong> 位推廣者</span>
+        </div>
+        <div class="flex flex-wrap gap-2 text-xs">
+          <select id="mc-type" onchange="applyAffMailTemplate()" class="px-3 py-2 rounded-xl border border-[#E3D2BE] bg-white">
+            <option value="A">信件 A：分潤邀請信（自動建碼）</option>
+            <option value="B">信件 B：月結進度信（每月 10 日）</option>
+            <option value="C">信件 C：達門檻可申請通知</option>
+            <option value="D">信件 D：撥款通知信（不可停用）</option>
+            <option value="E">信件 E：收款資料填寫提醒</option>
+            <option value="F">信件 F：退回補件通知</option>
+            <option value="G">信件 G：朋友成交通知</option>
+            <option value="H">信件 H：撥款申請收到通知</option>
+            <option value="I">信件 I：佣金取消／退款扣回</option>
+            <option value="J">信件 J：專屬碼停用通知</option>
+            <option value="K">信件 K：活動加碼／規則變更</option>
+            <option value="L">信件 L：受邀開通歡迎信（手動建碼）</option>
+          </select>
+          <button type="button" onclick="quickSelectAff('all')" class="px-3 py-1.5 rounded-xl bg-[#EFE3D3] font-bold">全部推廣者</button>
+          <button type="button" onclick="quickSelectAff('disabled')" class="px-3 py-1.5 rounded-xl bg-[#EFE3D3] font-bold">碼已停用</button>
+          <button type="button" onclick="toggleAllAffChks(false)" class="px-3 py-1.5 rounded-xl bg-white border border-[#E3D2BE] font-bold">取消全選</button>
+        </div>
+        <input id="mc-subject" placeholder="信件主旨" class="w-full px-3.5 py-2 rounded-xl border border-[#E3D2BE] text-xs" />
+        <textarea id="mc-body" rows="6" placeholder="信件內文（支援 {{name}} {{code}} {{link}} {{portal_link}} {{discount_rate}} {{cooling_days}} {{payout_threshold}} {{transfer_fee}}）" class="w-full p-3.5 rounded-xl border border-[#E3D2BE] text-xs"></textarea>
+        <div class="text-[11px] text-[#8A7461]">可用變數：<code>{{name}}</code> <code>{{code}}</code> <code>{{link}}</code> <code>{{portal_link}}</code> <code>{{discount_rate}}</code> <code>{{cooling_days}}</code> <code>{{payout_threshold}}</code> <code>{{transfer_fee}}</code> <code>{{month}}</code> <code>{{confirmed_count}}</code> <code>{{tier_rate}}</code> <code>{{estimated_amount}}</code> <code>{{payable_amount}}</code> <code>{{gross_amount}}</code> <code>{{net_amount}}</code> <code>{{payout_date}}</code> <code>{{reason}}</code></div>
+        <div class="flex justify-end gap-2">
+          <button type="button" onclick="previewAffMail()" class="px-4 py-2 rounded-full bg-[#EFE3D3] text-xs font-bold">預覽第一位</button>
+          <button type="button" onclick="sendAffMailCenter()" class="px-5 py-2 rounded-full bg-[#8B5E3C] text-white text-xs font-bold">確認寄出</button>
+        </div>
+        <div class="pt-3 border-t border-[#E3D2BE] space-y-2">
+          <div class="flex flex-wrap justify-between items-center gap-2">
+            <h3 class="font-bold text-xs">發信紀錄（mail_logs）</h3>
+            <input id="mc-log-search" oninput="loadMailLogs()" placeholder="搜尋信箱／類型／主旨..." class="px-3 py-1 rounded-xl border border-[#E3D2BE] text-xs" />
+          </div>
+          <div id="mc-logs-table" class="overflow-x-auto text-xs"></div>
+        </div>
       </div>
 
       <div class="bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
@@ -227,7 +269,7 @@
         <div id="aff-comms-table" class="overflow-x-auto text-xs"></div>
       </div>
     </section>
-
+    
     <!-- 許願池 -->
     <section id="tab-wishes" class="hidden bg-white p-5 rounded-2xl border border-[#E3D2BE] space-y-3">
       <div class="flex justify-between items-center"><h2 class="font-bold text-sm">工具書許願池</h2><button onclick="loadWishes()" class="text-xs underline text-[#8A7461]">重新整理</button></div>
@@ -371,23 +413,91 @@
     const SUPABASE_URL = 'https://tzqpfnrpnfzzubofoqlt.supabase.co';
     const SUPABASE_ANON_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InR6cXBmbnJwbmZ6enVib2ZvcWx0Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTI1ODQ5ODYsImV4cCI6MjEwODE2MDk4Nn0.B-ub7DCpzF3b2gjpTrM9jdW0SLOqRPillZTmoXPuNgk';
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+
+    const COMMON_RULE = '朋友折 {{discount_rate}}%，你拿折扣後未稅金額扣平台手續費後的階梯分潤（每月確認 1–5 筆 8%、6–15 筆 12%、16 筆以上 15%，整月用最高階）。冷卻 {{cooling_days}} 天無退款轉已確認，每月 10 日結算上月，滿 NT${{payout_threshold}} 撥款（轉帳費 NT${{transfer_fee}} 從撥款金額扣除，實匯＝總額－{{transfer_fee}}）。';
+
     const AFF_MAIL_TPLS = {
-      A: { s: '謝謝你買工具書，你的專屬碼開通了，朋友折 {{discount_rate}}%、你拿最高 15% 分潤', b: 'Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，你的專屬碼已開通：\n專屬碼：{{code}}\n專屬連結：{{link}}\n朋友折 {{discount_rate}}%，你拿折扣後未稅金額扣平台手續費後的階梯分潤（1–5 筆 8%、6–15 筆 12%、16 筆以上 15%，整月用最高階）。\n冷卻 {{cooling_days}} 天無退款轉已確認，每月 10 日結算上月，滿 NT${{payout_threshold}} 撥款（扣轉帳費 NT${{transfer_fee}}，實匯＝總額－{{transfer_fee}}）。\n推廣專區：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用' },
-      B: { s: '分潤月結進度通知', b: 'Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，請前往推廣專區查看本月確認筆數、階梯與可撥金額：{{portal_link}}\n你的專屬碼：{{code}}\nSibyl x Muse 工具書，貼上就能用' },
-      E: { s: '分潤快能領了，先填收款帳號', b: 'Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，請到推廣專區填寫收款資料（銀行轉帳為主，不用加 LINE 好友）：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用' },
-      K: { s: '分潤活動／規則通知', b: 'Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，\n（請在此填寫活動或規則內容，含生效日期）\n推廣專區：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用' },
-      L: { s: '邀請你分享工具書，專屬碼 {{code}} 給你', b: 'Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，邀請你一起分享工具書！\n專屬碼：{{code}}\n專屬連結：{{link}}\n朋友折 {{discount_rate}}%，你拿最高 15% 階梯分潤。\n推廣專區：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用' }
+      A: {
+        s: '謝謝你買工具書，你的專屬碼開通了，朋友折 {{discount_rate}}%、你拿最高 15% 分潤',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，謝謝你成為工具書的買家，你的專屬推廣碼已自動開通：\n專屬碼：{{code}}\n專屬連結：{{link}}\n${COMMON_RULE}\n先到推廣專區填收款資料，達門檻就能直接申請：{{portal_link}}\n分享時記得標明「有分潤」，對朋友最誠實。\nSibyl x Muse 工具書，貼上就能用`
+      },
+      B: {
+        s: '{{month}} 分潤月結：可撥 NT${{payable_amount}}',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，這是 {{month}} 分潤月結進度：\n確認筆數：{{confirmed_count}} 筆｜階梯：{{tier_rate}}%\n預估／結算分潤：NT$\{{estimated_amount}}｜可撥餘額：NT$\{{payable_amount}}\n滿 NT$\{{payout_threshold}} 可申請撥款（轉帳費 NT$\{{transfer_fee}} 從撥款金額扣除，實匯 NT$\{{net_amount}}）。\n${COMMON_RULE}\n推廣專區：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用`
+      },
+      C: {
+        s: '你的分潤滿 NT${{payout_threshold}} 了，可以申請撥款',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，你的可撥分潤已達 NT$\{{payable_amount}}！\n請至推廣專區確認收款資料並申請撥款（每月 15 日銀行轉帳，扣轉帳費 NT$\{{transfer_fee}}，實匯 NT$\{{net_amount}}）。\n${COMMON_RULE}\n推廣專區：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用`
+      },
+      D: {
+        s: '分潤實匯 NT${{net_amount}} 已匯款，請查收',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，你的分潤已於 {{payout_date}} 撥款：\n佣金總額：NT$\{{gross_amount}}｜扣除轉帳費：NT$\{{transfer_fee}}｜實匯金額：NT$\{{net_amount}}\n明細看推廣專區：{{portal_link}}\n謝謝你分享工具書！\nSibyl x Muse 工具書，貼上就能用`
+      },
+      E: {
+        s: '分潤快能領了，先填收款帳號',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，我們使用銀行轉帳撥款（不用加 LINE 好友），請先到推廣專區填寫收款資料：{{portal_link}}\n${COMMON_RULE}\nSibyl x Muse 工具書，貼上就能用`
+      },
+      F: {
+        s: '撥款資料需要你確認一下',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，你的撥款／收款資料需要補件確認：\n原因：{{reason}}\n金額已退回可撥餘額不會消失，請至推廣專區修正後重新送出：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用`
+      },
+      G: {
+        s: '有人用你的碼買了工具書，分潤入帳待確認',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，有人用你的專屬碼 {{code}} 完成購買！\n預估分潤：NT$\{{estimated_amount}}\n${COMMON_RULE}\n專區明細：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用`
+      },
+      H: {
+        s: '撥款申請收到了，審核中',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，我們已收到你的撥款申請：\n佣金總額：NT$\{{gross_amount}}｜轉帳費：NT$\{{transfer_fee}}｜實匯金額：NT$\{{net_amount}}\n審核通過後將於每月 15 日銀行轉帳，專區看進度：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用`
+      },
+      I: {
+        s: '有一筆分潤因退款取消了',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，有一筆推薦訂單因退款取消，分潤已調整：\n原因：{{reason}}｜目前可撥餘額：NT$\{{payable_amount}}\n明細看推廣專區：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用`
+      },
+      J: {
+        s: '你的專屬碼已停用',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，你的專屬碼 {{code}} 已停用。\n原因：{{reason}}\n已結算佣金不受影響照常可領。如有疑問請聯繫官方 LINE @480kqjoj。\nSibyl x Muse 工具書，貼上就能用`
+      },
+      K: {
+        s: '分潤活動／規則通知',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，\n{{reason}}\n${COMMON_RULE}\n推廣專區：{{portal_link}}\nSibyl x Muse 工具書，貼上就能用`
+      },
+      L: {
+        s: '邀請你分享工具書，專屬碼 {{code}} 給你',
+        b: `Sibyl x Muse 工具書，貼上就能用\n{{name}} 你好，邀請你一起分享工具書！\n專屬碼：{{code}}\n專屬連結：{{link}}\n${COMMON_RULE}\n推廣專區：{{portal_link}}\n分享時記得標明「有分潤」。\nSibyl x Muse 工具書，貼上就能用`
+      }
     };
+
     window.applyAffMailTemplate = () => {
       const t = AFF_MAIL_TPLS[document.getElementById('mc-type')?.value || 'A'];
       if (!t) return;
       document.getElementById('mc-subject').value = t.s;
       document.getElementById('mc-body').value = t.b;
     };
+
     window.toggleAllAffChks = (checked) => {
       document.querySelectorAll('.aff-chk').forEach(c => c.checked = checked);
       updateMcSelCount();
     };
+
+    window.quickSelectAff = (mode) => {
+      document.querySelectorAll('.aff-chk').forEach(c => {
+        const row = affCodesCache.find(x => x.code === c.dataset.code);
+        c.checked = mode === 'all' ? true : (mode === 'disabled' && row && row.status === 'disabled');
+      });
+      updateMcSelCount();
+    };
+
+    window.loadMailLogs = async () => {
+      const q = (document.getElementById('mc-log-search')?.value || '').trim().toLowerCase();
+      const { data } = await supabase.from('mail_logs').select('*').order('created_at', { ascending: false }).limit(200);
+      const list = (data || []).filter(m => !q || [m.recipient_email, m.mail_type, m.subject, m.status].join(' ').toLowerCase().includes(q));
+      const box = document.getElementById('mc-logs-table');
+      if (!box) return;
+      box.innerHTML = list.length
+        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間</th><th class="p-2">類型</th><th class="p-2">收件人</th><th class="p-2">主旨</th><th class="p-2">狀態</th></tr></thead><tbody>${list.map(m => `<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(m.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2 font-mono font-bold">${esc(m.mail_type)}</td><td class="p-2">${esc(m.recipient_email)}</td><td class="p-2">${esc(m.subject)}</td><td class="p-2">${esc(m.status)}</td></tr>`).join('')}</tbody></table>`
+        : '<p class="text-[#8A7461] p-2">尚無發信紀錄。</p>';
+    };
+    
     window.updateMcSelCount = () => {
       const el = document.getElementById('mc-sel-count');
       if (el) el.textContent = document.querySelectorAll('.aff-chk:checked').length;
@@ -397,9 +507,22 @@
       if (!first) return uiToast('請先在上方推廣者列表勾選至少一位', 'warning');
       const code = first.dataset.code || '';
       const name = first.dataset.name || first.dataset.email.split('@')[0];
-      const txt = (document.getElementById('mc-body').value || '').replace(/\{\{name\}\}/g, name).replace(/\{\{code\}\}/g, code).replace(/\{\{discount_rate\}\}/g, '5').replace(/\{\{payout_threshold\}\}/g, '500').replace(/\{\{transfer_fee\}\}/g, '15').replace(/\{\{cooling_days\}\}/g, '14').replace(/\{\{link\}\}/g, `https://books.heysibyl.com/?ref=${code}`).replace(/\{\{portal_link\}\}/g, 'https://books.heysibyl.com/#affiliate');
+      const disc = document.getElementById('aff-disc')?.value || 5;
+      const thresh = document.getElementById('aff-thresh')?.value || 500;
+      const fee = document.getElementById('aff-transfer-fee')?.value || 15;
+      const cool = document.getElementById('aff-cool')?.value || 14;
+      const txt = (document.getElementById('mc-body').value || '')
+        .replace(/\{\{name\}\}/g, name)
+        .replace(/\{\{code\}\}/g, code)
+        .replace(/\{\{discount_rate\}\}/g, disc)
+        .replace(/\{\{payout_threshold\}\}/g, thresh)
+        .replace(/\{\{transfer_fee\}\}/g, fee)
+        .replace(/\{\{cooling_days\}\}/g, cool)
+        .replace(/\{\{link\}\}/g, `https://books.heysibyl.com/?ref=${code}`)
+        .replace(/\{\{portal_link\}\}/g, 'https://books.heysibyl.com/?tab=affiliate');
       Swal.fire({ title: '預覽第一位收件人', html: `<pre style="text-align:left;white-space:pre-wrap;font-size:12px;">${esc(txt)}</pre>`, confirmButtonText: '知道了' });
     };
+    
     window.sendAffMailCenter = async () => {
       const chks = [...document.querySelectorAll('.aff-chk:checked')];
       if (!chks.length) return uiToast('請先勾選推廣者', 'warning');
@@ -420,14 +543,6 @@
       uiToast(r.ok ? `已寄出 ${r.sent} 封、失敗 ${r.failed}、擋下 ${r.blocked}` : (r.message || '寄送失敗'), r.ok ? 'success' : 'error');
       loadMailLogs();
     };
-    async function loadMailLogs() {
-      const { data } = await supabase.from('mail_logs').select('*').order('created_at', { ascending: false }).limit(50);
-      const box = document.getElementById('mc-logs-table');
-      if (!box) return;
-      box.innerHTML = (data && data.length)
-        ? `<table class="w-full text-left"><thead class="bg-[#F2EBE1]"><tr><th class="p-2">時間</th><th class="p-2">類型</th><th class="p-2">收件人</th><th class="p-2">主旨</th><th class="p-2">狀態</th></tr></thead><tbody>${data.map(m => `<tr class="border-b"><td class="p-2 whitespace-nowrap">${new Date(m.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</td><td class="p-2 font-mono font-bold">${esc(m.mail_type)}</td><td class="p-2">${esc(m.recipient_email)}</td><td class="p-2">${esc(m.subject)}</td><td class="p-2">${esc(m.status)}</td></tr>`).join('')}</tbody></table>`
-        : '<p class="text-[#8A7461] p-2">尚無發信紀錄。</p>';
-    }
 
     const uiToast = (title, icon = 'success') => Swal.fire({ title, icon, timer: 2000, showConfirmButton: false });
     const uiConfirm = async (title, text = '') => (await Swal.fire({ title, text, icon: 'question', showCancelButton: true, confirmButtonText: '確定', cancelButtonText: '取消' })).isConfirmed;
@@ -756,10 +871,79 @@
     window.saveVersionInfo = async () => { if (!selectedOrderBookId) return; await supabase.from('books').update({ version: document.getElementById('ver-num').value.trim(), download_url: document.getElementById('ver-url').value.trim() }).eq('id', selectedOrderBookId); uiToast('版本資訊已儲存'); loadBooks(); };
     
     function renderOrderCards() {
-      const bookMap = new Map(allBooks.map(b=>[b.id,b]));
-      const list = allOrders.filter(o => { const items = o.order_items||[]; if (selectedOrderBookId) return items.some(it=>it.book_id===selectedOrderBookId); if (selectedOrderCat!=='ALL') return items.some(it=>{ const bk=bookMap.get(it.book_id); return bk&&bookMatchesCat(bk,selectedOrderCat); }); return true; });
+      const bookMap = new Map(allBooks.map(b => [b.id, b]));
+      const list = allOrders.filter(o => {
+        const items = o.order_items || [];
+        if (selectedOrderBookId) return items.some(it => it.book_id === selectedOrderBookId);
+        if (selectedOrderCat !== 'ALL') {
+          return items.some(it => {
+            const bk = bookMap.get(it.book_id);
+            return bk && bookMatchesCat(bk, selectedOrderCat);
+          });
+        }
+        return true;
+      });
+
       document.getElementById('orders-count').textContent = list.length;
-      document.getElementById('orders-card-list').innerHTML = list.map(o => `<div class="p-4 rounded-2xl border border-[#E3D2BE] bg-[#FFFDF8] flex flex-wrap justify-between items-start gap-4"><div class="flex gap-3 items-start flex-1 min-w-[260px]"><input type="checkbox" class="mail-target-chk mt-1.5" value="${esc(o.email)}" onchange="updateMailCount()"/><div class="space-y-1.5"><div class="flex flex-wrap items-center gap-2"><strong class="text-sm">${esc(o.buyer_name||'未填姓名')}</strong><span class="text-[#8A7461] text-xs">${esc(o.email)}</span><span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold ${o.payment_status==='paid'?'bg-emerald-100 text-emerald-800':'bg-amber-100 text-amber-800'}">${o.payment_status==='paid'?'已付款':'待付款'}</span></div><div class="text-xs text-[#8A7461]">下單 ${new Date(o.created_at).toLocaleString('zh-TW',{timeZone:'Asia/Taipei'})}</div><div class="text-xs">PayUni 序號：<strong>${esc(o.payuni_trade_no||'—')}</strong> 單號：<strong>${esc(o.order_no)}</strong> 金額：<strong>NT$${o.total_amount}</strong></div>${o.affiliate_code ? `<div class="text-xs text-[#8B5E3C]">推廣碼：<strong>${esc(o.affiliate_code)}</strong>｜折抵 NT$${o.discount_amount || 0}</div>` : ''}${(() => { const ii = o.invoice_info || {}; const invNo = o.invoice_number || ii.invoice_number || ''; if (ii.carrier_type === 'mobile_barcode' && ii.mobile_barcode) return `<div class="text-xs text-[#5A4632]">發票：手機條碼 <strong>${esc(ii.mobile_barcode)}</strong>${invNo ? `（${esc(invNo)}）` : ''}</div>`; if (ii.carrier_type === 'company' && ii.company_tax_id) return `<div class="text-xs text-[#5A4632]">發票：統編 <strong>${esc(ii.company_tax_id)}</strong> ${esc(ii.company_title || '')}${invNo ? `（${esc(invNo)}）` : ''}</div>`; return invNo ? `<div class="text-xs text-[#5A4632]">發票號碼：<strong>${esc(invNo)}</strong></div>` : `<div class="text-xs text-[#8A7461]">發票：會員載具（寄信箱）</div>`; })()}<div class="text-[11px] text-[#8B5E3C] font-bold">購買項目：${(o.order_items||[]).map(it=>esc(it.book_title)).join('、')||'無'}</div></div></div><div class="flex flex-col gap-1.5 w-[108px]"><button onclick="toggleOrderPay('${o.id}','${o.payment_status==='paid'?'pending':'paid'}')" class="w-full py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[#8B5E3C] text-xs font-bold">${o.payment_status==='paid'?'改未付款':'改已付款'}</button><button onclick="editOrderEmail('${o.id}','${esc(o.email)}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">改信箱</button><button onclick="editOrderField('${o.id}','payuni_trade_no','輸入 PayUni 序號')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">PayUni 單號</button><button onclick="editOrderInvoice('${o.id}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">發票號碼</button><button onclick="deleteOrder('${o.id}')" class="w-full py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">刪除</button></div></div>`).join('') || '<p class="text-[#8A7461]">無符合訂單。</p>';    }
+
+      if (!list.length) {
+        document.getElementById('orders-card-list').innerHTML = '<p class="text-[#8A7461]">無符合訂單。</p>';
+        return;
+      }
+
+      document.getElementById('orders-card-list').innerHTML = list.map(o => {
+        const ii = o.invoice_info || {};
+        const invNo = o.invoice_number || ii.invoice_number || '';
+        const invNoText = invNo ? `（${esc(invNo)}）` : '';
+
+        let invHtml = `<div class="text-xs text-[#8A7461]">發票：會員載具（寄信箱）</div>`;
+        if (ii.carrier_type === 'mobile_barcode' && ii.mobile_barcode) {
+          invHtml = `<div class="text-xs text-[#5A4632]">發票：手機條碼 <strong>${esc(ii.mobile_barcode)}</strong>${invNoText}</div>`;
+        } else if (ii.carrier_type === 'company' && ii.company_tax_id) {
+          invHtml = `<div class="text-xs text-[#5A4632]">發票：統編 <strong>${esc(ii.company_tax_id)}</strong> ${esc(ii.company_title || '')}${invNoText}</div>`;
+        } else if (invNo) {
+          invHtml = `<div class="text-xs text-[#5A4632]">發票號碼：<strong>${esc(invNo)}</strong></div>`;
+        }
+
+        const affHtml = o.affiliate_code
+          ? `<div class="text-xs text-[#8B5E3C]">推廣碼：<strong>${esc(o.affiliate_code)}</strong>｜折抵 NT$${o.discount_amount || 0}</div>`
+          : '';
+
+        const statusBadge = o.payment_status === 'paid'
+          ? '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-emerald-100 text-emerald-800">已付款</span>'
+          : '<span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-amber-100 text-amber-800">待付款</span>';
+
+        const nextPay = o.payment_status === 'paid' ? 'pending' : 'paid';
+        const togglePayLabel = o.payment_status === 'paid' ? '改未付款' : '改已付款';
+        const itemNames = (o.order_items || []).map(it => esc(it.book_title)).join('、') || '無';
+        const createdAt = new Date(o.created_at).toLocaleString('zh-TW', { timeZone: 'Asia/Taipei' });
+
+        return `<div class="p-4 rounded-2xl border border-[#E3D2BE] bg-[#FFFDF8] flex flex-wrap justify-between items-start gap-4">
+          <div class="flex gap-3 items-start flex-1 min-w-[260px]">
+            <input type="checkbox" class="mail-target-chk mt-1.5" value="${esc(o.email)}" onchange="updateMailCount()"/>
+            <div class="space-y-1.5">
+              <div class="flex flex-wrap items-center gap-2">
+                <strong class="text-sm">${esc(o.buyer_name || '未填姓名')}</strong>
+                <span class="text-[#8A7461] text-xs">${esc(o.email)}</span>
+                ${statusBadge}
+              </div>
+              <div class="text-xs text-[#8A7461]">下單 ${createdAt}</div>
+              <div class="text-xs">PayUni 序號：<strong>${esc(o.payuni_trade_no || '—')}</strong> 單號：<strong>${esc(o.order_no)}</strong> 金額：<strong>NT$${o.total_amount}</strong></div>
+              ${affHtml}
+              ${invHtml}
+              <div class="text-[11px] text-[#8B5E3C] font-bold">購買項目：${itemNames}</div>
+            </div>
+          </div>
+          <div class="flex flex-col gap-1.5 w-[108px]">
+            <button onclick="toggleOrderPay('${o.id}','${nextPay}')" class="w-full py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-[#8B5E3C] text-xs font-bold">${togglePayLabel}</button>
+            <button onclick="editOrderEmail('${o.id}','${esc(o.email)}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">改信箱</button>
+            <button onclick="editOrderField('${o.id}','payuni_trade_no','輸入 PayUni 序號')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">PayUni 單號</button>
+            <button onclick="editOrderInvoice('${o.id}')" class="w-full py-1.5 rounded-xl bg-white border border-[#E3D2BE] text-xs font-bold">發票號碼</button>
+            <button onclick="deleteOrder('${o.id}')" class="w-full py-1.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold">刪除</button>
+          </div>
+        </div>`;
+      }).join('');
+    }
     window.toggleAllOrders = (c) => { document.querySelectorAll('.mail-target-chk').forEach(x => x.checked = c); updateMailCount(); };
     window.updateMailCount = () => { document.getElementById('mail-selected-count').textContent = document.querySelectorAll('.mail-target-chk:checked').length; };
     window.toggleOrderPay = async (id, next) => { await supabase.from('orders').update({ payment_status: next }).eq('id', id); loadOrdersCenter(); };
@@ -839,6 +1023,8 @@
             return `<tr class="border-b"><td class="p-2 font-mono">${esc(cm.order_no || cm.order_id || '—')}</td><td class="p-2 font-mono">${esc(cm.code)}</td><td class="p-2">NT$${paid}</td><td class="p-2 text-[#8A7461]">${detail}</td><td class="p-2 font-bold text-[#8B5E3C]">NT$${cm.commission_amount}</td><td class="p-2">${esc(cm.status)}</td><td class="p-2 flex gap-2">${cm.status==='pending'?`<button onclick="updateCommStatus('${cm.id}','confirmed')" class="underline text-emerald-700 font-bold">確認</button><button onclick="updateCommStatus('${cm.id}','clawed_back')" class="underline text-rose-700 font-bold">駁回扣回</button>`:'—'}</td></tr>`;
           }).join('')}</tbody></table>`
         : '<p class="text-[#8A7461] p-2">尚無佣金明細。</p>';
+      applyAffMailTemplate();
+      loadMailLogs();
     }
 
     window.renderAffCodes = () => {
