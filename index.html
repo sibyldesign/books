@@ -1618,6 +1618,7 @@ window.buyNow = (slugOrArr) => {
     }
 
     window.copyDm = (t, s) => { navigator.clipboard.writeText(`${t}｜${s}`); alert(`已複製：「${t}｜${s}」`); };
+    window.copyText = (t, msg) => { navigator.clipboard.writeText(t); alert(msg || `已複製：${t}`); };
 
     window.openDetail = (slug) => {
       if (!document.getElementById('page-catalog').classList.contains('hidden')) lastCatalogScrollY = window.scrollY;
@@ -1834,6 +1835,7 @@ window.buyNow = (slugOrArr) => {
     </form>`;
 
       document.getElementById('co-apply-btn')?.addEventListener('click', async () => {
+        
         const code = (document.getElementById('co-coupon')?.value || '').trim().toUpperCase();
         const email = (document.getElementById('co-email')?.value || '').trim();
         const cMsg = document.getElementById('co-coupon-msg');
@@ -1894,6 +1896,12 @@ window.buyNow = (slugOrArr) => {
           cMsg.textContent = '驗證失敗，請稍後再試';
         }
       });
+      const savedRef = localStorage.getItem('sibyl_ref_code');
+      const savedRefExp = Number(localStorage.getItem('sibyl_ref_exp') || 0);
+      if (savedRef && savedRefExp > Date.now() && !document.getElementById('co-coupon').value) {
+        document.getElementById('co-coupon').value = savedRef;
+        setTimeout(() => document.getElementById('co-apply-btn')?.click(), 80);
+      }
 
       window.toggleInvFields = (val) => {
         document.getElementById('co-inv-mobile-wrap')?.classList.toggle('hidden', val !== 'mobile_barcode');
@@ -1937,6 +1945,7 @@ window.buyNow = (slugOrArr) => {
               buyer_name: document.getElementById('co-name').value.trim(),
               email: document.getElementById('co-email').value.trim(),
               coupon_code: document.getElementById('co-coupon').value.trim().toUpperCase(),
+              promo_code: document.getElementById('co-coupon').value.trim().toUpperCase(),
               invoice_info
             })
           }).then(r => r.json());
@@ -2108,6 +2117,20 @@ window.buyNow = (slugOrArr) => {
       history.replaceState(null, '', location.pathname);
     }
     initVideoSection();
+    // ===== 讀取 ?ref=CODE 存歸因 30 天 =====
+    (() => {
+      const ref = new URLSearchParams(location.search).get('ref');
+      if (ref && /^[A-Za-z0-9_-]{3,20}$/.test(ref.trim())) {
+        const cleanRef = ref.trim().toUpperCase();
+        localStorage.setItem('sibyl_ref_code', cleanRef);
+        localStorage.setItem('sibyl_ref_exp', String(Date.now() + 30 * 86400 * 1000));
+        fetch(GAS_API_URL, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({ action: 'track_affiliate_click', code: cleanRef, referrer: document.referrer, user_agent: navigator.userAgent })
+        }).catch(() => {});
+      }
+    })();
     loadBooks();
   </script>
 </body>
